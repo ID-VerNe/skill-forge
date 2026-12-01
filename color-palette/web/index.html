@@ -3,73 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>配色选择器 · S2 占位页</title>
-<style>
-  body{margin:0;padding:40px;font:15px/1.6 ui-sans-serif,system-ui,"Segoe UI",sans-serif;
-       background:#FAFAF8;color:#14140F}
-  h1{font-size:22px;margin:0 0 4px}
-  p{color:#6B6B63}
-  .box{max-width:760px;border:1px solid #E4E4DC;background:#fff;border-radius:12px;
-       padding:20px;margin-top:24px}
-  label{display:block;font-size:12px;color:#6B6B63;margin:12px 0 4px}
-  select,input,button{font:inherit;padding:8px 10px;border-radius:8px;
-       border:1px solid #D8D8D0;background:#fff}
-  button{background:#14140F;color:#fff;border-color:#14140F;cursor:pointer;margin-top:18px}
-  code{background:#F2F2EC;padding:2px 6px;border-radius:4px}
-  .swatches{display:flex;gap:4px;margin-top:8px}
-  .swatches i{width:38px;height:38px;border-radius:6px;display:block}
-  .note{border-left:3px solid #D8D8D0;padding-left:10px}
-</style>
+<title>配色选择器</title>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<h1>配色选择器</h1>
-<p class="note">S2 占位页：验证「起服务 → 选配色 → POST → 落盘 → 进程退出」闭环。完整三栏选色页在 S3 替换。</p>
-<div class="box">
-  <label for="palette">配色</label>
-  <select id="palette"></select>
-  <div class="swatches" id="swatches"></div>
-  <label for="mode">模式</label>
-  <select id="mode">
-    <option value="pair">成对 light + dark</option>
-    <option value="light">仅亮色</option>
-    <option value="dark">仅暗色</option>
-  </select>
-  <label for="name">方案名</label>
-  <input id="name" value="untitled">
-  <br><button id="confirm">确认并生成</button>
-  <p id="result"></p>
-</div>
-<script>
-const STATE = /*__STATE__*/;
-const $ = (id) => document.getElementById(id);
-const byId = new Map(STATE.palettes.map(p => [p.id, p]));
-$('palette').innerHTML = STATE.palettes.map(p =>
-  `<option value="${p.id}">${p.id} ${p.name} · ${p.tags.hueFamily}</option>`).join('');
-function draw() {
-  const p = byId.get($('palette').value);
-  $('swatches').innerHTML = p.stops.map(s =>
-    `<i style="background:${s.hex}" title="${s.hex}"></i>`).join('');
-}
-$('palette').addEventListener('change', draw);
-draw();
-$('confirm').addEventListener('click', async () => {
-  const payload = {
-    paletteId: $('palette').value,
-    mode: $('mode').value,
-    name: $('name').value,
-    locks: [],
-    tweaks: {},
-    override: false
-  };
-  const resp = await fetch('/api/select', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(payload)
-  });
-  const data = await resp.json();
-  $('result').textContent = resp.ok
-    ? `已写入 ${data.selection}，scheme #${data.schemeId}。服务即将退出。`
-    : `失败：${data.error}`;
-});
-</script>
+<script>window.__PICKER_STATE__ = /*__STATE__*/;</script>
+<header class="topbar">
+  <div class="brand">
+    <strong>Palette Picker</strong>
+    <span id="use-label"></span>
+  </div>
+  <div class="controls">
+    <label>方案名 <input id="name" maxlength="80"></label>
+    <label>模式
+      <select id="mode">
+        <option value="auto">auto · 卡片默认</option>
+        <option value="pair">成对 light + dark</option>
+        <option value="light">仅亮色</option>
+        <option value="dark">仅暗色</option>
+      </select>
+    </label>
+    <label>快速选择历史
+      <select id="history"><option value="">— 最近方案 —</option></select>
+    </label>
+    <button id="confirm" class="primary">确认并生成</button>
+  </div>
+</header>
+<div class="statusbar" id="status">选 1–3 组配色开始比较</div>
+
+<main class="layout">
+  <aside class="pane filters" id="filters">
+    <div class="pane-title">筛选 <span id="visible-count"></span></div>
+    <input id="search" type="search" placeholder="搜索名称 / 标签 / 备注">
+    <div class="filter-group">
+      <div class="filter-label">色相族</div>
+      <div class="chips" id="hue-chips"></div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">基调</div>
+      <div class="chips" id="tone-chips"></div>
+    </div>
+    <div class="card-list" id="card-list"></div>
+  </aside>
+
+  <section class="pane candidates" id="candidates">
+    <div class="pane-title">候选对比 <span id="candidate-count"></span></div>
+    <div id="candidate-strip"></div>
+    <div id="role-panel"></div>
+  </section>
+
+  <section class="pane preview" id="preview-pane">
+    <div class="pane-title">实时预览 <span id="mode-label"></span></div>
+    <div id="preview-root"></div>
+    <p class="hint">右栏结构由 S4 替换为四模板 + 压力测试栏。</p>
+  </section>
+</main>
+
+<script src="/app.js"></script>
 </body>
 </html>
