@@ -20,7 +20,7 @@ import sys
 import threading
 import time
 import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -39,6 +39,18 @@ WEB = ROOT / "web"
 DEFAULT_DB = ROOT / ".data" / "picker.db"
 DEFAULT_PORT = 8765
 MAX_BODY = 64 * 1024
+# A browser preconnect parks a socket without sending a request. Nothing in
+# BaseHTTPRequestHandler bounds rfile.readline() unless the handler declares a
+# timeout (setup() only calls settimeout() when it is not None), so an idle
+# socket would otherwise pin a thread until the process dies.
+CLIENT_READ_TIMEOUT = 10
+# main() re-checks pending_shutdown between accepts, and that flag is set by a
+# worker thread. Without a bound on accept() the loop would sleep through it.
+ACCEPT_POLL = 0.5
+# Set from --verbose in main(). Kept module-level because both the handler's
+# access log and the server's error hook need it, and reading sys.argv instead
+# would ignore main(argv=...).
+VERBOSE = False
 
 
 class BadRequest(ValueError):
@@ -209,8 +221,20 @@ def write_selection(out_dir: Path, selection: dict) -> Path:
     return path
 
 
-class PickerServer(HTTPServer):
+class PickerServer(ThreadingHTTPServer):
+    """Threaded so one wedged connection cannot stall every later request.
+
+    The handler speaks HTTP/1.0, so a response closes its connection and
+    finished requests never queue behind each other. What does block is a
+    connection that never completes a request -- a browser preconnect, or a
+    client that stalls before sending its body. Single-threaded, that one socket
+    owned the accept loop until the read timed out, and with no timeout at all
+    it owned it forever. A thread per connection confines the damage to that
+    connection; the timeouts below decide when to give up on it.
+    """
+
     allow_reuse_address = True
+    timeout = ACCEPT_POLL
 
     def __init__(self, address, handler, state: dict, store: Store, out_dir: Path):
         super().__init__(address, handler)
@@ -219,13 +243,76 @@ class PickerServer(HTTPServer):
         self.out_dir = out_dir
         self.pending_shutdown = False
         self.result: dict | None = None
+        self.select_lock = threading.Lock()
+        self._in_flight = 0
+        self._in_flight_lock = threading.Lock()
+        self._idle = threading.Event()
+        self._idle.set()
+
+    def begin_request(self) -> None:
+        with self._in_flight_lock:
+            self._in_flight += 1
+            self._idle.clear()
+
+    def end_request(self) -> None:
+        with self._in_flight_lock:
+            self._in_flight -= 1
+            if self._in_flight <= 0:
+                self._idle.set()
+
+    def drain(self, timeout: float = 1.0) -> bool:
+        """Wait until no request is being served, or give up after ``timeout``.
+
+        server_close() does not join workers -- daemon threads are what let the
+        process exit while an idle preconnect is still parked. That also means
+        the store can be closed while a handler is mid-query, which turns a
+        cancelled page load into ProgrammingError on stderr. Only parsed
+        requests are counted, so a parked preconnect never delays the exit.
+
+        ``timeout`` is an upper bound on the wait, not a promise: a handler that
+        takes longer is simply cut off when the process exits. Local queries
+        finish in microseconds, so the distinction only matters for a client
+        that reads its response very slowly.
+        """
+        return self._idle.wait(timeout)
+
+    def handle_error(self, request, client_address) -> None:
+        """Connection resets are routine; anything else keeps its traceback.
+
+        ThreadingMixIn routes every worker exception here. Navigating away from
+        the page cancels the in-flight request and raises ConnectionResetError,
+        so the default traceback would fill stderr during normal use while still
+        hiding a genuine bug behind the same noise.
+        """
+        exc = sys.exc_info()[1]
+        if not VERBOSE and isinstance(exc, (ConnectionError, TimeoutError)):
+            return
+        super().handle_error(request, client_address)
 
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "PalettePicker/0.2"
+    timeout = CLIENT_READ_TIMEOUT
+
+    def parse_request(self) -> bool:
+        parsed = super().parse_request()
+        if parsed:
+            # Only a real request counts as in flight. A preconnect blocks below
+            # this in readline() and must not make drain() wait for it.
+            self._in_request = True
+            self.server.begin_request()  # type: ignore
+        return parsed
+
+    def handle_one_request(self) -> None:
+        try:
+            super().handle_one_request()
+        finally:
+            if getattr(self, "_in_request", False):
+                self._in_request = False
+                self.server.end_request()  # type: ignore
 
     def log_message(self, fmt, *args):
-        if "--verbose" in sys.argv:
+        if VERBOSE:
             super().log_message(fmt, *args)
 
     def _json(self, payload: dict, status: int = 200) -> None:
@@ -321,32 +408,51 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         server: PickerServer = self.server  # type: ignore
         endpoint = urlparse(self.path).path
-        if endpoint not in ("/api/select", "/api/preview"):
+        if endpoint == "/api/preview":
+            self._preview(server)
+        elif endpoint == "/api/select":
+            self._select(server)
+        else:
             self._json({"error": "not found"}, 404)
+
+    def _preview(self, server: "PickerServer") -> None:
+        palette, fields = self._fields(server)
+        if palette is None:
+            return
+        try:
+            tokens, contrast, delta_e, clamped = resolve(
+                palette, fields["mode"], fields["tweaks"], fields["brandHex"])
+        except ValueError as exc:
+            self._json({"error": str(exc)}, 400)
+            return
+        if fields["slotSources"]:
+            lookup = {p["id"]: p for p in server.state["palettes"]}
+            tokens = apply_slot_sources(tokens, fields["slotSources"], lookup)
+            contrast = {m: ep.measured_contrast({"roles": r})
+                        for m, r in tokens.items()}
+        gate = px.evaluate_gate({"tokens": tokens})
+        self._json({"roles": tokens, "contrast": contrast,
+                    "deltaE": delta_e, "deltaEMethod": "oklab-euclidean",
+                    "gamutClamped": clamped,
+                    "gate": {"ok": gate["ok"], "failures": gate["failures"]}})
+
+    def _select(self, server: "PickerServer") -> None:
+        """Write the five exports, one selection at a time.
+
+        Threads made two selections genuinely concurrent, and both would run
+        write_exports() over the same directory: a client could end up with
+        selection.json from one palette and tokens.css from another. Only the
+        write is serialised -- reading the body and deriving the tokens are pure
+        work, and holding the lock across a slow upload would fail an innocent
+        click with "another selection is being written" while nothing is being
+        written.
+        """
+        if server.pending_shutdown:
+            self._json({"error": "picker is shutting down"}, 503)
             return
         palette, fields = self._fields(server)
         if palette is None:
             return
-        if endpoint == "/api/preview":
-            try:
-                tokens, contrast, delta_e, clamped = resolve(
-                    palette, fields["mode"], fields["tweaks"], fields["brandHex"])
-            except ValueError as exc:
-                self._json({"error": str(exc)}, 400)
-                return
-            if fields["slotSources"]:
-                lookup = {p["id"]: p for p in server.state["palettes"]}
-                tokens = apply_slot_sources(tokens, fields["slotSources"], lookup)
-                contrast = {m: ep.measured_contrast({"roles": r})
-                            for m, r in tokens.items()}
-            sel_probe = {"tokens": tokens}
-            gate = px.evaluate_gate(sel_probe)
-            self._json({"roles": tokens, "contrast": contrast,
-                        "deltaE": delta_e, "deltaEMethod": "oklab-euclidean",
-                        "gamutClamped": clamped,
-                        "gate": {"ok": gate["ok"], "failures": gate["failures"]}})
-            return
-
         selection = make_selection(
             palette, fields["mode"], fields["name"], server.state["args"]["use"],
             fields["brandHex"], fields["tweaks"], fields["locks"],
@@ -361,23 +467,36 @@ class Handler(BaseHTTPRequestHandler):
             m: {"fgOnBg": v["fgOnBg"], "override": fields["override"]}
             for m, v in selection["contrast"].items()
         }
-        try:
-            outputs = px.write_exports(server.out_dir, selection, gate)
-            path = server.out_dir / "selection.json"
-            scheme_id = server.store.save(
-                name=selection["name"], palette_id=palette["id"], mode=fields["mode"],
-                tweaks=selection["tweaks"], brand_hex=selection["brand"]["hex"]
-                if selection["brand"] else None,
-                payload=selection, out_dir=str(server.out_dir),
-                contrast=contrast, override=fields["override"])
-        except (OSError, ValueError) as exc:
-            self._json({"error": str(exc)}, 500)
-            return
 
-        server.result = {"selection": str(path), "schemeId": scheme_id,
-                         "outputs": outputs, "gate": gate}
-        self._json(server.result)
-        server.pending_shutdown = True   # handled after this response is flushed
+        if not server.select_lock.acquire(blocking=False):
+            self._json({"error": "another selection is being written"}, 503)
+            return
+        try:
+            # Checked inside the lock: another select may have finished between
+            # the check above and this acquire, and it must stay the only one.
+            if server.pending_shutdown:
+                self._json({"error": "picker is shutting down"}, 503)
+                return
+            try:
+                outputs = px.write_exports(server.out_dir, selection, gate)
+                path = server.out_dir / "selection.json"
+                scheme_id = server.store.save(
+                    name=selection["name"], palette_id=palette["id"],
+                    mode=fields["mode"],
+                    tweaks=selection["tweaks"], brand_hex=selection["brand"]["hex"]
+                    if selection["brand"] else None,
+                    payload=selection, out_dir=str(server.out_dir),
+                    contrast=contrast, override=fields["override"])
+            except (OSError, ValueError) as exc:
+                self._json({"error": str(exc)}, 500)
+                return
+
+            server.result = {"selection": str(path), "schemeId": scheme_id,
+                             "outputs": outputs, "gate": gate}
+            self._json(server.result)
+            server.pending_shutdown = True   # after this response is flushed
+        finally:
+            server.select_lock.release()
 
 
 def headless(args: argparse.Namespace, palettes: list[dict], store: Store) -> dict:
@@ -430,11 +549,16 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    global VERBOSE
     args = build_parser().parse_args(argv)
+    VERBOSE = args.verbose
     if args.brand and not args.brand.startswith("#"):
         raise SystemExit("--brand must be a HEX colour like #0055FF")
     palettes = load_palettes()
     store = Store(args.db)
+    # Skipping the close is safe -- SQLite has already committed and the process
+    # is about to exit -- while closing under a live handler is not.
+    drained = True
     try:
         if args.no_ui:
             result = headless(args, palettes, store)
@@ -456,10 +580,16 @@ def main(argv: list[str] | None = None) -> int:
         except Exception:
             print(f"browser unavailable, open manually: {url}", flush=True)
 
+        # pending_shutdown is set by the worker serving /api/select, so the
+        # accept below must return periodically (PickerServer.timeout) for the
+        # loop to notice it.
         deadline = time.time() + 30 * 60
         while not server.pending_shutdown and time.time() < deadline:
             server.handle_request()
         server.server_close()
+        # Workers outlive the listening socket; let them finish before the store
+        # is closed underneath them.
+        drained = server.drain()
 
         if not server.result:
             print("no selection received", file=sys.stderr)
@@ -467,7 +597,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(server.result, ensure_ascii=False))
         return 0
     finally:
-        store.close()
+        if drained:
+            store.close()
 
 
 if __name__ == "__main__":

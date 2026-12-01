@@ -8,10 +8,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import extract_palettes as ep  # noqa: E402
 import palette_export as px  # noqa: E402
 import palette_picker as pp  # noqa: E402
+from httpfixture import serving  # noqa: E402
 
 
 def sample_selection(mode="pair"):
@@ -188,7 +190,6 @@ class GateHttpTest(unittest.TestCase):
             return e.code, json.loads(e.read())
 
     def test_select_success_emits_five_outputs(self):
-        import threading
         from picker_store import Store
         with tempfile.TemporaryDirectory() as tmp:
             store = Store(Path(tmp) / "picker.db")
@@ -196,24 +197,16 @@ class GateHttpTest(unittest.TestCase):
                      "args": {"use": "docs", "mode": "auto", "name": "t", "brand": None}}
             out = Path(tmp) / "out"
             server = pp.PickerServer(("127.0.0.1", 0), pp.Handler, state, store, out)
-            server.timeout = 0.5
             url = f"http://127.0.0.1:{server.server_port}"
             payload = {"paletteId": "01", "mode": "pair", "name": "weak"}
-            thread = threading.Thread(target=lambda: server.handle_request(), daemon=True)
-            thread.start()
-            try:
+            with serving(server, store.close):
                 status, data = self._post(url + "/api/select", payload)
                 self.assertEqual(status, 200, data)
                 self.assertEqual(data["outputs"], list(px.OUTPUT_FILES))
                 self.assertTrue(data["gate"]["ok"])
-            finally:
-                thread.join(timeout=5)
-                server.server_close()
-                store.close()
 
     def test_select_409_without_override_and_200_with(self):
         """Force the gate to fail via monkeypatch; verify 409 guard + override."""
-        import threading
         from picker_store import Store
         fail_gate = {"ok": False, "measurements": {}, "failures": [
             {"mode": "light", "metric": "fgOnBg", "actual": 2.0,
@@ -230,14 +223,10 @@ class GateHttpTest(unittest.TestCase):
                     out = Path(tmp) / "out"
                     server = pp.PickerServer(("127.0.0.1", 0), pp.Handler,
                                              state, store, out)
-                    server.timeout = 0.5
                     url = f"http://127.0.0.1:{server.server_port}"
                     payload = {"paletteId": "01", "mode": "pair",
                                "name": "weak", "override": override}
-                    thread = threading.Thread(
-                        target=lambda: server.handle_request(), daemon=True)
-                    thread.start()
-                    try:
+                    with serving(server, store.close):
                         status, data = self._post(url + "/api/select", payload)
                         self.assertEqual(status, expect, data)
                         if expect == 409:
@@ -248,15 +237,10 @@ class GateHttpTest(unittest.TestCase):
                             self.assertEqual(data["outputs"], list(px.OUTPUT_FILES))
                             runs = store.runs_for(data["schemeId"])
                             self.assertEqual(runs[0]["override"], 1)
-                    finally:
-                        thread.join(timeout=5)
-                        server.server_close()
-                        store.close()
         finally:
             px.evaluate_gate = orig
 
     def test_preview_reports_gate(self):
-        import threading
         from picker_store import Store
         with tempfile.TemporaryDirectory() as tmp:
             store = Store(Path(tmp) / "picker.db")
@@ -264,20 +248,13 @@ class GateHttpTest(unittest.TestCase):
                      "args": {"use": "docs", "mode": "auto", "name": "t", "brand": None}}
             server = pp.PickerServer(("127.0.0.1", 0), pp.Handler, state,
                                      store, Path(tmp) / "out")
-            server.timeout = 0.5
             url = f"http://127.0.0.1:{server.server_port}"
-            thread = threading.Thread(target=lambda: server.handle_request(), daemon=True)
-            thread.start()
-            try:
+            with serving(server, store.close):
                 status, data = self._post(url + "/api/preview", {"paletteId": "01"})
                 self.assertEqual(status, 200, data)
                 self.assertIn("gate", data)
                 self.assertIn("ok", data["gate"])
                 self.assertIn("failures", data["gate"])
-            finally:
-                thread.join(timeout=5)
-                server.server_close()
-                store.close()
 
 
 if __name__ == "__main__":

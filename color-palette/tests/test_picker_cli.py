@@ -5,7 +5,6 @@ import socket
 import subprocess
 import sys
 import tempfile
-import threading
 import unittest
 import urllib.error
 import urllib.request
@@ -13,8 +12,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import palette_picker as pp  # noqa: E402
+from httpfixture import serving, wait_for  # noqa: E402
 from picker_store import Store  # noqa: E402
 
 SCRIPT = ROOT / "scripts" / "palette_picker.py"
@@ -149,7 +150,6 @@ class BodyValidationTest(unittest.TestCase):
 
 class HttpContractTest(unittest.TestCase):
     def test_body_limits_and_selection_shutdown(self):
-        import threading
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "out"
             store = Store(Path(tmp) / "picker.db")
@@ -160,13 +160,7 @@ class HttpContractTest(unittest.TestCase):
             }
             server = pp.PickerServer(("127.0.0.1", 0), pp.Handler, state, store, out)
             url = f"http://127.0.0.1:{server.server_port}"
-            def serve():
-                while not server.pending_shutdown:
-                    server.handle_request()
-
-            thread = threading.Thread(target=serve, daemon=True)
-            thread.start()
-            try:
+            with serving(server, store.close):
                 with urllib.request.urlopen(url + "/api/health", timeout=10) as r:
                     self.assertEqual(r.status, 200)
                 # Raw socket: send only the oversized Content-Length header.
@@ -193,13 +187,12 @@ class HttpContractTest(unittest.TestCase):
                     headers={"Content-Type": "application/json"})
                 with urllib.request.urlopen(req, timeout=10) as response:
                     self.assertEqual(response.status, 200)
-                thread.join(timeout=5)
-                self.assertFalse(thread.is_alive())
+                # The worker flags the session for shutdown after flushing the
+                # response, so the flag is not guaranteed to be visible yet.
+                self.assertTrue(wait_for(lambda: server.pending_shutdown),
+                                "select must end the session")
                 self.assertTrue((out / "selection.json").exists())
                 self.assertEqual(len(store.list_schemes()), 1)
-            finally:
-                server.server_close()
-                store.close()
 
 
 class PortTest(unittest.TestCase):
@@ -280,7 +273,6 @@ class StaticAssetTest(unittest.TestCase):
 
 class TweakApiTest(unittest.TestCase):
     def test_preview_and_selection_share_recalculation(self):
-        import threading
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "out"
             store = Store(Path(tmp) / "picker.db")
@@ -291,13 +283,7 @@ class TweakApiTest(unittest.TestCase):
             }
             server = pp.PickerServer(("127.0.0.1", 0), pp.Handler, state, store, out)
             url = f"http://127.0.0.1:{server.server_port}"
-
-            def serve():
-                while not server.pending_shutdown:
-                    server.handle_request()
-            thread = threading.Thread(target=serve, daemon=True)
-            thread.start()
-            try:
+            with serving(server, store.close):
                 payload = {"paletteId": "07", "mode": "pair",
                            "tweaks": {"lightness": 8, "hue": 12},
                            "brandHex": "#0055FF"}
@@ -321,17 +307,12 @@ class TweakApiTest(unittest.TestCase):
                     headers={"Content-Type": "application/json"})
                 with urllib.request.urlopen(req, timeout=10) as r:
                     self.assertEqual(r.status, 200)
-                thread.join(timeout=5)
-                self.assertFalse(thread.is_alive())
                 selection = json.loads((out / "selection.json").read_text(encoding="utf-8"))
                 self.assertEqual(selection["tweaks"], {"lightness": 8, "hue": 12})
                 self.assertEqual(selection["brand"]["hex"], "#0055FF")
                 self.assertEqual(selection["deltaE"], preview["deltaE"])
                 self.assertEqual(selection["deltaEMethod"], "oklab-euclidean")
                 self.assertEqual(selection["tokens"], preview["roles"])
-            finally:
-                server.server_close()
-                store.close()
 
     def test_invalid_tweak_is_400(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -340,11 +321,8 @@ class TweakApiTest(unittest.TestCase):
                      "args": {"use": "docs", "mode": "auto", "name": "t", "brand": None}}
             server = pp.PickerServer(("127.0.0.1", 0), pp.Handler, state,
                                      store, Path(tmp) / "out")
-            server.timeout = 0.5
             url = f"http://127.0.0.1:{server.server_port}"
-            thread = threading.Thread(target=lambda: server.handle_request(), daemon=True)
-            thread.start()
-            try:
+            with serving(server, store.close):
                 req = urllib.request.Request(
                     url + "/api/preview",
                     data=b'{"paletteId":"07","mode":"pair","tweaks":{"lightness":99}}',
@@ -352,10 +330,6 @@ class TweakApiTest(unittest.TestCase):
                 with self.assertRaises(urllib.error.HTTPError) as ctx:
                     urllib.request.urlopen(req, timeout=10)
                 self.assertEqual(ctx.exception.code, 400)
-            finally:
-                thread.join(timeout=5)
-                server.server_close()
-                store.close()
 
 
 if __name__ == "__main__":
