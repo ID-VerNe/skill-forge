@@ -187,3 +187,7 @@ code{font-size:10.5px;color:var(--dim)}
 .tweaks button{border:1px solid var(--line);background:#fff;border-radius:6px;
   padding:4px 8px;font-size:10.5px;cursor:pointer}
 .tweaks .hint{margin:5px 0 0}
+.gate-banner{padding:8px 20px;background:#FFF4CC;border-bottom:1px solid #E0C24A;
+  font-size:12px;color:#6B4E00;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.gate-banner[hidden]{display:none}
+.gate-banner label{display:flex;gap:5px;align-items:center;cursor:pointer}

@@ -28,6 +28,18 @@ class PreviewTest(unittest.TestCase):
         for name in ("preview.js", "app.js", "style.css", "preview-root"):
             self.assertIn(name, html)
 
+    def test_gate_banner_and_override_wired(self):
+        html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="gate-banner"', html)
+        self.assertIn('id="gate-override"', html)
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("function currentGate()", app)
+        self.assertIn("function renderGateBanner()", app)
+        self.assertIn("gate-banner", app)
+        confirm = app.split("$('confirm').addEventListener", 1)[1].split("const locks", 1)[0]
+        self.assertIn("gate && !gate.ok && !override", confirm)
+        self.assertIn("override: override", app)
+
     def test_app_delegates_preview_rendering(self):
         app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
         self.assertIn("window.Preview.render", app)

@@ -162,6 +162,22 @@
     window.Preview.render(root, roles, modeKey(), S.args.use);
   }
 
+  function currentGate() {
+    const meta = state.active && state.previewMeta[state.active];
+    return meta && meta.mode === state.mode ? meta.data.gate : null;
+  }
+
+  function renderGateBanner() {
+    const banner = $('gate-banner');
+    if (!banner) return;
+    const gate = currentGate();
+    if (!gate || gate.ok) { banner.hidden = true; return; }
+    banner.hidden = false;
+    const detail = $('gate-detail');
+    if (detail) detail.textContent = '对比度不达标：' +
+      gate.failures.map(f => f.detail).join('；');
+  }
+
   function tweakNote() {
     const meta = state.active && state.previewMeta[state.active];
     if (!meta || meta.mode !== state.mode) return '未应用微调。';
@@ -192,7 +208,7 @@
         if (token !== state.active + '|' + state.mode) return;  // stale response
         state.previewRoles[state.active] = data.roles;
         state.previewMeta[state.active] = { mode: state.mode, data };
-        refreshRoleTable(); renderPreview();
+        refreshRoleTable(); renderPreview(); renderGateBanner();
         const note = $('tweak-note');
         if (note) note.textContent = tweakNote();
       } catch (err) { status(`预览失败：${err.message}`, 'error'); }
@@ -202,7 +218,7 @@
   function renderAll() {
     if (!['auto', 'pair', 'light', 'dark'].includes(state.mode)) state.mode = 'auto';
     ensureActive();
-    renderChips(); renderCards(); renderCandidates(); renderPreview();
+    renderChips(); renderCards(); renderCandidates(); renderPreview(); renderGateBanner();
   }
 
   function addCandidate(id) {
@@ -300,6 +316,14 @@
 
   $('confirm').addEventListener('click', async () => {
     if (!state.active) { status('至少选一组配色。', 'error'); return; }
+    const gate = currentGate();
+    const overrideBox = $('gate-override');
+    const override = !!(overrideBox && overrideBox.checked);
+    if (gate && !gate.ok && !override) {
+      renderGateBanner();
+      status('对比度不达标：请确认风险后勾选覆盖，再点确认。', 'error');
+      return;
+    }
     const locks = Object.keys(lockSet(state.active));
     const payload = {
       paletteId: state.active,
@@ -309,7 +333,7 @@
       slotSources: slotMap(state.active),
       tweaks: state.tweaks[state.active] || {},
       brandHex: state.brands[state.active] || null,
-      override: false
+      override: override
     };
     const btn = $('confirm');
     btn.disabled = true;
@@ -320,7 +344,7 @@
       });
       const data = await resp.json();
       if (!resp.ok) { status(`失败：${data.error}`, 'error'); return; }
-      status(`已写入 ${data.selection} · scheme #${data.schemeId} · 服务即将退出`, 'ok');
+      status(`已写入 5 格式 · ${data.outputs.join(' / ')} · scheme #${data.schemeId} · 服务即将退出`, 'ok');
     } catch (err) {
       status(`请求失败：${err.message}`, 'error');
     } finally { btn.disabled = false; }
