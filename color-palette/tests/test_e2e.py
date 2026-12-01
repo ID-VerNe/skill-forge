@@ -5,7 +5,7 @@ derived artifacts are present, consistent with extract_palettes' contract, and
 consumable by the headless CLI.
 
 Pillow dependency: only test_extractor_check_reports_fresh needs it, because
-`extract_palettes.py --check` re-samples all 20 JPGs to verify artifacts are
+`extract_palettes.py --check` re-samples all 50 JPGs to verify artifacts are
 not stale. The picker/export runtime imports no Pillow (verified separately);
 build() imports it lazily.
 """
@@ -40,7 +40,7 @@ class E2ETest(unittest.TestCase):
             self.assertTrue((refs / name).is_file(), name)
         data = json.loads((refs / "palettes.json").read_text(encoding="utf-8"))
         self.assertEqual(data["schemaVersion"], 2)
-        self.assertEqual(len(data["palettes"]), 20)
+        self.assertEqual(len(data["palettes"]), 50)
         for p in data["palettes"]:
             self.assertEqual(len(p["stops"]), 5)
             self.assertIn("light", p["tokens"])
@@ -200,7 +200,12 @@ class E2ETest(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for section in ("目录结构", "5 种产物", "版本假设", "已知限制", "issue #74"):
             self.assertIn(section, readme, section)
-        self.assertIn("NAMES", readme, "README must state names are hardcoded")
+        # Names used to be a hardcoded NAMES array; they now live in the meta
+        # file, pinned to the card by `source`. The README must say so.
+        self.assertIn("palette-meta.json", readme)
+        self.assertIn("schemaVersion 2", readme)
+        self.assertIn("`source`", readme)
+        self.assertIn("版式", readme, "README must document the per-layout samplers")
         self.assertNotIn("标题从图中 OCR", readme, "README must not claim title OCR")
 
     def test_extractor_check_reports_fresh(self):

@@ -42,14 +42,32 @@ LIGHT_CANVAS_LUM = 0.72
 DARK_CANVAS_LUM = 0.05
 CANVAS_MAX_CHROMA = 0.085  # beyond this a canvas candidate reads "coloured"
 PRIMARY_MIN_CONTRAST = 3.0 # primary must stay visible on its own canvas (WCAG 1.4.11)
+# Below this OKLCH chroma a colour reads as grey. When both primary and accent
+# land there the pair is indistinguishable, so the accent is rebuilt with real
+# chroma (same lightness, +50 deg hue) instead of a hue-rotated grey.
+ACHROMATIC_ACCENT_CHROMA = 0.04
+ACCENT_CHROMA_FLOOR = 0.08
+# A grey has no hue worth rotating (its OKLCH hue is sampling noise), so the
+# rebuilt accent takes one fixed cool hue instead of a random one.
+ACHROMATIC_ACCENT_HUE = 250.0
 
-# Names read off the rotated title in each card, in file order.
-NAMES = [
-    "Midnight Bloom", "Grape Soda", "Peacock", "Electric Dream", "Cherry Cola",
-    "Rosé Gold", "Steel Sky", "Tropical Punch", "Volcanic", "Cotton Candy",
-    "Matcha Latte", "Deep Ocean", "Coral Reef", "Lilac Haze", "Desert Sand",
-    "Neon Citrus", "Sea Glass", "Watermelon", "Mango Tango", "Aurora Night",
-]
+# Names, tags and preferredMode live in references/palette-meta.json
+# (schemaVersion 2). Each entry pins its card by `source` filename, so adding
+# images never renumbers the palettes that already exist.
+#
+# Reference cards do not share one layout, so sampling is dispatched per source.
+# An unknown prefix is fatal: guessing would silently produce nonsense colours.
+SAMPLE_LAYOUTS: dict[str, tuple[str, dict]] = {
+    # 5 stacked colour bands with a rotated title
+    "yahyavision": ("bands", {}),
+    # one continuous vertical gradient, 0%..100% labelled at the left edge
+    "aecyydesign": ("gradient", {"top": 0.02, "bottom": 0.945}),
+    # photo hero on top, 10-row scale table (50..900) at the bottom
+    "heyyashd": ("rows", {"top": 0.74, "bottom": 0.995}),
+    # gradient background, 9 swatches in a row inside a near-black panel
+    "seanaiux": ("strip", {"y": 0.930, "left": 0.05, "right": 0.96,
+                           "panel": (11, 11, 11)}),
+}
 
 ROLE_ORDER = [
     "bg", "surface", "surface-2", "fg", "fg-muted", "border",
@@ -137,6 +155,17 @@ def shift_hue(colour: str, degrees: float) -> str:
     return colour
 
 
+def oklch_hex(lightness: float, chroma: float, hue_deg: float) -> str | None:
+    """Build a colour from OKLCH, shrinking chroma until it fits sRGB."""
+    rad = math.radians(hue_deg)
+    for scale in (1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3):
+        cand = oklab_to_hex(lightness, math.cos(rad) * chroma * scale,
+                            math.sin(rad) * chroma * scale)
+        if cand:
+            return cand
+    return None
+
+
 def mix(a: str, b: str, t: float) -> str:
     ra, rb = hex_to_rgb01(a), hex_to_rgb01(b)
     return rgb01_to_hex(tuple(ra[i] + (rb[i] - ra[i]) * t for i in range(3)))  # type: ignore
@@ -176,6 +205,131 @@ def band_colors(img: Any) -> list[str]:
         med = tuple(sorted(p[i] for p in block)[len(block) // 2] / 255 for i in range(3))
         out.append(rgb01_to_hex(med))  # type: ignore
     return out
+
+
+def _median_hex(pixels: list[Any]) -> str:
+    med = tuple(sorted(p[i] for p in pixels)[len(pixels) // 2] / 255 for i in range(3))
+    return rgb01_to_hex(med)  # type: ignore
+
+
+def _runs(img: Any, axis: str, lo: float, hi: float, cross: float,
+          tol: int = 10, min_run: int = 6) -> list[tuple[int, int]]:
+    """Runs of near-uniform colour along `axis`, inside a fractional window.
+
+    `cross` is the fixed coordinate on the other axis, as a fraction, so a
+    layout can be described as "the band at 50% width" or "the row at 93%
+    height" without hardcoding pixel sizes.
+    """
+    px = img.load()
+    w, h = img.size
+    if axis == "x":
+        a0, a1, fixed = int(w * lo), int(w * hi), int(h * cross)
+        read = lambda t: px[t, fixed]                     # noqa: E731
+    else:
+        a0, a1, fixed = int(h * lo), int(h * hi), int(w * cross)
+        read = lambda t: px[fixed, t]                     # noqa: E731
+    bands: list[tuple[int, int]] = []
+    start, ref = None, None
+    for t in range(a0, a1):
+        c = read(t)
+        if ref is None:
+            ref, start = c, t
+            continue
+        if max(abs(c[i] - ref[i]) for i in range(3)) <= tol:
+            continue
+        if t - start >= min_run:
+            bands.append((start, t))
+        ref, start = c, t
+    if start is not None and a1 - start >= min_run:
+        bands.append((start, a1))
+    return bands
+
+
+def _run_colors(img: Any, axis: str, runs: list[tuple[int, int]], cross: float,
+                panel: tuple[int, int, int] | None = None) -> list[str]:
+    """Median colour per run, dropping runs that match the panel background."""
+    px = img.load()
+    w, h = img.size
+    out: list[str] = []
+    for a, b in runs:
+        if axis == "x":
+            y = int(h * cross)
+            block = [px[x, yy] for x in range(a + 2, b - 2, 2)
+                     for yy in range(y - 3, y + 4, 3)]
+        else:
+            x = int(w * cross)
+            block = [px[xx, y] for y in range(a + 2, b - 2, 2)
+                     for xx in range(x - 6, x + 7, 3)]
+        if not block:
+            continue
+        if panel is not None:
+            med = tuple(sorted(p[i] for p in block)[len(block) // 2] for i in range(3))
+            if max(abs(med[i] - panel[i]) for i in range(3)) < 28:
+                continue
+        out.append(_median_hex(block))
+    return out
+
+
+def _evenly(items: list[str], n: int = 5) -> list[str]:
+    """Pick n evenly spaced items; short input is returned untouched so the
+    caller's validation reports a real problem instead of padding."""
+    if len(items) <= n:
+        return items
+    idx = [round(i * (len(items) - 1) / (n - 1)) for i in range(n)]
+    return [items[i] for i in idx]
+
+
+def gradient_stops(img: Any, top: float, bottom: float, x: float = 0.5) -> list[str]:
+    """Five medians down a continuous ramp (no hard band edges to detect)."""
+    px = img.load()
+    w, h = img.size
+    xa = int(w * x)
+    out: list[str] = []
+    for i in range(5):
+        y = int(h * (top + (bottom - top) * i / 4))
+        out.append(_median_hex([px[xx, yy] for xx in range(xa - 25, xa + 26, 5)
+                                for yy in range(y - 4, y + 5, 4)]))
+    return out
+
+
+def rows_stops(img: Any, top: float, bottom: float) -> list[str]:
+    """Scale table: solid rows stacked vertically, e.g. 50..900."""
+    runs = _runs(img, "y", top, bottom, 0.5, tol=10, min_run=6)
+    return _evenly(_run_colors(img, "y", runs, 0.5))
+
+
+def strip_stops(img: Any, y: float, left: float, right: float,
+                panel: tuple[int, int, int]) -> list[str]:
+    """Row of swatches inside a coloured panel; panel-coloured runs are gaps."""
+    runs = _runs(img, "x", left, right, y, tol=10, min_run=6)
+    return _evenly(_run_colors(img, "x", runs, y, panel=panel))
+
+
+def stops_for(card: Any) -> list[str]:
+    """Dispatch to the sampler that matches this card's layout."""
+    from PIL import Image  # local: runtime consumers of palettes.json stay stdlib-only
+
+    name = card.name
+    for prefix, (kind, kw) in SAMPLE_LAYOUTS.items():
+        if not name.startswith(prefix):
+            continue
+        img = Image.open(card).convert("RGB")
+        if kind == "bands":
+            stops = band_colors(img)
+        elif kind == "gradient":
+            stops = gradient_stops(img, **kw)
+        elif kind == "rows":
+            stops = rows_stops(img, **kw)
+        elif kind == "strip":
+            stops = strip_stops(img, **kw)
+        else:  # pragma: no cover - guarded by the table above
+            raise SystemExit(f"{name}: unknown sampler {kind!r}")
+        if len(stops) != 5 or len(set(stops)) != 5:
+            raise SystemExit(f"{name}: sampler {kind!r} produced {stops}, "
+                             "expected 5 distinct colours")
+        return stops
+    raise SystemExit(f"{name}: no sampling layout for this source - "
+                     "add its prefix to SAMPLE_LAYOUTS")
 
 
 def gradient_of(stops: list[str]) -> dict:
@@ -326,6 +480,18 @@ def derive(stops: list[str], mode: str) -> dict:
     else:
         accent, accent_adj = visible(stops[acc_i])
 
+    # A neutral card (Graphite, Silver ...) has no chroma to borrow: rotating a
+    # near-grey hue leaves it near-grey, so primary and accent end up looking
+    # identical. Give the accent real chroma at the primary's lightness instead,
+    # then re-check it reads on the canvas.
+    if max(oklch_chroma(hex_to_rgb01(accent)),
+           oklch_chroma(hex_to_rgb01(primary))) < ACHROMATIC_ACCENT_CHROMA:
+        lightness = oklab(hex_to_rgb01(primary))[0]
+        cand = oklch_hex(lightness, ACCENT_CHROMA_FLOOR, ACHROMATIC_ACCENT_HUE)
+        if cand:
+            accent, accent_adj = visible(cand)
+            accent_adj = True
+
     def on_colour(colour: str) -> tuple[str, str]:
         target = hex_to_rgb01(colour)
         best = max(range(len(stops)), key=lambda j: contrast(rgbs[j], target))
@@ -384,25 +550,40 @@ def load_meta() -> dict:
 
 
 def build() -> list[dict]:
-    # Pillow is only needed to re-sample the source JPGs. Import here so the
-    # picker/export runtime (which only reads palettes.json) stays stdlib-only.
-    from PIL import Image
-
-    cards = sorted(REF.glob("*.jpg"))
-    if len(cards) != len(NAMES):
-        raise SystemExit(f"expected {len(NAMES)} cards, found {len(cards)}")
+    cards = REF.glob("*.jpg")
     meta = load_meta()
-    missing = [f"{i:02d}" for i in range(1, len(cards) + 1) if f"{i:02d}" not in meta]
-    if missing:
-        raise SystemExit(f"palette-meta.json is missing entries for: {', '.join(missing)}")
+
+    # Both directions must hold: every card is claimed by exactly one entry,
+    # and every entry points at a card that exists. A typo in `source` would
+    # otherwise silently shift the whole library.
+    by_source: dict[str, Any] = {}
+    for pid, entry in meta.items():
+        source = entry.get("source")
+        if not source:
+            raise SystemExit(f"palette-meta.json {pid}: missing `source`")
+        if source in by_source:
+            raise SystemExit(f"palette-meta.json: {source} claimed by "
+                             f"{by_source[source]} and {pid}")
+        by_source[source] = pid
+    on_disk = {c.name: c for c in cards}
+    unclaimed = sorted(set(on_disk) - set(by_source))
+    dangling = sorted(set(by_source) - set(on_disk))
+    # Dangling first: a mistyped `source` also shows up as an unclaimed card,
+    # and the typo is the actionable half of the message.
+    if dangling:
+        raise SystemExit("palette-meta points at missing cards: " + ", ".join(dangling))
+    if unclaimed:
+        raise SystemExit("no palette-meta entry for: " + ", ".join(unclaimed))
 
     palettes = []
-    for idx, (card, name) in enumerate(zip(cards, NAMES), start=1):
-        pid = f"{idx:02d}"
-        stops = band_colors(Image.open(card).convert("RGB"))
-        if len(stops) != 5:
-            raise SystemExit(f"{card.name}: expected 5 bands, got {len(stops)}")
+    for pid in sorted(meta, key=lambda k: int(k)):
         entry = meta[pid]
+        for field in ("name", "tags"):
+            if not entry.get(field):
+                raise SystemExit(f"palette-meta.json {pid}: missing `{field}`")
+        card = on_disk[entry["source"]]
+        name = entry["name"]
+        stops = stops_for(card)
         rgbs = {s: hex_to_rgb01(s) for s in stops}
 
         palettes.append({
@@ -414,7 +595,9 @@ def build() -> list[dict]:
             "tags": entry["tags"],
             "notes": entry.get("notes", ""),
             "stops": [
-                {"step": (i + 1) * 10, "hex": s,
+                # step is the position along the sampled ramp, not the card's
+                # own scale label (those differ per source: 0-100%, 50-900).
+                {"step": round(100 * i / (len(stops) - 1)), "hex": s,
                  "luminance": round(rel_luminance(rgbs[s]), 4),
                  "contrastOnWhite": round(contrast(rgbs[s], (1, 1, 1)), 2),
                  "contrastOnBlack": round(contrast(rgbs[s], (0, 0, 0)), 2)}

@@ -107,13 +107,13 @@ python <skill-dir>/scripts/palette_picker.py --no-ui \
 
 ## 目录速览
 
-- `scripts/extract_palettes.py` — 从 JPG 采样色带、派生 tokens、跑门禁、生成静态看板
+- `scripts/extract_palettes.py` — 按版式从 JPG 采样色阶、派生 tokens、跑门禁、生成静态看板
 - `scripts/colour_ops.py` — OKLCH 微调 / 品牌色重算 / ΔEok / 色域钳制
 - `scripts/palette_picker.py` — CLI + 本地 HTTP 服务，选色与确认的入口
 - `scripts/palette_export.py` — 5 格式导出 + 门禁评估
 - `scripts/picker_store.py` — SQLite 方案历史与运行记录
 - `web/` — 交互页三栏 UI + 四模板预览 + 压力测试栏
-- `references/` — 20 张原图 + 派生产物（palettes.json/css/board）
+- `references/` — 50 张原图（4 个来源、3 种版式）+ 派生产物（palettes.json/css/board）
 - `tests/` — 数据层、色彩运算、CLI/HTTP、预览、导出、端到端测试
 
 详细设计取舍见 `README.md` 与 issue #74 的 S1–S7 追评。

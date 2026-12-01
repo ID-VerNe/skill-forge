@@ -37,9 +37,11 @@ class ColourMathTest(unittest.TestCase):
 
 
 class BandExtractionTest(unittest.TestCase):
-    def test_first_card_has_five_bands(self):
-        img = Image.open(ROOT / "references" / sorted(
-            p.name for p in (ROOT / "references").glob("*.jpg"))[0]).convert("RGB")
+    def test_band_card_has_five_bands(self):
+        # yahyavision cards are the 5-band layout; the other sources use their
+        # own samplers (see SamplerDispatchTest).
+        img = Image.open(ROOT / "references" /
+                         "yahyavision-2127408073782284443-01.jpg").convert("RGB")
         stops = ep.band_colors(img)
         self.assertEqual(len(stops), 5)
         # measured offline; JPEG sampling tolerance is +/-1 per channel
@@ -55,8 +57,8 @@ class DerivationTest(unittest.TestCase):
     def setUpClass(cls):
         cls.palettes = ep.build()
 
-    def test_twenty_palettes(self):
-        self.assertEqual(len(self.palettes), 20)
+    def test_fifty_palettes(self):
+        self.assertEqual(len(self.palettes), 50)
 
     def test_every_palette_has_meta(self):
         for p in self.palettes:
@@ -124,9 +126,26 @@ class DerivationTest(unittest.TestCase):
             for mode in ("light", "dark"):
                 r = p["tokens"][mode]["roles"]
                 self.assertNotEqual(r["accent"], r["primary"], f"{p['id']} {mode}")
-                d = ep.hue_distance(ep.oklch_hue(ep.hex_to_rgb01(r["accent"])),
-                                    ep.oklch_hue(ep.hex_to_rgb01(r["primary"])))
-                self.assertGreaterEqual(d, 20, f"{p['id']} {mode} accent hue too close")
+                prim = ep.hex_to_rgb01(r["primary"])
+                acc = ep.hex_to_rgb01(r["accent"])
+                # A grey has no meaningful hue (its OKLCH hue is sampling
+                # noise), so only chromatic primaries are held to the hue split;
+                # everything must still be perceptually distinct.
+                if ep.oklch_chroma(prim) >= ep.ACHROMATIC_ACCENT_CHROMA:
+                    d = ep.hue_distance(ep.oklch_hue(acc), ep.oklch_hue(prim))
+                    self.assertGreaterEqual(d, 20, f"{p['id']} {mode} accent hue too close")
+                a, b = ep.oklab(acc), ep.oklab(prim)
+                delta = sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
+                self.assertGreaterEqual(delta, 0.035,
+                                        f"{p['id']} {mode} accent reads as the primary")
+
+    def test_neutral_cards_still_get_a_chromatic_accent(self):
+        for p in self.palettes:
+            for mode in ("light", "dark"):
+                accent = p["tokens"][mode]["roles"]["accent"]
+                self.assertGreaterEqual(
+                    ep.oklch_chroma(ep.hex_to_rgb01(accent)), 0.04,
+                    f"{p['id']} {mode} accent has no chroma to speak of")
 
     def test_artifacts_match_fresh_render(self):
         self.assertEqual(ep.drift(self.palettes), [],
@@ -144,6 +163,58 @@ class DerivationTest(unittest.TestCase):
             ep.THRESHOLDS["fgOnBg"] = original
 
 
+class SamplerDispatchTest(unittest.TestCase):
+    """Each source layout must be sampled by its own sampler, loudly."""
+
+    def setUp(self):
+        self.ref = ROOT / "references"
+
+    def test_every_source_prefix_has_a_layout(self):
+        for card in sorted(self.ref.glob("*.jpg")):
+            with self.subTest(card=card.name):
+                self.assertTrue(any(card.name.startswith(p)
+                                    for p in ep.SAMPLE_LAYOUTS))
+
+    def test_unknown_source_is_fatal(self):
+        fake = self.ref / "not-a-known-source-01.jpg"
+        with self.assertRaises(SystemExit):
+            ep.stops_for(fake)
+
+    def test_all_samplers_yield_five_distinct_stops(self):
+        seen = set()
+        for card in sorted(self.ref.glob("*.jpg")):
+            with self.subTest(card=card.name):
+                stops = ep.stops_for(card)
+                self.assertEqual(len(stops), 5)
+                self.assertEqual(len(set(stops)), 5, f"duplicate stop in {stops}")
+                seen.add(card.name.split("-")[0])
+        self.assertEqual(seen, set(ep.SAMPLE_LAYOUTS),
+                         "a layout is declared but no card uses it")
+
+    def test_gradient_layout_is_monotonic(self):
+        stops = ep.stops_for(
+            self.ref / "aecyydesign-2127416232051613829-01.jpg")
+        lums = [ep.rel_luminance(ep.hex_to_rgb01(s)) for s in stops]
+        self.assertEqual(lums, sorted(lums, reverse=True), stops)
+
+    def test_scale_table_layout_matches_printed_hexes(self):
+        # heyyashd cards print their 10 steps; we sample 5 of them.
+        stops = ep.stops_for(
+            self.ref / "heyyashd-2127352084496589015-01.jpg")
+        printed = ["#E2F5FF", "#8AD6FF", "#50AEE1", "#266689", "#0B374E"]
+        for got, want in zip(stops, printed):
+            g, w = ep.hex_to_rgb01(got), ep.hex_to_rgb01(want)
+            for gc, wc in zip(g, w):
+                self.assertLessEqual(abs(gc - wc) * 255, 3, f"{got} vs {want}")
+
+    def test_swatch_strip_skips_panel_background(self):
+        stops = ep.stops_for(
+            self.ref / "seanaiux-2127383643807240392-01.jpg")
+        for s in stops:
+            self.assertGreater(max(ep.hex_to_rgb01(s)), 0.1,
+                               f"{s} looks like the near-black panel")
+
+
 class MetaValidationTest(unittest.TestCase):
     def test_missing_meta_is_fatal(self):
         original = ep.load_meta
@@ -153,6 +224,49 @@ class MetaValidationTest(unittest.TestCase):
                 ep.build()
         finally:
             ep.load_meta = original
+
+    def test_meta_must_claim_every_card(self):
+        meta = ep.load_meta()
+        original = ep.load_meta
+        try:
+            trimmed = {k: v for k, v in meta.items() if k != "50"}
+            ep.load_meta = lambda: trimmed
+            with self.assertRaises(SystemExit) as ctx:
+                ep.build()
+            self.assertIn("no palette-meta entry", str(ctx.exception))
+        finally:
+            ep.load_meta = original
+
+    def test_dangling_source_is_fatal(self):
+        meta = {k: dict(v) for k, v in ep.load_meta().items()}
+        meta["01"]["source"] = "does-not-exist-01.jpg"
+        original = ep.load_meta
+        try:
+            ep.load_meta = lambda: meta
+            with self.assertRaises(SystemExit) as ctx:
+                ep.build()
+            self.assertIn("missing cards", str(ctx.exception))
+        finally:
+            ep.load_meta = original
+
+    def test_duplicate_source_is_fatal(self):
+        meta = {k: dict(v) for k, v in ep.load_meta().items()}
+        meta["02"]["source"] = meta["01"]["source"]
+        original = ep.load_meta
+        try:
+            ep.load_meta = lambda: meta
+            with self.assertRaises(SystemExit) as ctx:
+                ep.build()
+            self.assertIn("claimed by", str(ctx.exception))
+        finally:
+            ep.load_meta = original
+
+
+class StopStepTest(unittest.TestCase):
+    def test_steps_span_the_whole_ramp(self):
+        for p in ep.build():
+            self.assertEqual([s["step"] for s in p["stops"]],
+                             [0, 25, 50, 75, 100], p["id"])
 
 
 if __name__ == "__main__":

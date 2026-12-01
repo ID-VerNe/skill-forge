@@ -67,7 +67,8 @@
   const HUE_LABELS = {
     aurora: '极光 aurora', blue: '蓝 blue', coral: '珊瑚 coral', earth: '大地 earth',
     green: '绿 green', lime: '青柠 lime', multi: '多彩 multi', neutral: '中性 neutral',
-    orange: '橙 orange', pink: '粉 pink', red: '红 red', teal: '青 teal', violet: '紫 violet'
+    orange: '橙 orange', pink: '粉 pink', red: '红 red', teal: '青 teal',
+    violet: '紫 violet', yellow: '黄 yellow'
   };
   const TONE_LABELS = { dark: '深 dark', light: '浅 light', mid: '中 mid' };
   const MODE_LABELS = {
