@@ -107,6 +107,7 @@ def normalize_body(body: dict, palette: dict, cli_args: dict) -> dict:
     return {
         "name": name.strip(), "mode": mode, "locks": locks,
         "tweaks": tweaks, "brandHex": brand, "slotSources": slot_sources,
+        "standard": px.normalize_standard(body.get("standard")),
         "override": bool(body.get("override", False)),
     }
 
@@ -430,11 +431,12 @@ class Handler(BaseHTTPRequestHandler):
             tokens = apply_slot_sources(tokens, fields["slotSources"], lookup)
             contrast = {m: ep.measured_contrast({"roles": r})
                         for m, r in tokens.items()}
-        gate = px.evaluate_gate({"tokens": tokens})
+        gate = px.evaluate_gate({"tokens": tokens}, fields["standard"])
         self._json({"roles": tokens, "contrast": contrast,
                     "deltaE": delta_e, "deltaEMethod": "oklab-euclidean",
                     "gamutClamped": clamped,
-                    "gate": {"ok": gate["ok"], "failures": gate["failures"]}})
+                    "gate": {"ok": gate["ok"], "standard": gate["standard"],
+                             "failures": gate["failures"]}})
 
     def _select(self, server: "PickerServer") -> None:
         """Write the five exports, one selection at a time.
@@ -457,14 +459,19 @@ class Handler(BaseHTTPRequestHandler):
             palette, fields["mode"], fields["name"], server.state["args"]["use"],
             fields["brandHex"], fields["tweaks"], fields["locks"],
             fields["slotSources"], server.state["palettes"])
-        gate = px.evaluate_gate(selection)
+        gate = px.evaluate_gate(selection, fields["standard"])
         if not gate["ok"] and not fields["override"]:
             self._json({"error": "contrast gate failed", "gate": gate}, 409)
             return
+        # Recorded before the write: selection.json, the tokens.css header and
+        # the SQLite payload all carry the contract this selection was judged
+        # against, so a relaxed (AA) export is never indistinguishable from AAA.
+        selection["gateStandard"] = fields["standard"]
         selection["gateOverride"] = fields["override"]
         selection["gate"] = gate
         contrast = {
-            m: {"fgOnBg": v["fgOnBg"], "override": fields["override"]}
+            m: {"fgOnBg": v["fgOnBg"], "override": fields["override"],
+                "standard": fields["standard"]}
             for m, v in selection["contrast"].items()
         }
 
@@ -508,17 +515,21 @@ def headless(args: argparse.Namespace, palettes: list[dict], store: Store) -> di
     mode = args.mode if args.mode != "auto" else palette["preferredMode"]
     selection = make_selection(palette, mode, args.name, args.use,
                                args.brand, palettes=palettes)
-    gate = px.evaluate_gate(selection)
+    standard = px.normalize_standard(getattr(args, "contrast_standard", "AAA"))
+    gate = px.evaluate_gate(selection, standard)
     override = bool(getattr(args, "allow_weak_contrast", False))
     if not gate["ok"] and not override:
         details = "; ".join(f["detail"] for f in gate["failures"])
-        raise SystemExit(f"contrast gate failed: {details}\n"
-                         "Pass --allow-weak-contrast to override explicitly.")
+        raise SystemExit(
+            f"contrast gate failed ({standard}): {details}\n"
+            f"Lower the contract with --contrast-standard AA, or pass "
+            f"--allow-weak-contrast to override explicitly.")
+    selection["gateStandard"] = standard
     selection["gateOverride"] = override
     selection["gate"] = gate
     outputs = px.write_exports(Path(args.out), selection, gate)
     path = Path(args.out) / "selection.json"
-    contrast = {m: {"fgOnBg": v["fgOnBg"], "override": override}
+    contrast = {m: {"fgOnBg": v["fgOnBg"], "override": override, "standard": standard}
                 for m, v in selection["contrast"].items()}
     scheme_id = store.save(
         name=selection["name"], palette_id=palette["id"], mode=mode,
@@ -544,6 +555,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--no-ui", action="store_true", help="不启服务，直接出 5 格式产物")
     ap.add_argument("--allow-weak-contrast", action="store_true",
                     help="显式覆盖对比度门禁（记入 DB override）")
+    ap.add_argument("--contrast-standard", dest="contrast_standard",
+                    default="AAA", choices=list(px.STANDARDS),
+                    help="对比度契约：AAA(默认，正文 7:1) 或 AA(正文 4.5:1)")
     ap.add_argument("--verbose", action="store_true")
     return ap
 

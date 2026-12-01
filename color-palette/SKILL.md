@@ -51,12 +51,13 @@ python <skill-dir>/scripts/palette_picker.py --no-ui \
 
 ### 3. 对比度门禁（硬门禁 + 可覆盖）
 
-- 5 个指标：`fgOnBg≥7`、`mutedOnBg≥4.5`、`onPrimary≥4.5`、`onAccent≥4.5`、`primaryOnBg≥3.0`。
+- 两档显式契约：`AAA`（默认）与 `AA`。差别只在正文/背景一项：`fgOnBg≥7` vs `≥4.5`，其余四项（`mutedOnBg≥4.5`、`onPrimary≥4.5`、`onAccent≥4.5`、`primaryOnBg≥3.0`）两档相同。
+- 标准是显式参数（交互页「改为 AA 标准」按钮 / headless `--contrast-standard AA`），不会自动降级；选定后写入 `selection.json.gateStandard`、`tokens.css` 头注释与 SQLite payload。
 - 测的是 tweaks/品牌色重算**之后**的最终 tokens，不是原始色阶。
 - `/api/preview` 只黄标不拦截；确认/headless 时若失败：
-  - 交互页弹黄标横幅，用户须勾选「我了解对比度不达标」才能确认。
+  - 交互页弹黄标横幅，用户须勾选「我了解对比度不达标」才能确认；AA 只能救下「4.5–7 之间」的正文项，低于 4.5 时不会出现该按钮。
   - headless 须显式加 `--allow-weak-contrast`。
-- 无论哪种覆盖都会在 SQLite `runs.override=1` 留痕。**不要默认带 override**——只在用户明确接受风险时才加。
+- 两种显式出路，语义不同、留痕位置也不同：切 `AA` 记 `gateStandard=AA`（`runs.override` 仍为 0）；勾 override / 加 `--allow-weak-contrast` 记 `runs.override=1`。**不要默认带 override 或默认切 AA**——只在用户明确接受风险、或明确说「按 AA 验收」时才用。
 
 ### 4. 结果回报模板
 

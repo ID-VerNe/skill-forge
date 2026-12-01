@@ -145,9 +145,9 @@ class ConcurrencyTest(unittest.TestCase):
         """drain() is what keeps store.close() away from a running handler."""
         gate = px.evaluate_gate
 
-        def slow_gate(selection):
+        def slow_gate(selection, standard="AAA"):
             time.sleep(0.4)
-            return gate(selection)
+            return gate(selection, standard)
 
         with tempfile.TemporaryDirectory() as tmp:
             server, store = self._server(tmp)

@@ -127,6 +127,28 @@ class E2ETest(unittest.TestCase):
             finally:
                 store.close()
 
+    def test_contrast_standard_flag_is_recorded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "tokens"
+            db = Path(tmp) / "picker.db"
+            result = self.run_cli(out, db, "--contrast-standard", "AA",
+                                  "--name", "aa")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout.strip().splitlines()[-1])
+            self.assertEqual(report["gate"]["standard"], "AA")
+            sel = json.loads((out / "selection.json").read_text(encoding="utf-8"))
+            self.assertEqual(sel["gateStandard"], "AA")
+            self.assertEqual(sel["gate"]["standard"], "AA")
+            sys.path.insert(0, str(SCRIPTS))
+            from picker_store import Store
+            store = Store(db)
+            try:
+                runs = store.runs_for(report["schemeId"])
+                self.assertEqual(json.loads(runs[0]["contrast_json"])["light"]["standard"],
+                                 "AA")
+            finally:
+                store.close()
+
     def test_runtime_has_no_pillow_dependency(self):
         """picker/export/colour_ops must import with PIL blocked (stdlib-only)."""
         import os

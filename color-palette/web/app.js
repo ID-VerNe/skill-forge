@@ -14,6 +14,10 @@
     locks: {}, slots: {},            // paletteId -> {role: true} / {role: sourceId}
     tweaks: {}, brands: {}, previewRoles: {}, previewMeta: {},
     mode: S.args.mode || 'auto',
+    // Explicit contrast contract. 'AAA' is the project default; switching to
+    // 'AA' relaxes only body text on canvas (7:1 -> 4.5:1) and is recorded in
+    // the export + DB, so a weaker contract never passes as the default one.
+    standard: 'AAA',
     name: S.args.name || 'untitled'
   };
 
@@ -194,7 +198,8 @@
 
   function currentGate() {
     const meta = state.active && state.previewMeta[state.active];
-    return meta && meta.mode === state.mode ? meta.data.gate : null;
+    return meta && meta.mode === state.mode && meta.standard === state.standard
+      ? meta.data.gate : null;
   }
 
   const GATE_METRIC_COPY = {
@@ -240,9 +245,41 @@
     </div>`;
   }
 
+  // AA only relaxes body text on canvas (7:1 -> 4.5:1). Offering the switch is
+  // therefore only honest when every current failure is that one metric and it
+  // would actually clear at 4.5:1; anything else stays behind the override.
+  const AA_BODY_MIN = 4.5;
+
+  function aaWouldPass(gate) {
+    return !!gate && !gate.ok && gate.failures.length > 0 &&
+      gate.failures.every(f => f.metric === 'fgOnBg' && f.actual != null &&
+        f.actual >= AA_BODY_MIN);
+  }
+
+  function renderStandardChip() {
+    const btn = $('gate-standard');
+    if (!btn) return;
+    if (state.standard === 'AA') {
+      btn.hidden = false;
+      btn.classList.add('aa');
+      btn.textContent = '当前按 AA 标准 4.5:1 验收 · 恢复 AAA 7:1';
+      return;
+    }
+    btn.classList.remove('aa');
+    const gate = currentGate();
+    if (aaWouldPass(gate)) {
+      btn.hidden = false;
+      btn.textContent = '改为 AA 标准 4.5:1（正文放宽到 AA 仍达标）';
+    } else {
+      btn.hidden = true;
+      btn.textContent = '';
+    }
+  }
+
   function renderGateBanner() {
     const banner = $('gate-banner');
     if (!banner) return;
+    renderStandardChip();
     const gate = currentGate();
     if (!gate || gate.ok) { banner.hidden = true; return; }
     banner.hidden = false;
@@ -252,7 +289,8 @@
 
   function tweakNote() {
     const meta = state.active && state.previewMeta[state.active];
-    if (!meta || meta.mode !== state.mode) return '未应用微调。';
+    if (!meta || meta.mode !== state.mode || meta.standard !== state.standard)
+      return '未应用微调。';
     const d = meta.data;
     const de = (d.deltaE || []).length
       ? ` 色差 ΔEok ${d.deltaE.join(' / ')}（越小越接近品牌色，< 2 肉眼几乎无差）` : '';
@@ -266,9 +304,10 @@
     previewTimer = setTimeout(async () => {
       // active may have been cleared (last candidate removed) during debounce.
       if (!state.active) return;
-      const token = state.active + '|' + state.mode;
+      const token = state.active + '|' + state.mode + '|' + state.standard;
       const body = {
         paletteId: state.active, mode: state.mode,
+        standard: state.standard,
         tweaks: state.tweaks[state.active] || {},
         brandHex: state.brands[state.active] || null,
         slotSources: slotMap(state.active)
@@ -280,9 +319,11 @@
         });
         const data = await resp.json();
         if (!resp.ok) { status(`预览失败：${data.error}`, 'error'); return; }
-        if (token !== state.active + '|' + state.mode) return;  // stale response
+        if (token !== state.active + '|' + state.mode + '|' + state.standard) return;  // stale response
         state.previewRoles[state.active] = data.roles;
-        state.previewMeta[state.active] = { mode: state.mode, data };
+        state.previewMeta[state.active] = {
+          mode: state.mode, standard: state.standard, data
+        };
         refreshRoleTable(); renderPreview(); renderGateBanner();
         const note = $('tweak-note');
         if (note) note.textContent = tweakNote();
@@ -425,6 +466,7 @@
       state.tweaks = {}; state.brands = {};
       state.previewRoles = {}; state.previewMeta = {};
       state.lastSwapRole = 'bg';
+      state.standard = 'AAA';
       state.mode = S.args.mode || 'auto';
       state.name = S.args.name || 'untitled';
       $('search').value = '';
@@ -450,6 +492,20 @@
     });
   }
 
+  const stdBtn = $('gate-standard');
+  if (stdBtn) {
+    stdBtn.addEventListener('click', () => {
+      state.standard = state.standard === 'AAA' ? 'AA' : 'AAA';
+      clearTimeout(previewTimer);
+      renderGateBanner();   // drop the stale gate immediately, flip the chip
+      renderPreview();
+      requestPreview();
+      status(state.standard === 'AA'
+        ? '已切换为 AA 标准（正文 4.5:1）；生成时会记录该标准。'
+        : '已恢复 AAA 标准（正文 7:1）。');
+    });
+  }
+
   $('confirm').addEventListener('click', async () => {
     if (!state.active) { status('至少选一组配色。', 'error'); return; }
     const gate = currentGate();
@@ -459,13 +515,15 @@
     const override = !!(overrideBox && overrideBox.checked && gate && !gate.ok);
     if (gate && !gate.ok && !override) {
       renderGateBanner();
-      status('对比度不达标：请确认风险后勾选覆盖，再点确认。', 'error');
+      status(`对比度不达标（当前标准 ${state.standard}）：请确认风险后勾选覆盖，`
+        + '或先切到 AA 标准，再点确认。', 'error');
       return;
     }
     const locks = Object.keys(lockSet(state.active));
     const payload = {
       paletteId: state.active,
       mode: state.mode,
+      standard: state.standard,
       name: state.name,
       locks,
       slotSources: slotMap(state.active),
@@ -477,6 +535,7 @@
     // Capture identity before awaiting: the user may switch palettes meanwhile.
     const pid = state.active;
     const md = state.mode;
+    const std = state.standard;
     btn.disabled = true;
     try {
       const resp = await fetch('/api/select', {
@@ -491,15 +550,18 @@
           const prev = state.previewMeta[pid];
           state.previewMeta[pid] = {
             mode: md,
-            data: Object.assign({}, (prev && prev.mode === md ? prev.data : {}),
-                                { gate: data.gate })
+            standard: std,
+            data: Object.assign({}, (prev && prev.mode === md && prev.standard === std
+              ? prev.data : {}), { gate: data.gate })
           };
           if (pid === state.active) renderGateBanner();
         }
         status(`失败：${data.error}`, 'error');
         return;
       }
-      status(`已写入 5 格式 · ${data.outputs.join(' / ')} · scheme #${data.schemeId} · 服务即将退出`, 'ok');
+      status(`已写入 5 格式 · ${data.outputs.join(' / ')} · scheme #${data.schemeId}`
+        + ` · 对比度标准 ${(data.gate && data.gate.standard) || state.standard}`
+        + ' · 服务即将退出', 'ok');
     } catch (err) {
       status(`请求失败：${err.message}`, 'error');
     } finally { updateConfirmButton(); }
