@@ -425,7 +425,13 @@
       state.tweaks = {}; state.brands = {};
       state.previewRoles = {}; state.previewMeta = {};
       state.lastSwapRole = 'bg';
+      state.mode = S.args.mode || 'auto';
+      state.name = S.args.name || 'untitled';
       $('search').value = '';
+      $('mode').value = state.mode;
+      $('name').value = state.name;
+      const historySel = $('history');
+      if (historySel) historySel.value = '';
       const overrideBox = $('gate-override');
       if (overrideBox) overrideBox.checked = false;
       renderAll();
