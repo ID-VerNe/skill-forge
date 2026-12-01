@@ -171,6 +171,9 @@ class PreviewTest(unittest.TestCase):
     def test_motion_base_and_reduced_motion(self):
         css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
         self.assertIn("transition:border-color 120ms ease", css)
+        self.assertIn(".swap button", css)
+        self.assertIn(".pv-btn", css)
+        self.assertIn("button:not(:disabled):not(.pv-disabled):active", css)
         self.assertIn("@keyframes pvFadeIn", css)
         self.assertIn("transform:scale(.985)", css)
         self.assertIn("@media (prefers-reduced-motion:reduce)", css)
