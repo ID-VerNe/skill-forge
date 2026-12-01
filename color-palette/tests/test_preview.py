@@ -183,9 +183,13 @@ class PreviewTest(unittest.TestCase):
         css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
         rule = css.split(".gate-action{border:1px solid #C9A93B", 1)[1].split("}", 1)[0]
         self.assertIn("min-height:32px", rule)
+        self.assertIn("display:inline-flex", rule)
         self.assertIn("align-items:center", rule)
-        chip = css.split(".std-chip{", 1)[1].split("}", 1)[0]
+        chip = css.split(".std-chip{border:1px solid var(--line)", 1)[1].split("}", 1)[0]
         self.assertIn("min-height:32px", chip)
+        # the chip must grow with the other controls on touch-sized layouts
+        mobile = css.split("@media (max-width:1100px){", 1)[1].split("\n}", 1)[0]
+        self.assertIn(".std-chip{min-height:44px", mobile)
 
     def test_contrast_standard_switch_is_explicit(self):
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
@@ -206,8 +210,12 @@ class PreviewTest(unittest.TestCase):
         self.assertIn("state.standard = 'AAA';", app)
         self.assertIn("meta.standard === state.standard", app)
 
-        # The AA switch may only be offered for the one metric AA relaxes.
+        # The AA switch may only be offered for the one metric AA relaxes, and
+        # only when *every* failure clears it -- `some` would offer a no-op.
         guard = app.split("function aaWouldPass(gate)", 1)[1].split("\n  }", 1)[0]
+        self.assertIn("gate.failures.length > 0", guard)
+        self.assertIn("gate.failures.every(", guard)
+        self.assertNotIn(".some(", guard)
         self.assertIn("f.metric === 'fgOnBg'", guard)
         self.assertIn("f.actual >= AA_BODY_MIN", guard)
         chip = app.split("function renderStandardChip()", 1)[1].split(

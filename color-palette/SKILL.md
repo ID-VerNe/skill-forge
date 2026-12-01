@@ -57,7 +57,7 @@ python <skill-dir>/scripts/palette_picker.py --no-ui \
 - `/api/preview` 只黄标不拦截；确认/headless 时若失败：
   - 交互页弹黄标横幅，用户须勾选「我了解对比度不达标」才能确认；AA 只能救下「4.5–7 之间」的正文项，低于 4.5 时不会出现该按钮。
   - headless 须显式加 `--allow-weak-contrast`。
-- 无论哪种覆盖都会在 SQLite `runs.override=1` 留痕。**不要默认带 override 或默认切 AA**——只在用户明确接受风险、或明确说「按 AA 验收」时才用。
+- 两种显式出路，语义不同、留痕位置也不同：切 `AA` 记 `gateStandard=AA`（`runs.override` 仍为 0）；勾 override / 加 `--allow-weak-contrast` 记 `runs.override=1`。**不要默认带 override 或默认切 AA**——只在用户明确接受风险、或明确说「按 AA 验收」时才用。
 
 ### 4. 结果回报模板
 
