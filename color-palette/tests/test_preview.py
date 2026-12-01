@@ -199,6 +199,16 @@ class PreviewTest(unittest.TestCase):
         self.assertNotIn("font-weight:700", css)
         self.assertIn("minmax(0,1fr)", css)
 
+    def test_tab_indicator_and_textbox_trim(self):
+        css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        self.assertIn(".pv-tab-indicator", css)
+        self.assertIn("text-box:trim-both cap alphabetic", css)
+        self.assertNotIn("margin:3px 0", css)
+        self.assertNotIn("margin-top:1px", css)
+        pv = (ROOT / "web" / "preview.js").read_text(encoding="utf-8")
+        self.assertIn("pv-tab-indicator", pv)
+        self.assertIn("function positionTabIndicator(", pv)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -33,6 +33,7 @@ for (const t of P.templates) {
   P.render(root, roles, 'light', t);
   assert.ok(root.innerHTML.includes(classes[t]), 'template ' + t + ' not rendered');
   assert.ok(root.innerHTML.includes('pv-tabs'), 'missing tabs');
+  assert.ok(root.innerHTML.includes('pv-tab-indicator'), 'missing tab indicator');
   assert.ok(root.innerHTML.includes('pv-stress'), 'missing stress strip');
   assert.ok(root.innerHTML.includes('fg/bg'), 'missing contrast metric');
   assert.strictEqual(root.style.props['--bg'], '#FFFFFF');
