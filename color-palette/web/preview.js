@@ -33,9 +33,10 @@
   }
 
   function tabs() {
-    return `<div class="pv-tabs">` + TEMPLATES.map(t =>
-      `<button class="pv-tab ${current === t ? 'on' : ''}" data-template="${t}">${LABELS[t]}</button>`
-    ).join('') + `</div>`;
+    return `<div class="pv-tabs"><span class="pv-tab-indicator" aria-hidden="true"></span>` +
+      TEMPLATES.map(t =>
+        `<button class="pv-tab ${current === t ? 'on' : ''}" data-template="${t}">${LABELS[t]}</button>`
+      ).join('') + `</div>`;
   }
 
   function template(name) {
@@ -119,12 +120,51 @@
     </div>`;
   }
 
+  function positionTabIndicator(root, prevBox) {
+    if (typeof root.querySelector !== 'function') return;
+    const ind = root.querySelector('.pv-tab-indicator');
+    const active = root.querySelector('.pv-tab.on');
+    if (!ind || !active) return;
+    const setBox = box => {
+      ind.style.width = box.w + 'px';
+      ind.style.height = box.h + 'px';
+      ind.style.transform = `translate(${box.x}px, ${box.y}px)`;
+    };
+    const nextBox = {
+      x: active.offsetLeft, y: active.offsetTop,
+      w: active.offsetWidth, h: active.offsetHeight
+    };
+    const reduced = typeof window !== 'undefined' && window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prevBox && !reduced && (prevBox.x !== nextBox.x || prevBox.y !== nextBox.y || prevBox.w !== nextBox.w)) {
+      const oldTransition = ind.style.transition;
+      ind.style.transition = 'none';
+      setBox(prevBox);
+      void ind.offsetWidth;
+      ind.style.transition = oldTransition;
+    } else {
+      ind.style.transition = 'none';
+    }
+    setBox(nextBox);
+  }
+
   function render(root, roles, mode, defaultUse) {
     if (!current) current = TEMPLATES.includes(defaultUse) ? defaultUse : 'landing';
+    let prevBox = null;
+    if (typeof root.querySelector === 'function') {
+      const prevActive = root.querySelector('.pv-tab.on');
+      if (prevActive) {
+        prevBox = {
+          x: prevActive.offsetLeft, y: prevActive.offsetTop,
+          w: prevActive.offsetWidth, h: prevActive.offsetHeight
+        };
+      }
+    }
     for (const [key, value] of Object.entries(roles)) root.style.setProperty('--' + key, value);
     root.style.setProperty('--bad', badColour(roles));
     root.innerHTML = tabs() + `<div class="pv-canvas">${template(current)}</div>` + stress(roles);
     root.dataset.mode = mode || '';
+    positionTabIndicator(root, prevBox);
   }
 
   window.Preview = {
