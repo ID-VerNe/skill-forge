@@ -188,7 +188,14 @@ code{font-size:10.5px;color:var(--dim)}
 .tweaks button{border:1px solid var(--line);background:#fff;border-radius:6px;
   padding:4px 8px;font-size:10.5px;cursor:pointer}
 .tweaks .hint{margin:5px 0 0}
-.gate-banner{padding:8px 20px;background:#FFF4CC;border-bottom:1px solid #E0C24A;
-  font-size:12px;color:#6B4E00;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.gate-banner{padding:10px 20px;background:#FFF4CC;border-bottom:1px solid #E0C24A;
+  font-size:12px;color:#5C4300;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .gate-banner[hidden]{display:none}
+.gate-detail{display:flex;flex-direction:column;gap:6px;flex:1;min-width:260px}
+.gate-item{line-height:1.45}
+.gate-tech{font-size:11px;color:#8A6B16;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;margin-top:1px}
+.gate-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.gate-action{border:1px solid #C9A93B;background:#FFFDF5;color:#5C4300;border-radius:6px;
+  padding:5px 10px;font-size:12px;cursor:pointer}
+.gate-action:hover{background:#FFF8DF}
 .gate-banner label{display:flex;gap:5px;align-items:center;cursor:pointer}

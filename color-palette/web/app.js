@@ -176,6 +176,49 @@
     return meta && meta.mode === state.mode ? meta.data.gate : null;
   }
 
+  const GATE_METRIC_COPY = {
+    fgOnBg: {
+      title: '正文与背景对比度不足',
+      pair: 'fg on bg',
+      hint: '把 fg（正文色）调深/调亮，或在角色表替换 bg（背景色）。'
+    },
+    mutedOnBg: {
+      title: '次要文字与背景对比度不足',
+      pair: 'fg-muted on bg',
+      hint: '把 fg-muted（次要文字色）向正文色方向调整，或替换 bg（背景色）。'
+    },
+    onPrimary: {
+      title: '主按钮文字与主色对比度不足',
+      pair: 'on-primary on primary',
+      hint: '调整 on-primary（按钮文字色）或 primary（主色）的亮度。'
+    },
+    onAccent: {
+      title: '强调文字与强调色对比度不足',
+      pair: 'on-accent on accent',
+      hint: '调整 on-accent（强调文字色）或 accent（强调色）的亮度。'
+    },
+    primaryOnBg: {
+      title: '主色与背景对比度不足',
+      pair: 'primary on bg',
+      hint: '调整 primary（主色）或 bg（背景色）亮度，避免主色在背景上过淡。'
+    }
+  };
+
+  function formatGateFailure(f) {
+    const modeZh = f.mode === 'dark' ? '暗色模式' : f.mode === 'light' ? '亮色模式' : esc(f.mode);
+    const copy = GATE_METRIC_COPY[f.metric] || {
+      title: '对比度未达标',
+      pair: esc(f.metric),
+      hint: '请在角色表调整对应前景色与背景色的亮度差。'
+    };
+    const actual = f.actual == null ? '—' : esc(f.actual);
+    const min = f.min == null ? '—' : esc(f.min);
+    return `<div class="gate-item">
+      <div><strong>${modeZh} · ${copy.title}</strong>（当前 ${actual}:1，标准 ${min}:1）。${copy.hint}</div>
+      <div class="gate-tech">${copy.pair} · ${actual}:1 &lt; ${min}:1</div>
+    </div>`;
+  }
+
   function renderGateBanner() {
     const banner = $('gate-banner');
     if (!banner) return;
@@ -183,8 +226,7 @@
     if (!gate || gate.ok) { banner.hidden = true; return; }
     banner.hidden = false;
     const detail = $('gate-detail');
-    if (detail) detail.textContent = '对比度不达标：' +
-      gate.failures.map(f => f.detail).join('；');
+    if (detail) detail.innerHTML = gate.failures.map(formatGateFailure).join('');
   }
 
   function tweakNote() {
@@ -328,6 +370,17 @@
   $('mode').addEventListener('change', e => {
     state.mode = e.target.value; clearTimeout(previewTimer); renderAll(); requestPreview();
   });
+
+  const gateFocusBtn = $('gate-focus-roles');
+  if (gateFocusBtn) {
+    gateFocusBtn.addEventListener('click', () => {
+      const panel = $('role-panel');
+      if (!panel) return;
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const target = panel.querySelector('select, button, input');
+      if (target) target.focus({ preventScroll: true });
+    });
+  }
 
   $('confirm').addEventListener('click', async () => {
     if (!state.active) { status('至少选一组配色。', 'error'); return; }
