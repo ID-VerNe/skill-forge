@@ -4,9 +4,10 @@ Uses temporary directories; never writes into the repository. Validates that
 derived artifacts are present, consistent with extract_palettes' contract, and
 consumable by the headless CLI.
 
-Pillow dependency: test_extractor_check_reports_fresh runs `extract_palettes.py
---check`, which re-samples all 20 JPGs via Pillow to verify artifacts are not
-stale. That single case needs Pillow; the rest of the suite is stdlib-only.
+Pillow dependency: only test_extractor_check_reports_fresh needs it, because
+`extract_palettes.py --check` re-samples all 20 JPGs to verify artifacts are
+not stale. The picker/export runtime imports no Pillow (verified separately);
+build() imports it lazily.
 """
 
 import json
@@ -125,6 +126,30 @@ class E2ETest(unittest.TestCase):
                 self.assertEqual(runs[0]["override"], 1)
             finally:
                 store.close()
+
+    def test_runtime_has_no_pillow_dependency(self):
+        """picker/export/colour_ops must import with PIL blocked (stdlib-only)."""
+        import os
+        import tempfile
+        blocker = (
+            "import sys\n"
+            "class _Block:\n"
+            "    def find_module(self, name, path=None):\n"
+            "        if name == 'PIL' or name.startswith('PIL.'): return self\n"
+            "    def load_module(self, name): raise ImportError('PIL blocked')\n"
+            "sys.meta_path.insert(0, _Block())\n"
+        )
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "sitecustomize.py").write_text(blocker, encoding="utf-8")
+            env = dict(os.environ)
+            env["PYTHONPATH"] = d
+            code = ("import sys; sys.path.insert(0, r'%s'); "
+                    "import palette_picker, palette_export, colour_ops; "
+                    "print('OK')" % SCRIPTS)
+            r = subprocess.run([sys.executable, "-c", code],
+                               capture_output=True, text=True, timeout=20, env=env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("OK", r.stdout)
 
     def test_skill_frontmatter_and_doc_contract(self):
         import re

@@ -24,8 +24,7 @@ import math
 import re
 import sys
 from pathlib import Path
-
-from PIL import Image
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 REF = ROOT / "references"
@@ -149,7 +148,7 @@ def hue_distance(h1: float, h2: float) -> float:
 
 
 # ---------------------------------------------------------------- extraction
-def band_colors(img: Image.Image) -> list[str]:
+def band_colors(img: Any) -> list[str]:
     """Walk the left colour strip, return one median colour per band."""
     px = img.load()
     w, h = img.size
@@ -385,6 +384,10 @@ def load_meta() -> dict:
 
 
 def build() -> list[dict]:
+    # Pillow is only needed to re-sample the source JPGs. Import here so the
+    # picker/export runtime (which only reads palettes.json) stays stdlib-only.
+    from PIL import Image
+
     cards = sorted(REF.glob("*.jpg"))
     if len(cards) != len(NAMES):
         raise SystemExit(f"expected {len(NAMES)} cards, found {len(cards)}")
