@@ -26,21 +26,21 @@
     <label>快速选择历史
       <select id="history"><option value="">— 最近方案 —</option></select>
     </label>
-    <button id="confirm" class="primary">确认并生成</button>
+    <button id="confirm" class="primary" disabled>先选配色</button>
   </div>
 </header>
-<div id="gate-banner" class="gate-banner" hidden>
+<div id="gate-banner" class="gate-banner" role="alert" hidden>
   <div id="gate-detail" class="gate-detail"></div>
   <div class="gate-actions">
     <button type="button" id="gate-focus-roles" class="gate-action">查看角色配色</button>
     <label><input type="checkbox" id="gate-override"> 我了解对比度不达标，仍要生成</label>
   </div>
 </div>
-<div class="statusbar" id="status">选 1–3 组配色开始比较</div>
+<div class="statusbar" id="status" aria-live="polite">选 1–3 组配色开始比较</div>
 
 <main class="layout">
   <aside class="pane filters" id="filters">
-    <div class="pane-title">筛选 <span id="visible-count"></span></div>
+    <div class="pane-title">① 筛选 <span id="visible-count"></span></div>
     <input id="search" type="search" placeholder="搜索名称 / 标签 / 备注">
     <div class="filter-group">
       <div class="filter-label">色相族</div>
@@ -54,13 +54,13 @@
   </aside>
 
   <section class="pane candidates" id="candidates">
-    <div class="pane-title">候选对比 <span id="candidate-count"></span></div>
+    <div class="pane-title">② 比较 <span id="candidate-count"></span></div>
     <div id="candidate-strip"></div>
     <div id="role-panel"></div>
   </section>
 
   <section class="pane preview" id="preview-pane">
-    <div class="pane-title">实时预览 <span id="mode-label"></span></div>
+    <div class="pane-title">③ 预览与导出 <span id="mode-label"></span></div>
     <div id="preview-root"></div>
 
   </section>
