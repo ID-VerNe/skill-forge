@@ -59,15 +59,32 @@
     return hay.includes(state.search.toLowerCase());
   }
 
+  const HUE_LABELS = {
+    aurora: '极光 aurora', blue: '蓝 blue', coral: '珊瑚 coral', earth: '大地 earth',
+    green: '绿 green', lime: '青柠 lime', multi: '多彩 multi', neutral: '中性 neutral',
+    orange: '橙 orange', pink: '粉 pink', red: '红 red', teal: '青 teal', violet: '紫 violet'
+  };
+  const TONE_LABELS = { dark: '深 dark', light: '浅 light', mid: '中 mid' };
+  const MODE_LABELS = {
+    auto: '自动 · 卡片默认', pair: '成对 light + dark', light: '仅亮色', dark: '仅暗色'
+  };
+  const USE_LABELS = {
+    landing: '落地页 landing', dashboard: '仪表盘 dashboard',
+    docs: '文档站 docs', mobile: '移动端 mobile'
+  };
+  const labelOf = (map, k) => (Object.hasOwn(map, k) ? map[k] : k);
+
   function renderChips() {
     const hueSet = [...new Set(S.palettes.map(p => p.tags.hueFamily))];
     const toneSet = [...new Set(S.palettes.map(p => p.tags.tone))];
-    const chip = (value, kind, current) =>
-      `<button class="chip ${current === value ? 'on' : ''}" data-kind="${kind}" data-value="${value === null ? '' : esc(value)}">${esc(value === null ? '全部' : value)}</button>`;
-    $('hue-chips').innerHTML = chip(null, 'hue', state.hue) +
-      hueSet.map(v => chip(v, 'hue', state.hue)).join('');
-    $('tone-chips').innerHTML = chip(null, 'tone', state.tone) +
-      toneSet.map(v => chip(v, 'tone', state.tone)).join('');
+    const chip = (value, kind, current, map) => {
+      const text = value === null ? '全部' : labelOf(map, value);
+      return `<button class="chip ${current === value ? 'on' : ''}" data-kind="${kind}" data-value="${value === null ? '' : esc(value)}">${esc(text)}</button>`;
+    };
+    $('hue-chips').innerHTML = chip(null, 'hue', state.hue, HUE_LABELS) +
+      hueSet.map(v => chip(v, 'hue', state.hue, HUE_LABELS)).join('');
+    $('tone-chips').innerHTML = chip(null, 'tone', state.tone, TONE_LABELS) +
+      toneSet.map(v => chip(v, 'tone', state.tone, TONE_LABELS)).join('');
   }
 
   function renderCards() {
@@ -79,10 +96,11 @@
     $('visible-count').textContent = `${visible.length}/${S.palettes.length}`;
     list.innerHTML = visible.map(p => {
       const selected = state.candidates.includes(p.id);
-      const label = `${p.name}（${p.id}，${p.tags.hueFamily}，${p.tags.moodZh.join('/')}，${p.tags.scenes[0]}）`;
+      const hueText = labelOf(HUE_LABELS, p.tags.hueFamily);
+      const label = `${p.name}（${p.id}，${hueText}，${p.tags.moodZh.join('/')}，${p.tags.scenes[0]}）`;
       return `<button type="button" class="pal-card ${selected ? 'selected' : ''} ${state.active === p.id ? 'active' : ''}"
         data-id="${esc(p.id)}" aria-pressed="${selected ? 'true' : 'false'}" aria-label="${esc(label)}">
-        <span class="pal-head"><strong>${esc(p.name)}</strong><em>${p.id} · ${esc(p.tags.hueFamily)}</em></span>
+        <span class="pal-head"><strong>${esc(p.name)}</strong><em>${p.id} · ${esc(hueText)}</em></span>
         <span class="mini">${p.stops.map(s => `<i style="background:${s.hex}"></i>`).join('')}</span>
         <span class="pal-tags">${esc(p.tags.moodZh.join(' / '))} · ${esc(p.tags.scenes[0])}</span>
       </button>`;
@@ -135,10 +153,11 @@
     const sources = state.candidates.filter(id => id !== state.active)
       .map(id => `<option value="${id}">${esc(byId.get(id).name)}</option>`).join('');
 
+    const modeZh = modeKey() === 'dark' ? '暗色' : '亮色';
     $('role-panel').innerHTML = `
-      <div class="section-title">${esc(p.name)} · ${modeKey()} 角色</div>
+      <div class="section-title">${esc(p.name)} · ${modeZh}角色</div>
       <table class="role-table"><tbody id="role-rows">${roleRowsHtml(p)}</tbody></table>
-      <div class="section-title">锁槽换槽</div>
+      <div class="section-title">借用其他配色角色（锁定并替换）</div>
       <div class="swap">
         <select id="swap-role">${ROLES.map(r => `<option value="${r}">${r}</option>`).join('')}</select>
         <select id="swap-source" ${sources ? '' : 'disabled'}>
@@ -147,25 +166,26 @@
         <button id="swap-go" ${sources ? '' : 'disabled'}>换入并锁定</button>
         <button id="swap-clear">清除换槽</button>
       </div>
-      <div class="section-title">微调 L / H（chroma 锁定）</div>
+      <div class="section-title">微调亮度与色相（保持饱和度）</div>
       <div class="tweaks">
-        <label>L <input type="range" id="tweak-l" min="-15" max="15" step="1"
+        <label>亮度 L <input type="range" id="tweak-l" min="-15" max="15" step="1"
           value="${(state.tweaks[p.id] || {}).lightness || 0}">
           <b id="tweak-l-v">${(state.tweaks[p.id] || {}).lightness || 0}</b></label>
-        <label>H <input type="range" id="tweak-h" min="-60" max="60" step="1"
+        <label>色相 H <input type="range" id="tweak-h" min="-60" max="60" step="1"
           value="${(state.tweaks[p.id] || {}).hue || 0}">
           <b id="tweak-h-v">${(state.tweaks[p.id] || {}).hue || 0}°</b></label>
-        <label>品牌色 <input type="color" id="brand-hex"
+        <label>品牌主色 <input type="color" id="brand-hex"
           value="${state.brands[p.id] || '#0055FF'}">
           <button id="brand-apply">应用</button>
           <button id="brand-clear">清除</button></label>
+        <p class="hint">应用品牌主色后将按品牌色重算整套色阶。</p>
         <p id="tweak-note" class="hint">${tweakNote()}</p>
       </div>`;
   }
 
   function renderPreview() {
     const root = $('preview-root');
-    $('mode-label').textContent = state.mode;
+    $('mode-label').textContent = labelOf(MODE_LABELS, state.mode);
     if (!state.active) { root.innerHTML = '<p class="hint">选一组配色后显示预览。</p>'; return; }
     const roles = effectiveRoles(byId.get(state.active));
     window.Preview.render(root, roles, modeKey(), S.args.use);
@@ -234,7 +254,7 @@
     if (!meta || meta.mode !== state.mode) return '未应用微调。';
     const d = meta.data;
     const de = (d.deltaE || []).length
-      ? ' ΔEok ' + d.deltaE.join(' / ') : '';
+      ? ` 色差 ΔEok ${d.deltaE.join(' / ')}（越小越接近品牌色，< 2 肉眼几乎无差）` : '';
     return (d.gamutClamped ? '⚠ 已做色域钳制。' : '色域内。') + de;
   }
 
@@ -462,7 +482,7 @@
 
   window.Preview.bind($('preview-root'));
   window.Preview.onSwitch(() => { renderPreview(); });
-  $('use-label').textContent = S.args.use;
+  $('use-label').textContent = labelOf(USE_LABELS, S.args.use);
   $('name').value = state.name;
   $('mode').value = state.mode;
   loadHistory();
