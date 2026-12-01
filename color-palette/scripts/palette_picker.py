@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""CLI entry point for the palette picker.
+
+Zero external dependencies: stdlib argparse + http.server + sqlite3.
+
+    python scripts/palette_picker.py --out ./color-tokens
+    python scripts/palette_picker.py --no-ui --palette steel-sky --out ./color-tokens
+
+The interactive mode serves a local page, waits for POST /api/select, writes
+selection.json, records the choice in SQLite, then exits.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import socket
+import sys
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import re  # noqa: E402
+
+import extract_palettes as ep  # noqa: E402
+from picker_store import Store  # noqa: E402
+
+WEB = ROOT / "web"
+DEFAULT_DB = ROOT / ".data" / "picker.db"
+DEFAULT_PORT = 8765
+MAX_BODY = 64 * 1024
+
+
+class BadRequest(ValueError):
+    """Malformed /api/select payload."""
+
+
+def normalize_body(body: dict, palette: dict, cli_args: dict) -> dict:
+    """Validate and normalise a POST body. Raises BadRequest on bad input."""
+    if not isinstance(body, dict):
+        raise BadRequest("body must be an object")
+
+    mode = body.get("mode", cli_args.get("mode", "auto"))
+    if mode == "auto":
+        mode = palette["preferredMode"]
+    if mode not in ("light", "dark", "pair"):
+        raise BadRequest("invalid mode")
+
+    name = body.get("name") or cli_args.get("name") or "untitled"
+    if not isinstance(name, str) or not name.strip() or len(name) > 80:
+        raise BadRequest("name must be 1-80 characters")
+
+    locks = body.get("locks") or []
+    if not isinstance(locks, list) or not all(isinstance(x, str) for x in locks):
+        raise BadRequest("locks must be a list of role names")
+
+    tweaks = body.get("tweaks") or {}
+    if not isinstance(tweaks, dict) or not all(
+            isinstance(k, str) and isinstance(v, (int, float))
+            for k, v in tweaks.items()):
+        raise BadRequest("tweaks must map role names to numbers")
+
+    brand = body.get("brandHex", cli_args.get("brand"))
+    if brand is not None and (
+            not isinstance(brand, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", brand)):
+        raise BadRequest("brandHex must be #RRGGBB")
+
+    return {
+        "name": name.strip(), "mode": mode, "locks": locks,
+        "tweaks": tweaks, "brandHex": brand,
+        "override": bool(body.get("override", False)),
+    }
+
+
+def find_port(start: int, attempts: int = 5) -> int:
+    """Return the first bindable port in [start, start+attempts-1]."""
+    for port in range(start, start + attempts):
+        with socket.socket() as sock:
+            try:
+                sock.bind(("127.0.0.1", port))
+                return port
+            except OSError:
+                continue
+    raise SystemExit(f"no free port in [{start}, {start + attempts - 1}]")
+
+
+def load_palettes() -> list[dict]:
+    path = ROOT / "references" / "palettes.json"
+    if not path.exists():
+        raise SystemExit("references/palettes.json is missing - run extract_palettes.py")
+    return json.loads(path.read_text(encoding="utf-8"))["palettes"]
+
+
+def make_selection(palette: dict, mode: str, name: str, use: str,
+                   brand: str | None = None, tweaks: dict | None = None,
+                   locks: list[str] | None = None) -> dict[str, Any]:
+    """Build the contract shared by UI and headless modes."""
+    modes = [mode] if mode != "pair" else ["light", "dark"]
+    tokens = {}
+    contrast = {}
+    for m in modes:
+        tokens[m] = palette["tokens"][m]["roles"]
+        contrast[m] = ep.measured_contrast(palette["tokens"][m])
+    return {
+        "schemaVersion": 1,
+        "name": name,
+        "use": use,
+        "palette": {"id": palette["id"], "slug": palette["slug"], "name": palette["name"]},
+        "mode": mode,
+        "locks": locks or [],
+        "tweaks": tweaks or {},
+        "brand": {"hex": brand, "applied": False} if brand else None,
+        "tokens": tokens,
+        "contrast": contrast,
+        "gradient": palette["gradient"],
+        "outputs": [],
+        "createdAt": __import__("datetime").datetime.now(
+            __import__("datetime").timezone.utc).astimezone().isoformat(timespec="seconds"),
+    }
+
+
+def write_selection(out_dir: Path, selection: dict) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "selection.json"
+    path.write_text(json.dumps(selection, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8")
+    return path
+
+
+class PickerServer(HTTPServer):
+    allow_reuse_address = True
+
+    def __init__(self, address, handler, state: dict, store: Store, out_dir: Path):
+        super().__init__(address, handler)
+        self.state = state
+        self.store = store
+        self.out_dir = out_dir
+        self.pending_shutdown = False
+        self.result: dict | None = None
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "PalettePicker/0.2"
+
+    def log_message(self, fmt, *args):
+        if "--verbose" in sys.argv:
+            super().log_message(fmt, *args)
+
+    def _json(self, payload: dict, status: int = 200) -> None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _html(self, body: bytes) -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self) -> None:
+        path = urlparse(self.path).path
+        server: PickerServer = self.server  # type: ignore
+        if path == "/":
+            page = WEB / "index.html"
+            if not page.exists():
+                self._json({"error": "web/index.html missing"}, 500)
+                return
+            html = page.read_text(encoding="utf-8").replace(
+                "/*__STATE__*/", json.dumps(server.state, ensure_ascii=False))
+            self._html(html.encode("utf-8"))
+        elif path == "/api/state":
+            self._json(server.state)
+        elif path == "/api/history":
+            self._json({"schemes": server.store.list_schemes()})
+        elif path == "/api/health":
+            self._json({"ok": True})
+        else:
+            self._json({"error": "not found"}, 404)
+
+    def do_POST(self) -> None:
+        server: PickerServer = self.server  # type: ignore
+        if urlparse(self.path).path != "/api/select":
+            self._json({"error": "not found"}, 404)
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._json({"error": "invalid Content-Length"}, 400)
+            return
+        if length <= 0 or length > MAX_BODY:
+            self._json({"error": f"body must be 1..{MAX_BODY} bytes"}, 413)
+            return
+        try:
+            body = json.loads(self.rfile.read(length))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            self._json({"error": "invalid JSON"}, 400)
+            return
+
+        palette_by_id = {p["id"]: p for p in server.state["palettes"]}
+        palette = palette_by_id.get(str(body.get("paletteId", ""))) if isinstance(body, dict) else None
+        if palette is None:
+            self._json({"error": "unknown paletteId"}, 400)
+            return
+        try:
+            fields = normalize_body(body, palette, server.state["args"])
+        except BadRequest as exc:
+            self._json({"error": str(exc)}, 400)
+            return
+
+        selection = make_selection(
+            palette, fields["mode"], fields["name"], server.state["args"]["use"],
+            fields["brandHex"], fields["tweaks"], fields["locks"])
+        contrast = {
+            m: {"fgOnBg": v["fgOnBg"], "override": fields["override"]}
+            for m, v in selection["contrast"].items()
+        }
+        try:
+            path = write_selection(server.out_dir, selection)
+            scheme_id = server.store.save(
+                name=selection["name"], palette_id=palette["id"], mode=fields["mode"],
+                tweaks=selection["tweaks"], brand_hex=selection["brand"]["hex"]
+                if selection["brand"] else None,
+                payload=selection, out_dir=str(server.out_dir),
+                contrast=contrast, override=fields["override"])
+        except (OSError, ValueError) as exc:
+            self._json({"error": str(exc)}, 500)
+            return
+
+        server.result = {"selection": str(path), "schemeId": scheme_id}
+        self._json(server.result)
+        server.pending_shutdown = True   # handled after this response is flushed
+
+
+def headless(args: argparse.Namespace, palettes: list[dict], store: Store) -> dict:
+    if not args.palette:
+        raise SystemExit("--no-ui requires --palette <slug>")
+    palette = next((p for p in palettes if p["slug"] == args.palette), None)
+    if palette is None:
+        raise SystemExit(f"unknown palette: {args.palette}")
+    mode = args.mode if args.mode != "auto" else palette["preferredMode"]
+    selection = make_selection(palette, mode, args.name, args.use, args.brand)
+    path = write_selection(Path(args.out), selection)
+    contrast = {m: {"fgOnBg": v["fgOnBg"], "override": False}
+                for m, v in selection["contrast"].items()}
+    scheme_id = store.save(
+        name=selection["name"], palette_id=palette["id"], mode=mode,
+        tweaks={}, brand_hex=args.brand, payload=selection,
+        out_dir=str(Path(args.out).resolve()), contrast=contrast)
+    return {"selection": str(path), "schemeId": scheme_id}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(description="交互式配色选择器（零外部依赖）")
+    ap.add_argument("--for", dest="use", default="dashboard",
+                    choices=["landing", "dashboard", "docs", "mobile"],
+                    help="用途，影响预览模板与筛选")
+    ap.add_argument("--mode", default="auto", choices=["auto", "pair", "light", "dark"],
+                    help="auto 用卡片 preferredMode；pair 同时出亮暗")
+    ap.add_argument("--brand", help="品牌色 HEX，如 #0055FF")
+    ap.add_argument("--palette", help="配色 slug；--no-ui 时必填")
+    ap.add_argument("--name", default="untitled", help="方案名")
+    ap.add_argument("--out", default="./color-tokens", help="产物目录")
+    ap.add_argument("--port", type=int, default=DEFAULT_PORT)
+    ap.add_argument("--db", default=str(DEFAULT_DB))
+    ap.add_argument("--no-ui", action="store_true", help="不启服务，直接出 selection.json")
+    ap.add_argument("--verbose", action="store_true")
+    return ap
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.brand and not args.brand.startswith("#"):
+        raise SystemExit("--brand must be a HEX colour like #0055FF")
+    palettes = load_palettes()
+    store = Store(args.db)
+    try:
+        if args.no_ui:
+            result = headless(args, palettes, store)
+            print(json.dumps(result, ensure_ascii=False))
+            return 0
+
+        port = find_port(args.port)
+        state = {
+            "palettes": palettes,
+            "args": {"use": args.use, "mode": args.mode, "name": args.name,
+                     "brand": args.brand, "out": args.out},
+            "history": store.list_schemes(),
+        }
+        server = PickerServer(("127.0.0.1", port), Handler, state, store, Path(args.out))
+        url = f"http://127.0.0.1:{port}/"
+        print(f"picker ready: {url}", flush=True)
+        try:
+            webbrowser.open(url)
+        except Exception:
+            print(f"browser unavailable, open manually: {url}", flush=True)
+
+        deadline = time.time() + 30 * 60
+        while not server.pending_shutdown and time.time() < deadline:
+            server.handle_request()
+        server.server_close()
+
+        if not server.result:
+            print("no selection received", file=sys.stderr)
+            return 1
+        print(json.dumps(server.result, ensure_ascii=False))
+        return 0
+    finally:
+        store.close()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
