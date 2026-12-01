@@ -152,6 +152,22 @@ class PreviewTest(unittest.TestCase):
         self.assertIn("\n:focus-visible{", css)
         self.assertIn("button.primary:disabled", css)
 
+    def test_p2_polish_memory_touch_banner_active_and_reset(self):
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("lastSwapRole", app)
+        self.assertIn("if (!state.active) {\n        state.active = id;", app)
+        self.assertIn("reset-all", app)
+        self.assertIn("historySel.value = ''", app)
+        html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="reset-all"', html)
+        preview_section = html.split('id="preview-pane"', 1)[1]
+        self.assertIn('id="gate-banner"', preview_section)
+        css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        self.assertIn("min-height:32px", css)
+        self.assertIn("min-height:44px", css)
+        self.assertIn("min-width:min(260px, 100%)", css)
+        self.assertIn(".pal-tags{display:block;font-size:12px", css)
+
 
 if __name__ == "__main__":
     unittest.main()
