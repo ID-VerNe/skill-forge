@@ -57,24 +57,35 @@ def normalize_body(body: dict, palette: dict, cli_args: dict) -> dict:
     if not isinstance(name, str) or not name.strip() or len(name) > 80:
         raise BadRequest("name must be 1-80 characters")
 
+    allowed_roles = set(ep.ROLE_ORDER)
+
     locks = body.get("locks") or []
-    if not isinstance(locks, list) or not all(isinstance(x, str) for x in locks):
+    if not isinstance(locks, list) or not all(
+            isinstance(x, str) and x in allowed_roles for x in locks):
         raise BadRequest("locks must be a list of role names")
 
+    # tweaks are OKLCH deltas in S5; role-keyed tweaks remain valid for S3.
+    tweak_keys = allowed_roles | {"lightness", "hue", "chroma"}
     tweaks = body.get("tweaks") or {}
     if not isinstance(tweaks, dict) or not all(
-            isinstance(k, str) and isinstance(v, (int, float))
+            k in tweak_keys and isinstance(v, (int, float))
             for k, v in tweaks.items()):
-        raise BadRequest("tweaks must map role names to numbers")
+        raise BadRequest("tweaks must map role or OKLCH names to numbers")
 
     brand = body.get("brandHex", cli_args.get("brand"))
     if brand is not None and (
             not isinstance(brand, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", brand)):
         raise BadRequest("brandHex must be #RRGGBB")
 
+    slot_sources = body.get("slotSources") or {}
+    if not isinstance(slot_sources, dict) or not all(
+            role in allowed_roles and isinstance(src, str)
+            for role, src in slot_sources.items()):
+        raise BadRequest("slotSources must map role names to palette ids")
+
     return {
         "name": name.strip(), "mode": mode, "locks": locks,
-        "tweaks": tweaks, "brandHex": brand,
+        "tweaks": tweaks, "brandHex": brand, "slotSources": slot_sources,
         "override": bool(body.get("override", False)),
     }
 
@@ -100,7 +111,8 @@ def load_palettes() -> list[dict]:
 
 def make_selection(palette: dict, mode: str, name: str, use: str,
                    brand: str | None = None, tweaks: dict | None = None,
-                   locks: list[str] | None = None) -> dict[str, Any]:
+                   locks: list[str] | None = None,
+                   slot_sources: dict | None = None) -> dict[str, Any]:
     """Build the contract shared by UI and headless modes."""
     modes = [mode] if mode != "pair" else ["light", "dark"]
     tokens = {}
@@ -115,6 +127,7 @@ def make_selection(palette: dict, mode: str, name: str, use: str,
         "palette": {"id": palette["id"], "slug": palette["slug"], "name": palette["name"]},
         "mode": mode,
         "locks": locks or [],
+        "slotSources": slot_sources or {},
         "tweaks": tweaks or {},
         "brand": {"hex": brand, "applied": False} if brand else None,
         "tokens": tokens,
@@ -170,6 +183,19 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _static(self, name: str, mime: str) -> None:
+        path = WEB / name
+        if not path.exists():
+            self._json({"error": f"missing {name}"}, 404)
+            return
+        body = path.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self) -> None:
         path = urlparse(self.path).path
         server: PickerServer = self.server  # type: ignore
@@ -179,8 +205,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"error": "web/index.html missing"}, 500)
                 return
             html = page.read_text(encoding="utf-8").replace(
-                "/*__STATE__*/", json.dumps(server.state, ensure_ascii=False))
+                "/*__STATE__*/",
+                json.dumps(server.state, ensure_ascii=False).replace("<", "\\u003c"))
             self._html(html.encode("utf-8"))
+        elif path == "/style.css":
+            self._static("style.css", "text/css; charset=utf-8")
+        elif path == "/app.js":
+            self._static("app.js", "application/javascript; charset=utf-8")
         elif path == "/api/state":
             self._json(server.state)
         elif path == "/api/history":
@@ -219,10 +250,14 @@ class Handler(BaseHTTPRequestHandler):
         except BadRequest as exc:
             self._json({"error": str(exc)}, 400)
             return
+        if any(src not in palette_by_id for src in fields["slotSources"].values()):
+            self._json({"error": "slotSources references an unknown palette"}, 400)
+            return
 
         selection = make_selection(
             palette, fields["mode"], fields["name"], server.state["args"]["use"],
-            fields["brandHex"], fields["tweaks"], fields["locks"])
+            fields["brandHex"], fields["tweaks"], fields["locks"],
+            fields["slotSources"])
         contrast = {
             m: {"fgOnBg": v["fgOnBg"], "override": fields["override"]}
             for m, v in selection["contrast"].items()

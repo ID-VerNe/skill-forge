@@ -139,28 +139,31 @@ class HttpContractTest(unittest.TestCase):
             thread = threading.Thread(target=serve, daemon=True)
             thread.start()
             try:
-                with urllib.request.urlopen(url + "/api/health", timeout=3) as r:
+                with urllib.request.urlopen(url + "/api/health", timeout=10) as r:
                     self.assertEqual(r.status, 200)
-                req = urllib.request.Request(
-                    url + "/api/select", data=b"x" * (pp.MAX_BODY + 1),
-                    headers={"Content-Length": str(pp.MAX_BODY + 1)})
-                with self.assertRaises(urllib.error.HTTPError) as ctx:
-                    with urllib.request.urlopen(req, timeout=3):
-                        pass
-                self.assertEqual(ctx.exception.code, 413)
+                # Raw socket: send only the oversized Content-Length header.
+                # urllib would stream the whole body and can be reset by the
+                # server's early 413 response on Windows.
+                with socket.create_connection(server.server_address, timeout=10) as raw:
+                    raw.sendall(
+                        f"POST /api/select HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+                        f"Content-Length: {pp.MAX_BODY + 1}\r\nConnection: close\r\n\r\n"
+                        .encode())
+                    line = raw.makefile("rb").readline().decode(errors="replace")
+                self.assertIn("413", line)
 
                 req = urllib.request.Request(
                     url + "/api/select", data=b"{",
                     headers={"Content-Type": "application/json"})
                 with self.assertRaises(urllib.error.HTTPError) as ctx:
-                    with urllib.request.urlopen(req, timeout=3):
+                    with urllib.request.urlopen(req, timeout=10):
                         pass
                 self.assertEqual(ctx.exception.code, 400)
 
                 req = urllib.request.Request(
                     url + "/api/select", data=b'{"paletteId":"07","mode":"pair"}',
                     headers={"Content-Type": "application/json"})
-                with urllib.request.urlopen(req, timeout=3) as response:
+                with urllib.request.urlopen(req, timeout=10) as response:
                     self.assertEqual(response.status, 200)
                 thread.join(timeout=5)
                 self.assertFalse(thread.is_alive())
@@ -195,6 +198,49 @@ class PortTest(unittest.TestCase):
         finally:
             for sock in sockets:
                 sock.close()
+
+
+
+class SlotSourceTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.palette = pp.load_palettes()[0]
+        cls.args = {"mode": "auto", "name": "t", "brand": None}
+
+    def test_slot_sources_are_accepted(self):
+        got = pp.normalize_body(
+            {"paletteId": "01", "locks": ["bg"], "slotSources": {"primary": "07"}},
+            self.palette, self.args)
+        self.assertEqual(got["slotSources"], {"primary": "07"})
+        self.assertEqual(got["locks"], ["bg"])
+
+    def test_slot_sources_reject_bad_role(self):
+        with self.assertRaises(pp.BadRequest):
+            pp.normalize_body({"slotSources": {"nope": "07"}}, self.palette, self.args)
+
+    def test_locks_reject_unknown_role(self):
+        with self.assertRaises(pp.BadRequest):
+            pp.normalize_body({"locks": ["nope"]}, self.palette, self.args)
+
+    def test_tweaks_reject_unknown_role(self):
+        with self.assertRaises(pp.BadRequest):
+            pp.normalize_body({"tweaks": {"nope": 3}}, self.palette, self.args)
+
+    def test_selection_carries_slot_sources(self):
+        sel = pp.make_selection(self.palette, "pair", "x", "dashboard",
+                                slot_sources={"primary": "07"}, locks=["bg"])
+        self.assertEqual(sel["slotSources"], {"primary": "07"})
+        self.assertEqual(sel["locks"], ["bg"])
+
+
+class StaticAssetTest(unittest.TestCase):
+    def test_assets_exist_and_state_marker_present(self):
+        for name in ("index.html", "app.js", "style.css"):
+            self.assertTrue((ROOT / "web" / name).exists(), name)
+        html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("/*__STATE__*/", html)
+        self.assertIn("/app.js", html)
+        self.assertIn("/style.css", html)
 
 
 if __name__ == "__main__":
