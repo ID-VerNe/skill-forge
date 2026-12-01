@@ -296,7 +296,7 @@ class Handler(BaseHTTPRequestHandler):
             return None, 400
         return (body if isinstance(body, dict) else None), (None if isinstance(body, dict) else 400)
 
-    def _fields(self, server: "PickerServer", endpoint: str):
+    def _fields(self, server: "PickerServer"):
         body, error = self._read_json()
         if error:
             self._json({"error": "invalid request body"}, error)
@@ -324,7 +324,7 @@ class Handler(BaseHTTPRequestHandler):
         if endpoint not in ("/api/select", "/api/preview"):
             self._json({"error": "not found"}, 404)
             return
-        palette, fields = self._fields(server, endpoint.rsplit("/", 1)[-1])
+        palette, fields = self._fields(server)
         if palette is None:
             return
         if endpoint == "/api/preview":

@@ -77,7 +77,8 @@ class PreviewTest(unittest.TestCase):
         # capture identity before await, and never assume the cached meta had data
         self.assertIn("const pid = state.active;", confirm)
         self.assertIn("const md = state.mode;", confirm)
-        self.assertIn("(prev && prev.data) || {}", confirm)
+        # reuse cached payload only when it belongs to the same mode
+        self.assertIn("(prev && prev.mode === md ? prev.data : {})", confirm)
         self.assertIn("if (pid === state.active) renderGateBanner();", confirm)
         # tweakNote must tolerate a gate-only payload (no deltaE)
         self.assertIn("(d.deltaE || []).length", app)

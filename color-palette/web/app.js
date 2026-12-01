@@ -361,7 +361,8 @@
           const prev = state.previewMeta[pid];
           state.previewMeta[pid] = {
             mode: md,
-            data: Object.assign({}, (prev && prev.data) || {}, { gate: data.gate })
+            data: Object.assign({}, (prev && prev.mode === md ? prev.data : {}),
+                                { gate: data.gate })
           };
           if (pid === state.active) renderGateBanner();
         }
