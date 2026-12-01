@@ -182,7 +182,7 @@
     const meta = state.active && state.previewMeta[state.active];
     if (!meta || meta.mode !== state.mode) return '未应用微调。';
     const d = meta.data;
-    const de = d.deltaE.length
+    const de = (d.deltaE || []).length
       ? ' ΔEok ' + d.deltaE.join(' / ') : '';
     return (d.gamutClamped ? '⚠ 已做色域钳制。' : '色域内。') + de;
   }
@@ -192,11 +192,14 @@
     if (!state.active) return;
     clearTimeout(previewTimer);
     previewTimer = setTimeout(async () => {
+      // active may have been cleared (last candidate removed) during debounce.
+      if (!state.active) return;
       const token = state.active + '|' + state.mode;
       const body = {
         paletteId: state.active, mode: state.mode,
         tweaks: state.tweaks[state.active] || {},
-        brandHex: state.brands[state.active] || null
+        brandHex: state.brands[state.active] || null,
+        slotSources: slotMap(state.active)
       };
       try {
         const resp = await fetch('/api/preview', {
@@ -271,14 +274,15 @@
       if (!src) { status('先选来源配色。', 'error'); return; }
       slotMap(state.active)[role] = src;
       lockSet(state.active)[role] = true;
-      renderAll(); status(`已用 ${byId.get(src).name} 的 ${role} 替换并锁定。`, 'ok'); return;
+      renderAll(); requestPreview();
+      status(`已用 ${byId.get(src).name} 的 ${role} 替换并锁定。`, 'ok'); return;
     }
     if (e.target.closest('#swap-clear')) {
       const cleared = Object.keys(slotMap(state.active));
       const locks = lockSet(state.active);
       cleared.forEach(role => { delete locks[role]; });
       state.slots[state.active] = {};
-      renderAll(); status('已清除换槽与相应锁定。'); return;
+      renderAll(); requestPreview(); status('已清除换槽与相应锁定。'); return;
     }
   });
   $('role-panel').addEventListener('input', e => {
@@ -340,6 +344,9 @@
       override: override
     };
     const btn = $('confirm');
+    // Capture identity before awaiting: the user may switch palettes meanwhile.
+    const pid = state.active;
+    const md = state.mode;
     btn.disabled = true;
     try {
       const resp = await fetch('/api/select', {
@@ -347,7 +354,21 @@
         body: JSON.stringify(payload)
       });
       const data = await resp.json();
-      if (!resp.ok) { status(`失败：${data.error}`, 'error'); return; }
+      if (!resp.ok) {
+        // A 409 carries the authoritative gate; surface it in the banner so the
+        // user sees exactly which metrics blocked the write.
+        if (data.gate && pid) {
+          const prev = state.previewMeta[pid];
+          state.previewMeta[pid] = {
+            mode: md,
+            data: Object.assign({}, (prev && prev.mode === md ? prev.data : {}),
+                                { gate: data.gate })
+          };
+          if (pid === state.active) renderGateBanner();
+        }
+        status(`失败：${data.error}`, 'error');
+        return;
+      }
       status(`已写入 5 格式 · ${data.outputs.join(' / ')} · scheme #${data.schemeId} · 服务即将退出`, 'ok');
     } catch (err) {
       status(`请求失败：${err.message}`, 'error');

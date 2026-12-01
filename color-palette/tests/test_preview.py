@@ -71,6 +71,18 @@ class PreviewTest(unittest.TestCase):
         resp = app.split("state.previewMeta[state.active] = { mode: state.mode, data };", 1)[1]
         self.assertNotIn("renderCandidates()", resp.split("const note", 1)[0])
 
+    def test_409_gate_writeback_is_identity_safe(self):
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        confirm = app.split("$('confirm').addEventListener", 1)[1]
+        # capture identity before await, and never assume the cached meta had data
+        self.assertIn("const pid = state.active;", confirm)
+        self.assertIn("const md = state.mode;", confirm)
+        # reuse cached payload only when it belongs to the same mode
+        self.assertIn("(prev && prev.mode === md ? prev.data : {})", confirm)
+        self.assertIn("if (pid === state.active) renderGateBanner();", confirm)
+        # tweakNote must tolerate a gate-only payload (no deltaE)
+        self.assertIn("(d.deltaE || []).length", app)
+
     def test_tweak_note_checks_state_mode(self):
         app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
         note = app.split("function tweakNote()", 1)[1].split("}", 1)[0]
