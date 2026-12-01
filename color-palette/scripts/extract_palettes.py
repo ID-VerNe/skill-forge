@@ -295,9 +295,8 @@ def _run_medians(img: Any, axis: str, runs: list[tuple[int, int]],
             x = int(w * cross)
             block = [px[xx, y] for y in range(a + 2, b - 2, 2)
                      for xx in range(x - 6, x + 7, 3)]
-        if not block:
-            out.append((0, 0, 0))
-            continue
+        if not block:  # unreachable while min_run >= 5; say so if it changes
+            raise SystemExit(f"run {a}-{b} is too thin to sample a median from")
         out.append(tuple(sorted(p[i] for p in block)[len(block) // 2]
                          for i in range(3)))  # type: ignore
     return out
@@ -641,14 +640,23 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
+def _rel(path: Any) -> str:
+    """Readable path for messages; REF is not always under ROOT (tests point it
+    at a temp dir), and an unprintable path makes an error message useless."""
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def load_meta() -> dict:
     path = REF / "palette-meta.json"
     if not path.exists():
-        raise SystemExit(f"missing {path.relative_to(ROOT)} - tags live there")
+        raise SystemExit(f"missing {_rel(path)} - tags live there")
     doc = json.loads(path.read_text(encoding="utf-8"))
     version = doc.get("schemaVersion")
     if version != META_SCHEMA_VERSION:
-        raise SystemExit(f"{path.relative_to(ROOT)} is schemaVersion {version!r}, "
+        raise SystemExit(f"{_rel(path)} is schemaVersion {version!r}, "
                          f"this script speaks {META_SCHEMA_VERSION} - `source` "
                          "binding landed in 2, older files align cards by order")
     return doc["palettes"]

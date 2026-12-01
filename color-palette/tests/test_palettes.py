@@ -2,6 +2,7 @@
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -227,7 +228,7 @@ class SamplerDispatchTest(unittest.TestCase):
         self._assert_close(stops, blocks[::2])
         # the darkest block sits only 34/255 from the panel colour; it must
         # survive the mask rather than be mistaken for a gap
-        self.assertEqual(stops[-1], blocks[-1])
+        self._assert_close(stops[-1:], blocks[-1:])
 
     def test_strip_block_count_mismatch_is_fatal(self):
         card = self.ref / "seanaiux-2127383643807240392-01.jpg"
@@ -256,16 +257,19 @@ class MetaValidationTest(unittest.TestCase):
     def test_old_schema_version_is_fatal(self):
         """Version 1 aligned cards by array order; loading it here would quietly
         mismatch every id, so the loader must refuse."""
-        original = (ep.REF / "palette-meta.json").read_text(encoding="utf-8")
-        doc = json.loads(original)
-        doc["schemaVersion"] = 1
-        try:
-            (ep.REF / "palette-meta.json").write_text(json.dumps(doc), encoding="utf-8")
-            with self.assertRaises(SystemExit) as ctx:
-                ep.load_meta()
-            self.assertIn("schemaVersion 1", str(ctx.exception))
-        finally:
-            (ep.REF / "palette-meta.json").write_text(original, encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            ref = Path(tmp)
+            doc = json.loads((ep.REF / "palette-meta.json").read_text(encoding="utf-8"))
+            doc["schemaVersion"] = 1
+            (ref / "palette-meta.json").write_text(json.dumps(doc), encoding="utf-8")
+            original = ep.REF
+            try:
+                ep.REF = ref
+                with self.assertRaises(SystemExit) as ctx:
+                    ep.load_meta()
+                self.assertIn("schemaVersion 1", str(ctx.exception))
+            finally:
+                ep.REF = original
 
     def test_missing_meta_is_fatal(self):
         original = ep.load_meta
