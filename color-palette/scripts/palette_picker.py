@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import socket
 import sys
 import threading
@@ -29,6 +30,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import re  # noqa: E402
 
+import colour_ops  # noqa: E402
 import extract_palettes as ep  # noqa: E402
 from picker_store import Store  # noqa: E402
 
@@ -64,13 +66,19 @@ def normalize_body(body: dict, palette: dict, cli_args: dict) -> dict:
             isinstance(x, str) and x in allowed_roles for x in locks):
         raise BadRequest("locks must be a list of role names")
 
-    # tweaks are OKLCH deltas in S5; role-keyed tweaks remain valid for S3.
-    tweak_keys = allowed_roles | {"lightness", "hue", "chroma"}
-    tweaks = body.get("tweaks") or {}
+    # S5: tweaks are exactly the two exposed sliders. Anything else
+    # (role keys, chroma, NaN) is rejected rather than silently ignored.
+    tweaks = body.get("tweaks")
+    tweaks = {} if tweaks is None else tweaks
     if not isinstance(tweaks, dict) or not all(
-            k in tweak_keys and isinstance(v, (int, float))
+            k in ("lightness", "hue") and not isinstance(v, bool)
+            and isinstance(v, (int, float)) and math.isfinite(v)
             for k, v in tweaks.items()):
-        raise BadRequest("tweaks must map role or OKLCH names to numbers")
+        raise BadRequest("tweaks only accept finite numbers for lightness and hue")
+    if abs(tweaks.get("lightness", 0)) > colour_ops.MAX_L_DELTA:
+        raise BadRequest(f"lightness must be within +/-{colour_ops.MAX_L_DELTA}")
+    if abs(tweaks.get("hue", 0)) > colour_ops.MAX_H_DELTA:
+        raise BadRequest(f"hue must be within +/-{colour_ops.MAX_H_DELTA}")
 
     brand = body.get("brandHex", cli_args.get("brand"))
     if brand is not None and (
@@ -109,17 +117,35 @@ def load_palettes() -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8"))["palettes"]
 
 
+def resolve(palette: dict, mode: str, tweaks: dict | None,
+            brand: str | None) -> tuple[dict, dict, list[float], bool]:
+    """Rebuild roles+contrast after optional brand re-ramp and L/H tweaks."""
+    modes = [mode] if mode != "pair" else ["light", "dark"]
+    stops = [s["hex"] for s in palette["stops"]]
+    delta_e: list[float] = []
+    clamped = False
+    if brand:
+        stops, delta_e, was_clamped = colour_ops.rebrand(stops, brand)
+        clamped = clamped or was_clamped
+    if tweaks and (tweaks.get("lightness") or tweaks.get("hue")):
+        stops, was_clamped = colour_ops.apply_tweaks(
+            stops, tweaks.get("lightness", 0), tweaks.get("hue", 0))
+        clamped = clamped or was_clamped
+
+    tokens, contrast = {}, {}
+    for m in modes:
+        payload = ep.derive(stops, m)
+        tokens[m] = payload["roles"]
+        contrast[m] = ep.measured_contrast(payload)
+    return tokens, contrast, delta_e, clamped
+
+
 def make_selection(palette: dict, mode: str, name: str, use: str,
                    brand: str | None = None, tweaks: dict | None = None,
                    locks: list[str] | None = None,
                    slot_sources: dict | None = None) -> dict[str, Any]:
     """Build the contract shared by UI and headless modes."""
-    modes = [mode] if mode != "pair" else ["light", "dark"]
-    tokens = {}
-    contrast = {}
-    for m in modes:
-        tokens[m] = palette["tokens"][m]["roles"]
-        contrast[m] = ep.measured_contrast(palette["tokens"][m])
+    tokens, contrast, delta_e, clamped = resolve(palette, mode, tweaks, brand)
     return {
         "schemaVersion": 1,
         "name": name,
@@ -129,7 +155,10 @@ def make_selection(palette: dict, mode: str, name: str, use: str,
         "locks": locks or [],
         "slotSources": slot_sources or {},
         "tweaks": tweaks or {},
-        "brand": {"hex": brand, "applied": False} if brand else None,
+        "brand": {"hex": brand, "applied": bool(brand)} if brand else None,
+        "deltaE": delta_e,
+        "deltaEMethod": "oklab-euclidean",
+        "gamutClamped": clamped,
         "tokens": tokens,
         "contrast": contrast,
         "gradient": palette["gradient"],
@@ -221,37 +250,59 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._json({"error": "not found"}, 404)
 
-    def do_POST(self) -> None:
-        server: PickerServer = self.server  # type: ignore
-        if urlparse(self.path).path != "/api/select":
-            self._json({"error": "not found"}, 404)
-            return
+    def _read_json(self) -> tuple[dict | None, int | None]:
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
-            self._json({"error": "invalid Content-Length"}, 400)
-            return
+            return None, 400
         if length <= 0 or length > MAX_BODY:
-            self._json({"error": f"body must be 1..{MAX_BODY} bytes"}, 413)
-            return
+            return None, 413
         try:
             body = json.loads(self.rfile.read(length))
         except (json.JSONDecodeError, UnicodeDecodeError):
-            self._json({"error": "invalid JSON"}, 400)
-            return
+            return None, 400
+        return (body if isinstance(body, dict) else None), (None if isinstance(body, dict) else 400)
 
+    def _fields(self, server: "PickerServer", endpoint: str):
+        body, error = self._read_json()
+        if error:
+            self._json({"error": "invalid request body"}, error)
+            return None, None
         palette_by_id = {p["id"]: p for p in server.state["palettes"]}
-        palette = palette_by_id.get(str(body.get("paletteId", ""))) if isinstance(body, dict) else None
+        palette = palette_by_id.get(str(body.get("paletteId", "")))
         if palette is None:
             self._json({"error": "unknown paletteId"}, 400)
-            return
+            return None, None
         try:
             fields = normalize_body(body, palette, server.state["args"])
-        except BadRequest as exc:
+        except (BadRequest, ValueError) as exc:
             self._json({"error": str(exc)}, 400)
-            return
-        if any(src not in palette_by_id for src in fields["slotSources"].values()):
+            return None, None
+        if endpoint == "select" and any(
+                src not in palette_by_id for src in fields["slotSources"].values()):
             self._json({"error": "slotSources references an unknown palette"}, 400)
+            return None, None
+        return palette, fields
+
+    def do_POST(self) -> None:
+        server: PickerServer = self.server  # type: ignore
+        endpoint = urlparse(self.path).path
+        if endpoint not in ("/api/select", "/api/preview"):
+            self._json({"error": "not found"}, 404)
+            return
+        palette, fields = self._fields(server, endpoint.rsplit("/", 1)[-1])
+        if palette is None:
+            return
+        if endpoint == "/api/preview":
+            try:
+                tokens, contrast, delta_e, clamped = resolve(
+                    palette, fields["mode"], fields["tweaks"], fields["brandHex"])
+            except ValueError as exc:
+                self._json({"error": str(exc)}, 400)
+                return
+            self._json({"roles": tokens, "contrast": contrast,
+                        "deltaE": delta_e, "deltaEMethod": "oklab-euclidean",
+                        "gamutClamped": clamped})
             return
 
         selection = make_selection(
