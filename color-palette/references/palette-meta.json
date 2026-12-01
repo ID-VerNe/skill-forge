@@ -1,0 +1,226 @@
+{
+  "$description": "Hand-curated metadata for the 20 reference cards. Colour values are NEVER stored here - they are measured from references/*.jpg by scripts/extract_palettes.py. Edit tags freely; the build validates that every card has an entry.",
+  "schemaVersion": 1,
+  "palettes": {
+    "01": {
+      "preferredMode": "dark",
+      "tags": {
+        "hueFamily": "violet",
+        "tone": "dark",
+        "mood": ["dramatic", "nocturnal", "lush"],
+        "moodZh": ["戏剧感", "夜感", "浓郁"],
+        "scenes": ["暗色产品页", "音乐 / 媒体"]
+      },
+      "notes": "深底 + 洋红渐变，标题字反白；适合需要沉浸感的消费级产品。"
+    },
+    "02": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "violet",
+        "tone": "light",
+        "mood": ["playful", "sweet", "energetic"],
+        "moodZh": ["俏皮", "甜", "有活力"],
+        "scenes": ["消费类 App", "活动页"]
+      },
+      "notes": "淡紫底 + 高彩度紫作主色，按钮区对比足够。"
+    },
+    "03": {
+      "preferredMode": "dark",
+      "tags": {
+        "hueFamily": "teal",
+        "tone": "dark",
+        "mood": ["confident", "technical", "premium"],
+        "moodZh": ["笃定", "技术感", "高级"],
+        "scenes": ["B2B 后台", "开发者工具"]
+      },
+      "notes": "青绿到藏蓝的冷阶，适合信息密度高的界面。"
+    },
+    "04": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "multi",
+        "tone": "mid",
+        "mood": ["vivid", "futuristic", "youthful"],
+        "moodZh": ["张扬", "未来感", "年轻"],
+        "scenes": ["创意工具", "营销页"]
+      },
+      "notes": "全阶高彩度、无中性画布，必须合成底色；适合当强调色而非界面底色。"
+    },
+    "05": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "red",
+        "tone": "light",
+        "mood": ["warm", "retro", "appetizing"],
+        "moodZh": ["温暖", "复古", "食欲"],
+        "scenes": ["餐饮", "电商促销"]
+      },
+      "notes": "可乐红自浅到近黑，促销与餐饮场景辨识度高。"
+    },
+    "06": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "pink",
+        "tone": "light",
+        "mood": ["soft", "elegant", "romantic"],
+        "moodZh": ["柔和", "优雅", "浪漫"],
+        "scenes": ["美妆", "生活方式"]
+      },
+      "notes": "暖粉 + 米白，彩度整体偏低，正文必须靠合成深墨色。"
+    },
+    "07": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "light",
+        "mood": ["calm", "professional", "neutral"],
+        "moodZh": ["冷静", "专业", "中性"],
+        "scenes": ["企业后台", "数据看板"]
+      },
+      "notes": "唯一的纯中性组，适合做对照组或企业级底座。"
+    },
+    "08": {
+      "preferredMode": "dark",
+      "tags": {
+        "hueFamily": "multi",
+        "tone": "mid",
+        "mood": ["bold", "festive", "high-energy"],
+        "moodZh": ["大胆", "热烈", "高能"],
+        "scenes": ["活动页", "社交产品"]
+      },
+      "notes": "高饱和暖色链条，暗底作为默认更稳。"
+    },
+    "09": {
+      "preferredMode": "dark",
+      "tags": {
+        "hueFamily": "red",
+        "tone": "dark",
+        "mood": ["intense", "fiery", "dramatic"],
+        "moodZh": ["强烈", "灼热", "戏剧感"],
+        "scenes": ["暗色仪表盘", "游戏"]
+      },
+      "notes": "纯黑到橙黄，语义色的 danger 需另行区分避免撞色。"
+    },
+    "10": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "multi",
+        "tone": "light",
+        "mood": ["cute", "airy", "gentle"],
+        "moodZh": ["可爱", "轻盈", "温和"],
+        "scenes": ["儿童 / 教育", "轻社交"]
+      },
+      "notes": "全部为高明度粉蓝，正文与主色的对比全靠合成。"
+    },
+    "11": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "green",
+        "tone": "light",
+        "mood": ["natural", "organic", "mellow"],
+        "moodZh": ["自然", "有机", "舒缓"],
+        "scenes": ["健康食品", "生活方式"]
+      },
+      "notes": "抹茶绿阶，中间阶彩度适中，可直接当 primary。"
+    },
+    "12": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "blue",
+        "tone": "light",
+        "mood": ["trustworthy", "corporate", "deep"],
+        "moodZh": ["可信", "商务", "沉稳"],
+        "scenes": ["金融", "企业官网"]
+      },
+      "notes": "浅蓝到藏蓝，最保守的一组，落地风险最低。"
+    },
+    "13": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "coral",
+        "tone": "light",
+        "mood": ["friendly", "lively", "warm"],
+        "moodZh": ["亲和", "活泼", "温暖"],
+        "scenes": ["社区", "消费产品"]
+      },
+      "notes": "珊瑚红到玫红，暖调但不过甜。"
+    },
+    "14": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "violet",
+        "tone": "light",
+        "mood": ["dreamy", "soft", "modern"],
+        "moodZh": ["梦幻", "柔和", "现代"],
+        "scenes": ["SaaS 官网", "AI 产品"]
+      },
+      "notes": "淡紫阶，AI/工具类产品的安全选择。"
+    },
+    "15": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "earth",
+        "tone": "light",
+        "mood": ["earthy", "warm", "crafted"],
+        "moodZh": ["质朴", "温暖", "手作感"],
+        "scenes": ["建筑 / 家居", "长文阅读"]
+      },
+      "notes": "沙土色阶，低彩度适合大面积阅读界面。"
+    },
+    "16": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "lime",
+        "tone": "light",
+        "mood": ["electric", "fresh", "sporty"],
+        "moodZh": ["电解感", "清爽", "运动"],
+        "scenes": ["健身", "潮流品牌"]
+      },
+      "notes": "荧光黄绿，面积必须克制；大面积使用会刺眼。"
+    },
+    "17": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "teal",
+        "tone": "light",
+        "mood": ["serene", "clean", "clinical"],
+        "moodZh": ["宁静", "洁净", "理性"],
+        "scenes": ["医疗健康", "冥想 / 专注"]
+      },
+      "notes": "低彩度薄荷绿，正文色偏深青，可读性好。"
+    },
+    "18": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "pink",
+        "tone": "light",
+        "mood": ["fresh", "summery", "playful"],
+        "moodZh": ["清爽", "夏日", "俏皮"],
+        "scenes": ["生鲜", "轻食"]
+      },
+      "notes": "粉 + 绿互补组合，注意 danger 与 accent 的区分。"
+    },
+    "19": {
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "orange",
+        "tone": "light",
+        "mood": ["sunny", "appetizing", "energetic"],
+        "moodZh": ["阳光", "食欲", "有活力"],
+        "scenes": ["餐饮外卖", "旅行"]
+      },
+      "notes": "芒果黄到玫红，暖色链条，浅黄底需压暗正文。"
+    },
+    "20": {
+      "preferredMode": "dark",
+      "tags": {
+        "hueFamily": "aurora",
+        "tone": "dark",
+        "mood": ["aurora", "nocturnal", "icy"],
+        "moodZh": ["极光", "夜感", "冷冽"],
+        "scenes": ["暗色产品页", "数据可视化"]
+      },
+      "notes": "藏蓝到薄荷绿，天生适合暗色模式与图表多序列。"
+    }
+  }
+}

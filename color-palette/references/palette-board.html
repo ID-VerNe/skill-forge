@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palette board · 20 palettes x 2 modes</title>
+<style>
+  :root { --page:#FAFAF8; --ink:#14140F; --dim:#6B6B63; --line:#E4E4DC; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:48px 40px 80px; background:var(--page); color:var(--ink);
+    font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+  h1 { font-size:26px; letter-spacing:-.02em; margin:0 0 6px; }
+  .lede { color:var(--dim); max-width:74ch; margin:0 0 40px; font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:22px; }
+  .card { border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#fff; }
+  .card header { padding:16px 16px 12px; }
+  .card h2 { font-size:16px; margin:0 0 4px; letter-spacing:-.01em; }
+  .card header p { margin:0; font-size:12px; color:var(--dim); }
+  .mood { margin-top:3px !important; color:#9A9A92 !important; }
+  .id { display:inline-block; margin-right:8px; padding:1px 6px; border-radius:5px;
+    background:#EFEFE8; color:#55554D; font-variant-numeric:tabular-nums; }
+  .stops { display:flex; height:78px; }
+  .stop { flex:1; display:flex; flex-direction:column; justify-content:flex-end; }
+  .stop span { flex:1; }
+  .stop code { font-size:9px; padding:2px 0 0; text-align:center; }
+  .stop em { font-style:normal; font-size:8px; color:#9A9A92; text-align:center; padding-bottom:3px; }
+  .panels { display:grid; grid-template-columns:1fr 1fr; }
+  .panel { background:var(--bg); padding:10px 12px 12px; }
+  .panel-head { display:flex; justify-content:space-between; font-size:9.5px;
+    text-transform:uppercase; letter-spacing:.09em; color:var(--fg-muted); margin-bottom:8px; }
+  .panel-head em { font-style:normal; }
+  button { font:inherit; font-size:11.5px; padding:6px 10px; border-radius:7px;
+    border:1px solid transparent; cursor:pointer; }
+  .btn-primary { background:var(--primary); color:var(--on-primary); }
+  .btn-accent { background:var(--accent); color:var(--on-accent); }
+  .chip { font-size:11px; padding:4px 8px; border-radius:999px; background:var(--surface);
+    color:var(--fg-muted); border:1px solid var(--border); }
+  .row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+  .body { font-size:12px; margin:0 0 8px; color:var(--fg); }
+  .muted { color:var(--fg-muted); }
+  .surface2 { background:var(--surface-2); color:var(--fg); font-size:11px;
+    padding:6px 8px; border-radius:6px; margin-bottom:8px; }
+  .metrics { font-size:9.5px; color:var(--fg-muted); margin:0; }
+  footer { margin-top:40px; font-size:12px; color:var(--dim); }
+</style></head>
+<body>
+  <h1>Palette board — 20 组 · 亮暗成对</h1>
+  <p class="lede">色值由脚本从卡片测量（±1/通道）。每张卡下方是同一配色的亮/暗两套 token；
+  「n 项合成」表示该模式下为了满足对比度补出来的角色数量，不是原设计师的色值。</p>
+  <div class="grid">
+  <section class="card">
+    <header>
+      <h2>Midnight Bloom</h2>
+      <p><span class="id">01</span>violet · dark · 默认 dark</p>
+      <p class="mood">戏剧感 / 夜感 / 浓郁 · 暗色产品页</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#090A1E"></span><code>#090A1E</code><em>10%</em></div><div class="stop"><span style="background:#2A1651"></span><code>#2A1651</code><em>20%</em></div><div class="stop"><span style="background:#7B2BBE"></span><code>#7B2BBE</code><em>30%</em></div><div class="stop"><span style="background:#DF5297"></span><code>#DF5297</code><em>40%</em></div><div class="stop"><span style="background:#FFC2E1"></span><code>#FFC2E1</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#FFF4FA;--surface:#EEE4EB;--surface-2:#DFD6DD;
+          --fg:#090A1E;--fg-muted:#7B2BBE;--primary:#7B2BBE;
+          --on-primary:#FFC2E1;--accent:#DF5297;--on-accent:#090A1E;
+          --border:#DDD3DB">
+        <div class="panel-head"><span>light</span><em>4 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 18.23:1 · on-P 4.8:1 · muted 6.68:1</p>
+      </div>
+      <div class="panel" style="--bg:#090A1E;--surface:#2A1651;--surface-2:#7B2BBE;
+          --fg:#FFC2E1;--fg-muted:#DF5297;--primary:#8840C4;
+          --on-primary:#FFFFFF;--accent:#DF5297;--on-accent:#090A1E;
+          --border:#2B2439">
+        <div class="panel-head"><span>dark</span><em>4 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 13.09:1 · on-P 5.87:1 · muted 5.39:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Grape Soda</h2>
+      <p><span class="id">02</span>violet · light · 默认 light</p>
+      <p class="mood">俏皮 / 甜 / 有活力 · 消费类 App</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#F4E8FF"></span><code>#F4E8FF</code><em>10%</em></div><div class="stop"><span style="background:#C085FD"></span><code>#C085FD</code><em>20%</em></div><div class="stop"><span style="background:#9334EA"></span><code>#9334EA</code><em>30%</em></div><div class="stop"><span style="background:#6B22A8"></span><code>#6B22A8</code><em>40%</em></div><div class="stop"><span style="background:#2E1165"></span><code>#2E1165</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#F4E8FF;--surface:#E6D9F4;--surface-2:#DACCEB;
+          --fg:#2E1165;--fg-muted:#6B22A8;--primary:#9334EA;
+          --on-primary:#F4E8FF;--accent:#C8148C;--on-accent:#F4E8FF;
+          --border:#D8CAE9">
+        <div class="panel-head"><span>light</span><em>4 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 12.88:1 · on-P 4.55:1 · muted 7.37:1</p>
+      </div>
+      <div class="panel" style="--bg:#170832;--surface:#261840;--surface-2:#34254D;
+          --fg:#F4E8FF;--fg-muted:#C085FD;--primary:#9334EA;
+          --on-primary:#F4E8FF;--accent:#C8148C;--on-accent:#F4E8FF;
+          --border:#36274F">
+        <div class="panel-head"><span>dark</span><em>5 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 15.96:1 · on-P 4.55:1 · muted 7.17:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Peacock</h2>
+      <p><span class="id">03</span>teal · dark · 默认 dark</p>
+      <p class="mood">笃定 / 技术感 / 高级 · B2B 后台</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#0A3D2E"></span><code>#0A3D2E</code><em>10%</em></div><div class="stop"><span style="background:#0F7B6C"></span><code>#0F7B6C</code><em>20%</em></div><div class="stop"><span style="background:#1B9BB8"></span><code>#1B9BB8</code><em>30%</em></div><div class="stop"><span style="background:#3F5FDA"></span><code>#3F5FDA</code><em>40%</em></div><div class="stop"><span style="background:#2B1E7A"></span><code>#2B1E7A</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#D6EDF2;--surface:#CADFEA;--surface-2:#C0D2E2;
+          --fg:#2B1E7A;--fg-muted:#565298;--primary:#3F5FDA;
+          --on-primary:#FFFFFF;--accent:#188BA6;--on-accent:#000000;
+          --border:#BED0E1">
+        <div class="panel-head"><span>light</span><em>8 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 10.99:1 · on-P 5.44:1 · muted 5.65:1</p>
+      </div>
+      <div class="panel" style="--bg:#160F3D;--surface:#211D49;--surface-2:#2A2A53;
+          --fg:#AFDCE6;--fg-muted:#1B9BB8;--primary:#3F5FDA;
+          --on-primary:#FFFFFF;--accent:#1B9BB8;--on-accent:#000000;
+          --border:#2B2C55">
+        <div class="panel-head"><span>dark</span><em>7 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 12.14:1 · on-P 5.44:1 · muted 5.49:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Electric Dream</h2>
+      <p><span class="id">04</span>multi · mid · 默认 light</p>
+      <p class="mood">张扬 / 未来感 / 年轻 · 创意工具</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#00F5D4"></span><code>#00F5D4</code><em>10%</em></div><div class="stop"><span style="background:#00BBFA"></span><code>#00BBFA</code><em>20%</em></div><div class="stop"><span style="background:#4460EF"></span><code>#4460EF</code><em>30%</em></div><div class="stop"><span style="background:#9B5DE6"></span><code>#9B5DE6</code><em>40%</em></div><div class="stop"><span style="background:#F15BB5"></span><code>#F15BB5</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#D1FDF7;--surface:#C4EEEC;--surface-2:#B9E1E2;
+          --fg:#182254;--fg-muted:#4460EF;--primary:#4460EF;
+          --on-primary:#FFFFFF;--accent:#D952A3;--on-accent:#000000;
+          --border:#B7DEE0">
+        <div class="panel-head"><span>light</span><em>8 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 13.69:1 · on-P 5.04:1 · muted 4.59:1</p>
+      </div>
+      <div class="panel" style="--bg:#131B43;--surface:#122A4D;--surface-2:#113756;
+          --fg:#00F5D4;--fg-muted:#00BBFA;--primary:#4460EF;
+          --on-primary:#FFFFFF;--accent:#F15BB5;--on-accent:#000000;
+          --border:#103A57">
+        <div class="panel-head"><span>dark</span><em>6 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 11.86:1 · on-P 5.04:1 · muted 7.5:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Cherry Cola</h2>
+      <p><span class="id">05</span>red · light · 默认 light</p>
+      <p class="mood">温暖 / 复古 / 食欲 · 餐饮</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#FFE4E1"></span><code>#FFE4E1</code><em>10%</em></div><div class="stop"><span style="background:#F28B82"></span><code>#F28B82</code><em>20%</em></div><div class="stop"><span style="background:#C0262E"></span><code>#C0262E</code><em>30%</em></div><div class="stop"><span style="background:#6F0F1A"></span><code>#6F0F1A</code><em>40%</em></div><div class="stop"><span style="background:#2A0A0D"></span><code>#2A0A0D</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#FFE4E1;--surface:#F0D5D2;--surface-2:#E3C8C5;
+          --fg:#2A0A0D;--fg-muted:#6F0F1A;--primary:#C0262E;
+          --on-primary:#FFE4E1;--accent:#945D04;--on-accent:#FFE4E1;
+          --border:#E1C5C3">
+        <div class="panel-head"><span>light</span><em>4 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 15.19:1 · on-P 4.9:1 · muted 9.91:1</p>
+      </div>
+      <div class="panel" style="--bg:#2A0A0D;--surface:#39191C;--surface-2:#462629;
+          --fg:#FFE4E1;--fg-muted:#F28B82;--primary:#C0262E;
+          --on-primary:#FFE4E1;--accent:#945D04;--on-accent:#FFE4E1;
+          --border:#48292B">
+        <div class="panel-head"><span>dark</span><em>4 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 15.19:1 · on-P 4.9:1 · muted 7.66:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Rosé Gold</h2>
+      <p><span class="id">06</span>pink · light · 默认 light</p>
+      <p class="mood">柔和 / 优雅 / 浪漫 · 美妆</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#FEF4EB"></span><code>#FEF4EB</code><em>10%</em></div><div class="stop"><span style="background:#F8D7C8"></span><code>#F8D7C8</code><em>20%</em></div><div class="stop"><span style="background:#E9A598"></span><code>#E9A598</code><em>30%</em></div><div class="stop"><span style="background:#C27C7E"></span><code>#C27C7E</code><em>40%</em></div><div class="stop"><span style="background:#7A4A56"></span><code>#7A4A56</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#FEF4EB;--surface:#F0E6DE;--surface-2:#E5D9D2;
+          --fg:#3D252B;--fg-muted:#7A4A56;--primary:#AF7071;
+          --on-primary:#000000;--accent:#A6794F;--on-accent:#000000;
+          --border:#E3D7D0">
+        <div class="panel-head"><span>light</span><em>9 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 12.92:1 · on-P 5.38:1 · muted 6.58:1</p>
+      </div>
+      <div class="panel" style="--bg:#221518;--surface:#312527;--surface-2:#3F3233;
+          --fg:#FEF4EB;--fg-muted:#E9A598;--primary:#C27C7E;
+          --on-primary:#000000;--accent:#B98658;--on-accent:#000000;
+          --border:#413436">
+        <div class="panel-head"><span>dark</span><em>7 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 16.28:1 · on-P 6.48:1 · muted 8.67:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Steel Sky</h2>
+      <p><span class="id">07</span>neutral · light · 默认 light</p>
+      <p class="mood">冷静 / 专业 / 中性 · 企业后台</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#F1F4F9"></span><code>#F1F4F9</code><em>10%</em></div><div class="stop"><span style="background:#CBD5E1"></span><code>#CBD5E1</code><em>20%</em></div><div class="stop"><span style="background:#94A3B8"></span><code>#94A3B8</code><em>30%</em></div><div class="stop"><span style="background:#465568"></span><code>#465568</code><em>40%</em></div><div class="stop"><span style="background:#0F172A"></span><code>#0F172A</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#F1F4F9;--surface:#E1E5EB;--surface-2:#D4D7DE;
+          --fg:#0F172A;--fg-muted:#465568;--primary:#465568;
+          --on-primary:#F1F4F9;--accent:#564F65;--on-accent:#F1F4F9;
+          --border:#D1D5DC">
+        <div class="panel-head"><span>light</span><em>4 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 16.19:1 · on-P 6.9:1 · muted 6.9:1</p>
+      </div>
+      <div class="panel" style="--bg:#0F172A;--surface:#1F2638;--surface-2:#2C3445;
+          --fg:#F1F4F9;--fg-muted:#94A3B8;--primary:#596677;
+          --on-primary:#F1F4F9;--accent:#676175;--on-accent:#F1F4F9;
+          --border:#2F3647">
+        <div class="panel-head"><span>dark</span><em>6 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 16.19:1 · on-P 5.3:1 · muted 6.96:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Tropical Punch</h2>
+      <p><span class="id">08</span>multi · mid · 默认 dark</p>
+      <p class="mood">大胆 / 热烈 / 高能 · 活动页</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#FFE14D"></span><code>#FFE14D</code><em>10%</em></div><div class="stop"><span style="background:#FF9F1C"></span><code>#FF9F1C</code><em>20%</em></div><div class="stop"><span style="background:#FF4E78"></span><code>#FF4E78</code><em>30%</em></div><div class="stop"><span style="background:#B5179F"></span><code>#B5179F</code><em>40%</em></div><div class="stop"><span style="background:#5A199B"></span><code>#5A199B</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#FFF3B8;--surface:#F3E4B6;--surface-2:#EAD7B4;
+          --fg:#5A199B;--fg-muted:#B5179F;--primary:#B5179F;
+          --on-primary:#FFFFFF;--accent:#E6466C;--on-accent:#000000;
+          --border:#E8D4B4">
+        <div class="panel-head"><span>light</span><em>7 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 9.17:1 · on-P 5.85:1 · muted 5.23:1</p>
+      </div>
+      <div class="panel" style="--bg:#19072B;--surface:#29162D;--surface-2:#37232F;
+          --fg:#FFE14D;--fg-muted:#FF9F1C;--primary:#B5179F;
+          --on-primary:#FFFFFF;--accent:#FF4E78;--on-accent:#000000;
+          --border:#392630">
+        <div class="panel-head"><span>dark</span><em>6 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 14.58:1 · on-P 5.85:1 · muted 9.24:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Volcanic</h2>
+      <p><span class="id">09</span>red · dark · 默认 dark</p>
+      <p class="mood">强烈 / 灼热 / 戏剧感 · 暗色仪表盘</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#0D0D0D"></span><code>#0D0D0D</code><em>10%</em></div><div class="stop"><span style="background:#3A0A0A"></span><code>#3A0A0A</code><em>20%</em></div><div class="stop"><span style="background:#A00E0E"></span><code>#A00E0E</code><em>30%</em></div><div class="stop"><span style="background:#FF4E1C"></span><code>#FF4E1C</code><em>40%</em></div><div class="stop"><span style="background:#FFB246"></span><code>#FFB246</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#FFF1DE;--surface:#EEE1CF;--surface-2:#E0D3C3;
+          --fg:#0D0D0D;--fg-muted:#A00E0E;--primary:#E64619;
+          --on-primary:#0D0D0D;--accent:#AC7D16;--on-accent:#0D0D0D;
+          --border:#DDD1C1">
+        <div class="panel-head"><span>light</span><em>7 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 17.48:1 · on-P 4.86:1 · muted 7.37:1</p>
+      </div>
+      <div class="panel" style="--bg:#0D0D0D;--surface:#3A0A0A;--surface-2:#A00E0E;
+          --fg:#FFB246;--fg-muted:#FF4E1C;--primary:#FF4E1C;
+          --on-primary:#0D0D0D;--accent:#BF8B19;--on-accent:#0D0D0D;
+          --border:#2F2415">
+        <div class="panel-head"><span>dark</span><em>2 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 10.84:1 · on-P 5.88:1 · muted 5.88:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Cotton Candy</h2>
+      <p><span class="id">10</span>multi · light · 默认 light</p>
+      <p class="mood">可爱 / 轻盈 / 温和 · 儿童 / 教育</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#FFD6EC"></span><code>#FFD6EC</code><em>10%</em></div><div class="stop"><span style="background:#FFB3DF"></span><code>#FFB3DF</code><em>20%</em></div><div class="stop"><span style="background:#D6B8FE"></span><code>#D6B8FE</code><em>30%</em></div><div class="stop"><span style="background:#A9C8FF"></span><code>#A9C8FF</code><em>40%</em></div><div class="stop"><span style="background:#C8F2FE"></span><code>#C8F2FE</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#C8F2FE;--surface:#A9C8FF;--surface-2:#D6B8FE;
+          --fg:#2B2533;--fg-muted:#525866;--primary:#996B86;
+          --on-primary:#000000;--accent:#806E98;--on-accent:#000000;
+          --border:#B2D5E2">
+        <div class="panel-head"><span>light</span><em>8 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 12.43:1 · on-P 4.8:1 · muted 5.97:1</p>
+      </div>
+      <div class="panel" style="--bg:#3C3447;--surface:#464154;--surface-2:#4E4D5F;
+          --fg:#C8F2FE;--fg-muted:#FFB3DF;--primary:#FFB3DF;
+          --on-primary:#000000;--accent:#D6B8FE;--on-accent:#000000;
+          --border:#504F61">
+        <div class="panel-head"><span>dark</span><em>6 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 9.91:1 · on-P 12.77:1 · muted 7.19:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Matcha Latte</h2>
+      <p><span class="id">11</span>green · light · 默认 light</p>
+      <p class="mood">自然 / 有机 / 舒缓 · 健康食品</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#F6F3E2"></span><code>#F6F3E2</code><em>10%</em></div><div class="stop"><span style="background:#DDE6B9"></span><code>#DDE6B9</code><em>20%</em></div><div class="stop"><span style="background:#A8C97A"></span><code>#A8C97A</code><em>30%</em></div><div class="stop"><span style="background:#5D8F4A"></span><code>#5D8F4A</code><em>40%</em></div><div class="stop"><span style="background:#24442C"></span><code>#24442C</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#F6F3E2;--surface:#E7E7D5;--surface-2:#DBDCCA;
+          --fg:#24442C;--fg-muted:#58705A;--primary:#5D8F4A;
+          --on-primary:#000000;--accent:#199385;--on-accent:#000000;
+          --border:#D9DAC9">
+        <div class="panel-head"><span>light</span><em>7 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 9.72:1 · on-P 5.49:1 · muted 4.85:1</p>
+      </div>
+      <div class="panel" style="--bg:#24442C;--surface:#335039;--surface-2:#3F5B44;
+          --fg:#F6F3E2;--fg-muted:#DDE6B9;--primary:#6D9A5C;
+          --on-primary:#000000;--accent:#2E9F91;--on-accent:#000000;
+          --border:#415C45">
+        <div class="panel-head"><span>dark</span><em>8 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 9.72:1 · on-P 6.43:1 · muted 8.3:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Deep Ocean</h2>
+      <p><span class="id">12</span>blue · light · 默认 light</p>
+      <p class="mood">可信 / 商务 / 沉稳 · 金融</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#E0F7FF"></span><code>#E0F7FF</code><em>10%</em></div><div class="stop"><span style="background:#7FD3F5"></span><code>#7FD3F5</code><em>20%</em></div><div class="stop"><span style="background:#2A8ED9"></span><code>#2A8ED9</code><em>30%</em></div><div class="stop"><span style="background:#14469F"></span><code>#14469F</code><em>40%</em></div><div class="stop"><span style="background:#0A1A4B"></span><code>#0A1A4B</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#E0F7FF;--surface:#D1E8F2;--surface-2:#C4DAE8;
+          --fg:#0A1A4B;--fg-muted:#14469F;--primary:#14469F;
+          --on-primary:#E0F7FF;--accent:#622D8E;--on-accent:#E0F7FF;
+          --border:#C2D8E6">
+        <div class="panel-head"><span>light</span><em>4 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 14.99:1 · on-P 7.86:1 · muted 7.86:1</p>
+      </div>
+      <div class="panel" style="--bg:#081640;--surface:#17264D;--surface-2:#243359;
+          --fg:#E0F7FF;--fg-muted:#7FD3F5;--primary:#436BB2;
+          --on-primary:#E0F7FF;--accent:#7E58A3;--on-accent:#E0F7FF;
+          --border:#26365B">
+        <div class="panel-head"><span>dark</span><em>7 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 15.78:1 · on-P 4.75:1 · muted 10.46:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Coral Reef</h2>
+      <p><span class="id">13</span>coral · light · 默认 light</p>
+      <p class="mood">亲和 / 活泼 / 温暖 · 社区</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#FFE4D9"></span><code>#FFE4D9</code><em>10%</em></div><div class="stop"><span style="background:#FFB4A1"></span><code>#FFB4A1</code><em>20%</em></div><div class="stop"><span style="background:#FE6F61"></span><code>#FE6F61</code><em>30%</em></div><div class="stop"><span style="background:#E63F6D"></span><code>#E63F6D</code><em>40%</em></div><div class="stop"><span style="background:#6C1E50"></span><code>#6C1E50</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#FFE4D9;--surface:#F5D6CF;--surface-2:#ECCAC7;
+          --fg:#6C1E50;--fg-muted:#915072;--primary:#E63F6D;
+          --on-primary:#000000;--accent:#C86C21;--on-accent:#000000;
+          --border:#EAC8C6">
+        <div class="panel-head"><span>light</span><em>7 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 8.95:1 · on-P 5.3:1 · muted 4.83:1</p>
+      </div>
+      <div class="panel" style="--bg:#411230;--surface:#4E213C;--surface-2:#5A2D46;
+          --fg:#FFE4D9;--fg-muted:#FFB4A1;--primary:#E63F6D;
+          --on-primary:#000000;--accent:#C86C21;--on-accent:#000000;
+          --border:#5C2F48">
+        <div class="panel-head"><span>dark</span><em>7 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 12.82:1 · on-P 5.3:1 · muted 9.08:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Lilac Haze</h2>
+      <p><span class="id">14</span>violet · light · 默认 light</p>
+      <p class="mood">梦幻 / 柔和 / 现代 · SaaS 官网</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#F7F1FF"></span><code>#F7F1FF</code><em>10%</em></div><div class="stop"><span style="background:#DCC7FF"></span><code>#DCC7FF</code><em>20%</em></div><div class="stop"><span style="background:#B49CFE"></span><code>#B49CFE</code><em>30%</em></div><div class="stop"><span style="background:#7C6CF1"></span><code>#7C6CF1</code><em>40%</em></div><div class="stop"><span style="background:#3B2F9F"></span><code>#3B2F9F</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#F7F1FF;--surface:#EAE3F8;--surface-2:#DFD8F3;
+          --fg:#3B2F9F;--fg-muted:#6A60B7;--primary:#7C6CF1;
+          --on-primary:#000000;--accent:#C04FBB;--on-accent:#000000;
+          --border:#DDD6F2">
+        <div class="panel-head"><span>light</span><em>7 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 9.07:1 · on-P 5.27:1 · muted 4.78:1</p>
+      </div>
+      <div class="panel" style="--bg:#110D2D;--surface:#211D3C;--surface-2:#2F2B48;
+          --fg:#F7F1FF;--fg-muted:#B49CFE;--primary:#7C6CF1;
+          --on-primary:#000000;--accent:#C04FBB;--on-accent:#000000;
+          --border:#312D4A">
+        <div class="panel-head"><span>dark</span><em>7 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 16.96:1 · on-P 5.27:1 · muted 8.15:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Desert Sand</h2>
+      <p><span class="id">15</span>earth · light · 默认 light</p>
+      <p class="mood">质朴 / 温暖 / 手作感 · 建筑 / 家居</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#FFF5E1"></span><code>#FFF5E1</code><em>10%</em></div><div class="stop"><span style="background:#F4D6A0"></span><code>#F4D6A0</code><em>20%</em></div><div class="stop"><span style="background:#E0AA6E"></span><code>#E0AA6E</code><em>30%</em></div><div class="stop"><span style="background:#B4674D"></span><code>#B4674D</code><em>40%</em></div><div class="stop"><span style="background:#5E3023"></span><code>#5E3023</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#FFF5E1;--surface:#F4E7D4;--surface-2:#EADBC8;
+          --fg:#5E3023;--fg-muted:#866152;--primary:#B4674D;
+          --on-primary:#000000;--accent:#9C7926;--on-accent:#000000;
+          --border:#E8D9C6">
+        <div class="panel-head"><span>light</span><em>7 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 10.09:1 · on-P 4.99:1 · muted 5.05:1</p>
+      </div>
+      <div class="panel" style="--bg:#5E3023;--surface:#693E30;--surface-2:#734A3C;
+          --fg:#FFF5E1;--fg-muted:#F4D6A0;--primary:#BC765F;
+          --on-primary:#000000;--accent:#A68642;--on-accent:#000000;
+          --border:#754C3E">
+        <div class="panel-head"><span>dark</span><em>8 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 10.09:1 · on-P 5.89:1 · muted 7.79:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Neon Citrus</h2>
+      <p><span class="id">16</span>lime · light · 默认 light</p>
+      <p class="mood">电解感 / 清爽 / 运动 · 健身</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#F4FF62"></span><code>#F4FF62</code><em>10%</em></div><div class="stop"><span style="background:#B9F94A"></span><code>#B9F94A</code><em>20%</em></div><div class="stop"><span style="background:#4EE189"></span><code>#4EE189</code><em>30%</em></div><div class="stop"><span style="background:#13B5A6"></span><code>#13B5A6</code><em>40%</em></div><div class="stop"><span style="background:#0B5C7A"></span><code>#0B5C7A</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#FBFFC0;--surface:#EAF4BB;--surface-2:#DCEAB7;
+          --fg:#0B5C7A;--fg-muted:#2F7484;--primary:#11A395;
+          --on-primary:#000000;--accent:#0B5C7A;--on-accent:#F4FF62;
+          --border:#D9E8B6">
+        <div class="panel-head"><span>light</span><em>8 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 7.14:1 · on-P 6.7:1 · muted 5.1:1</p>
+      </div>
+      <div class="panel" style="--bg:#031A22;--surface:#142A26;--surface-2:#22382A;
+          --fg:#F4FF62;--fg-muted:#4EE189;--primary:#13B5A6;
+          --on-primary:#000000;--accent:#236C87;--on-accent:#F4FF62;
+          --border:#253A2B">
+        <div class="panel-head"><span>dark</span><em>6 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 16.45:1 · on-P 8.19:1 · muted 10.6:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Sea Glass</h2>
+      <p><span class="id">17</span>teal · light · 默认 light</p>
+      <p class="mood">宁静 / 洁净 / 理性 · 医疗健康</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#F2FFF8"></span><code>#F2FFF8</code><em>10%</em></div><div class="stop"><span style="background:#C7F1E3"></span><code>#C7F1E3</code><em>20%</em></div><div class="stop"><span style="background:#8FD8C4"></span><code>#8FD8C4</code><em>30%</em></div><div class="stop"><span style="background:#5BA69F"></span><code>#5BA69F</code><em>40%</em></div><div class="stop"><span style="background:#305D62"></span><code>#305D62</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#F2FFF8;--surface:#E4F4EE;--surface-2:#D9EAE4;
+          --fg:#305D62;--fg-muted:#4D7579;--primary:#52958F;
+          --on-primary:#000000;--accent:#5B8FAB;--on-accent:#000000;
+          --border:#D7E8E3">
+        <div class="panel-head"><span>light</span><em>9 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 7.13:1 · on-P 6.05:1 · muted 4.94:1</p>
+      </div>
+      <div class="panel" style="--bg:#0D1A1B;--surface:#1D2A2A;--surface-2:#2B3838;
+          --fg:#F2FFF8;--fg-muted:#8FD8C4;--primary:#5BA69F;
+          --on-primary:#000000;--accent:#659FBE;--on-accent:#000000;
+          --border:#2D3A3A">
+        <div class="panel-head"><span>dark</span><em>7 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 17.31:1 · on-P 7.4:1 · muted 10.83:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Watermelon</h2>
+      <p><span class="id">18</span>pink · light · 默认 light</p>
+      <p class="mood">清爽 / 夏日 / 俏皮 · 生鲜</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#FFE3E2"></span><code>#FFE3E2</code><em>10%</em></div><div class="stop"><span style="background:#FF90A3"></span><code>#FF90A3</code><em>20%</em></div><div class="stop"><span style="background:#FF4D6D"></span><code>#FF4D6D</code><em>30%</em></div><div class="stop"><span style="background:#6FD08B"></span><code>#6FD08B</code><em>40%</em></div><div class="stop"><span style="background:#1F7B4C"></span><code>#1F7B4C</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#FFE3E2;--surface:#EED6D4;--surface-2:#DFCBC8;
+          --fg:#0B2B1B;--fg-muted:#606B61;--primary:#E64562;
+          --on-primary:#000000;--accent:#1F7B4C;--on-accent:#FFFFFF;
+          --border:#DDC9C6">
+        <div class="panel-head"><span>light</span><em>9 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 12.6:1 · on-P 5.39:1 · muted 4.6:1</p>
+      </div>
+      <div class="panel" style="--bg:#092215;--surface:#1A3023;--surface-2:#293B30;
+          --fg:#FFE3E2;--fg-muted:#6FD08B;--primary:#FF4D6D;
+          --on-primary:#000000;--accent:#1F7B4C;--on-accent:#FFFFFF;
+          --border:#2B3D32">
+        <div class="panel-head"><span>dark</span><em>6 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 13.86:1 · on-P 6.53:1 · muted 8.85:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Mango Tango</h2>
+      <p><span class="id">19</span>orange · light · 默认 light</p>
+      <p class="mood">阳光 / 食欲 / 有活力 · 餐饮外卖</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#FFF1B8"></span><code>#FFF1B8</code><em>10%</em></div><div class="stop"><span style="background:#FFC34B"></span><code>#FFC34B</code><em>20%</em></div><div class="stop"><span style="background:#FF8A3D"></span><code>#FF8A3D</code><em>30%</em></div><div class="stop"><span style="background:#F1545B"></span><code>#F1545B</code><em>40%</em></div><div class="stop"><span style="background:#8E1F4A"></span><code>#8E1F4A</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#FFF1B8;--surface:#F7E2B0;--surface-2:#F0D6AA;
+          --fg:#8E1F4A;--fg-muted:#9F3F5A;--primary:#F1545B;
+          --on-primary:#000000;--accent:#CC6E31;--on-accent:#000000;
+          --border:#EFD4A9">
+        <div class="panel-head"><span>light</span><em>7 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 7.58:1 · on-P 6.16:1 · muted 5.56:1</p>
+      </div>
+      <div class="panel" style="--bg:#280915;--surface:#371920;--surface-2:#44272A;
+          --fg:#FFF1B8;--fg-muted:#FFC34B;--primary:#F1545B;
+          --on-primary:#000000;--accent:#FF8A3D;--on-accent:#000000;
+          --border:#46292C">
+        <div class="panel-head"><span>dark</span><em>6 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 16.25:1 · on-P 6.16:1 · muted 11.54:1</p>
+      </div></div>
+  </section>
+  <section class="card">
+    <header>
+      <h2>Aurora Night</h2>
+      <p><span class="id">20</span>aurora · dark · 默认 dark</p>
+      <p class="mood">极光 / 夜感 / 冷冽 · 暗色产品页</p>
+    </header>
+    <div class="stops"><div class="stop"><span style="background:#0B0F32"></span><code>#0B0F32</code><em>10%</em></div><div class="stop"><span style="background:#3B1E8A"></span><code>#3B1E8A</code><em>20%</em></div><div class="stop"><span style="background:#2D8BBF"></span><code>#2D8BBF</code><em>30%</em></div><div class="stop"><span style="background:#4EF0B4"></span><code>#4EF0B4</code><em>40%</em></div><div class="stop"><span style="background:#D5FFE9"></span><code>#D5FFE9</code><em>50%</em></div></div>
+    <div class="panels">
+      <div class="panel" style="--bg:#D5FFE9;--surface:#4EF0B4;--surface-2:#2D8BBF;
+          --fg:#0B0F32;--fg-muted:#3B1E8A;--primary:#3B1E8A;
+          --on-primary:#D5FFE9;--accent:#2D8BBF;--on-accent:#0B0F32;
+          --border:#B9DDCF">
+        <div class="panel-head"><span>light</span><em>1 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 17.11:1 · on-P 11.11:1 · muted 11.11:1</p>
+      </div>
+      <div class="panel" style="--bg:#0B0F32;--surface:#3B1E8A;--surface-2:#2D8BBF;
+          --fg:#D5FFE9;--fg-muted:#2D8BBF;--primary:#7662AD;
+          --on-primary:#D5FFE9;--accent:#2D8BBF;--on-accent:#0B0F32;
+          --border:#27314C">
+        <div class="panel-head"><span>dark</span><em>3 项合成</em></div>
+        <div class="row">
+          <button class="btn-primary">Primary</button>
+          <button class="btn-accent">Accent</button>
+          <span class="chip">chip</span>
+        </div>
+        <p class="body">正文 Body text<span class="muted"> · 次要 muted</span></p>
+        <div class="surface2">surface-2</div>
+        <p class="metrics">fg/bg 17.11:1 · on-P 4.69:1 · muted 4.92:1</p>
+      </div></div>
+  </section></div>
+  <footer>generated by scripts/extract_palettes.py</footer>
+</body></html>
