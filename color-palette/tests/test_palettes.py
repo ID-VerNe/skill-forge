@@ -1,5 +1,6 @@
 """Data-layer tests. Stdlib only: python -m unittest discover tests"""
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -202,20 +203,70 @@ class SamplerDispatchTest(unittest.TestCase):
         stops = ep.stops_for(
             self.ref / "heyyashd-2127352084496589015-01.jpg")
         printed = ["#E2F5FF", "#8AD6FF", "#50AEE1", "#266689", "#0B374E"]
-        for got, want in zip(stops, printed):
-            g, w = ep.hex_to_rgb01(got), ep.hex_to_rgb01(want)
-            for gc, wc in zip(g, w):
-                self.assertLessEqual(abs(gc - wc) * 255, 3, f"{got} vs {want}")
+        self._assert_close(stops, printed)
 
-    def test_swatch_strip_skips_panel_background(self):
+    def test_scale_table_survives_jpeg_fragments_in_the_rows(self):
+        """Card 05's rows arrive as 12 runs instead of 10. Sampling the raw runs
+        picked 50/300/600/700/900 - three of five stops off by a whole row."""
+        card = self.ref / "heyyashd-2127352084496589015-05.jpg"
+        img = Image.open(card).convert("RGB")
+        raw = ep._runs(img, "y", 0.74, 0.995, 0.5, tol=10, min_run=6)
+        self.assertGreater(len(raw), 10, "this card is meant to be fragmented")
+        self.assertEqual(len(ep._compact(img, "y", raw, 0.5)), 10)
+
+        printed = ["#E6FBF8", "#97F0E3", "#49E5CE", "#189582", "#0F4A41"]
+        self._assert_close(ep.stops_for(card), printed)
+
+    def test_swatch_strip_picks_every_other_block(self):
+        """Nine blocks, five stops: 1/3/5/7/9. Run-detection split one block in
+        two and shifted the picks, so the middle stop landed on block 4."""
         stops = ep.stops_for(
             self.ref / "seanaiux-2127383643807240392-01.jpg")
-        for s in stops:
-            self.assertGreater(max(ep.hex_to_rgb01(s)), 0.1,
-                               f"{s} looks like the near-black panel")
+        blocks = ["#EEF7FF", "#DEE4F0", "#C3D0E3", "#A6B3C6", "#8893A5",
+                  "#6A7587", "#4E5A6A", "#353E4D", "#20242D"]
+        self._assert_close(stops, blocks[::2])
+        # the darkest block sits only 34/255 from the panel colour; it must
+        # survive the mask rather than be mistaken for a gap
+        self.assertEqual(stops[-1], blocks[-1])
+
+    def test_strip_block_count_mismatch_is_fatal(self):
+        card = self.ref / "seanaiux-2127383643807240392-01.jpg"
+        img = Image.open(card).convert("RGB")
+        with self.assertRaises(SystemExit) as ctx:
+            ep.strip_stops(img, 0.930, 0.05, 0.96, (11, 11, 11),
+                           blocks=12, name=card.name)
+        self.assertIn("found 9 blocks", str(ctx.exception))
+        self.assertIn(card.name, str(ctx.exception))
+
+    def test_rows_block_count_mismatch_is_fatal(self):
+        card = self.ref / "heyyashd-2127352084496589015-01.jpg"
+        img = Image.open(card).convert("RGB")
+        with self.assertRaises(SystemExit) as ctx:
+            ep.rows_stops(img, 0.74, 0.995, blocks=8, name=card.name)
+        self.assertIn("found 10 blocks", str(ctx.exception))
+
+    def _assert_close(self, got, want):
+        self.assertEqual(len(got), len(want), got)
+        for g, w in zip(got, want):
+            for gc, wc in zip(ep.hex_to_rgb01(g), ep.hex_to_rgb01(w)):
+                self.assertLessEqual(abs(gc - wc) * 255, 3, f"{g} vs {w}")
 
 
 class MetaValidationTest(unittest.TestCase):
+    def test_old_schema_version_is_fatal(self):
+        """Version 1 aligned cards by array order; loading it here would quietly
+        mismatch every id, so the loader must refuse."""
+        original = (ep.REF / "palette-meta.json").read_text(encoding="utf-8")
+        doc = json.loads(original)
+        doc["schemaVersion"] = 1
+        try:
+            (ep.REF / "palette-meta.json").write_text(json.dumps(doc), encoding="utf-8")
+            with self.assertRaises(SystemExit) as ctx:
+                ep.load_meta()
+            self.assertIn("schemaVersion 1", str(ctx.exception))
+        finally:
+            (ep.REF / "palette-meta.json").write_text(original, encoding="utf-8")
+
     def test_missing_meta_is_fatal(self):
         original = ep.load_meta
         try:

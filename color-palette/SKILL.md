@@ -1,12 +1,12 @@
 ---
 name: color-palette
 version: 1.0.0
-description: 从 20 组精选配色中选色、微调并生成 design token。当用户说"选配色""配色方案""color palette""从这 20 组里选""生成 design token / 主题色""品牌色配一套 token""亮暗双模式配色"时触发。主路径是 CLI：交互模式弹本地 HTML 选色页，headless 模式直接出 5 格式产物。零 pip 依赖（stdlib + 已有 Pillow 仅用于数据层采样）。
+description: 从 50 组精选配色中选色、微调并生成 design token。当用户说"选配色""配色方案""color palette""从这 50 组里选""生成 design token / 主题色""品牌色配一套 token""亮暗双模式配色"时触发。主路径是 CLI：交互模式弹本地 HTML 选色页，headless 模式直接出 5 格式产物。零 pip 依赖（stdlib + 已有 Pillow 仅用于数据层采样）。
 ---
 
 # Color Palette 选色与 Token 生成
 
-从 20 组参考配色中检索、派生、微调，最终生成 5 种 token 产物。所有色值都来自 `references/*.jpg` 的实测色带，不凭空生成。
+从 50 组参考配色中检索、派生、微调，最终生成 5 种 token 产物。所有色值都来自 `references/*.jpg` 的实测色带，不凭空生成。
 
 ## 核心规则
 
@@ -96,12 +96,16 @@ python <skill-dir>/scripts/palette_picker.py --no-ui \
 - 历史走 SQLite `color-palette/.data/picker.db`，支持快速回填。
 - 服务端零 pip 依赖：stdlib `http.server` + `argparse` + `sqlite3`。
 
-## 20 组 slug 速查
+## 50 组 slug 速查
 
 `midnight-bloom`, `grape-soda`, `peacock`, `electric-dream`, `cherry-cola`, `rose-gold`,
 `steel-sky`, `tropical-punch`, `volcanic`, `cotton-candy`, `matcha-latte`, `deep-ocean`,
 `coral-reef`, `lilac-haze`, `desert-sand`, `neon-citrus`, `sea-glass`, `watermelon`,
-`mango-tango`, `aurora-night`
+`mango-tango`, `aurora-night`, `graphite`, `titanium`, `aluminum`, `steel`, `silver`,
+`platinum`, `gold`, `brass`, `bronze`, `copper`, `sky-blue`, `bubblegum-pink`,
+`warm-alabaster`, `electric-violet`, `electric-mint`, `periwinkle`, `soft-peach`,
+`soft-mint`, `butter-yellow`, `coral-peach`, `ink`, `flamingo`, `clay`, `plum`,
+`glacier`, `iris`, `moss`, `lagoon`, `ember`, `saffron`
 
 不确定哪组合适时，用交互模式让用户挑；别靠 slug 猜情绪。每组的中文情绪标签与场景在 `references/palette-meta.json`。
 
@@ -113,7 +117,7 @@ python <skill-dir>/scripts/palette_picker.py --no-ui \
 - `scripts/palette_export.py` — 5 格式导出 + 门禁评估
 - `scripts/picker_store.py` — SQLite 方案历史与运行记录
 - `web/` — 交互页三栏 UI + 四模板预览 + 压力测试栏
-- `references/` — 50 张原图（4 个来源、3 种版式）+ 派生产物（palettes.json/css/board）
+- `references/` — 50 张原图（4 个来源、4 种版式）+ 派生产物（palettes.json/css/board）
 - `tests/` — 数据层、色彩运算、CLI/HTTP、预览、导出、端到端测试
 
 详细设计取舍见 `README.md` 与 issue #74 的 S1–S7 追评。

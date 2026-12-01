@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure the 20 reference cards and emit the palette data layer.
+"""Measure the reference cards and emit the palette data layer.
 
 Colour values are always measured from references/*.jpg. Human judgement
 (tags, preferred mode, notes) lives in references/palette-meta.json and is
@@ -54,6 +54,7 @@ ACHROMATIC_ACCENT_HUE = 250.0
 # Names, tags and preferredMode live in references/palette-meta.json
 # (schemaVersion 2). Each entry pins its card by `source` filename, so adding
 # images never renumbers the palettes that already exist.
+META_SCHEMA_VERSION = 2
 #
 # Reference cards do not share one layout, so sampling is dispatched per source.
 # An unknown prefix is fatal: guessing would silently produce nonsense colours.
@@ -63,10 +64,10 @@ SAMPLE_LAYOUTS: dict[str, tuple[str, dict]] = {
     # one continuous vertical gradient, 0%..100% labelled at the left edge
     "aecyydesign": ("gradient", {"top": 0.02, "bottom": 0.945}),
     # photo hero on top, 10-row scale table (50..900) at the bottom
-    "heyyashd": ("rows", {"top": 0.74, "bottom": 0.995}),
+    "heyyashd": ("rows", {"top": 0.74, "bottom": 0.995, "blocks": 10}),
     # gradient background, 9 swatches in a row inside a near-black panel
     "seanaiux": ("strip", {"y": 0.930, "left": 0.05, "right": 0.96,
-                           "panel": (11, 11, 11)}),
+                           "panel": (11, 11, 11), "blocks": 9}),
 }
 
 ROLE_ORDER = [
@@ -245,9 +246,103 @@ def _runs(img: Any, axis: str, lo: float, hi: float, cross: float,
     return bands
 
 
-def _run_colors(img: Any, axis: str, runs: list[tuple[int, int]], cross: float,
-                panel: tuple[int, int, int] | None = None) -> list[str]:
-    """Median colour per run, dropping runs that match the panel background."""
+def _panel_runs(img: Any, axis: str, lo: float, hi: float, cross: float,
+                panel: tuple[int, int, int], tol: int = 14,
+                min_run: int = 6) -> list[tuple[int, int]]:
+    """Runs of *non-panel* colour along `axis`.
+
+    A swatch strip inside a coloured panel is separated by gaps that are exactly
+    the panel colour, so masking the panel finds the swatches directly. Tracking
+    colour changes instead (as `_runs` does) splits a solid swatch in two
+    wherever JPEG noise crosses the tolerance, which shifts every later pick.
+    """
+    px = img.load()
+    w, h = img.size
+    if axis == "x":
+        a0, a1, fixed = int(w * lo), int(w * hi), int(h * cross)
+        read = lambda t: px[t, fixed]                     # noqa: E731
+    else:
+        a0, a1, fixed = int(h * lo), int(h * hi), int(w * cross)
+        read = lambda t: px[fixed, t]                     # noqa: E731
+    is_panel = lambda c: max(abs(c[i] - panel[i]) for i in range(3)) <= tol  # noqa: E731
+    bands: list[tuple[int, int]] = []
+    start = None
+    for t in range(a0, a1):
+        if not is_panel(read(t)):
+            if start is None:
+                start = t
+            continue
+        if start is not None and t - start >= min_run:
+            bands.append((start, t))
+        start = None
+    if start is not None and a1 - start >= min_run:
+        bands.append((start, a1))
+    return bands
+
+
+def _run_medians(img: Any, axis: str, runs: list[tuple[int, int]],
+                 cross: float) -> list[tuple[int, int, int]]:
+    """Median RGB per run, computed from a slab across the run's thickness."""
+    px = img.load()
+    w, h = img.size
+    out: list[tuple[int, int, int]] = []
+    for a, b in runs:
+        if axis == "x":
+            y = int(h * cross)
+            block = [px[x, yy] for x in range(a + 2, b - 2, 2)
+                     for yy in range(y - 3, y + 4, 3)]
+        else:
+            x = int(w * cross)
+            block = [px[xx, y] for y in range(a + 2, b - 2, 2)
+                     for xx in range(x - 6, x + 7, 3)]
+        if not block:
+            out.append((0, 0, 0))
+            continue
+        out.append(tuple(sorted(p[i] for p in block)[len(block) // 2]
+                         for i in range(3)))  # type: ignore
+    return out
+
+
+def _compact(img: Any, axis: str, runs: list[tuple[int, int]], cross: float,
+             min_frac: float = 0.4) -> list[tuple[int, int]]:
+    """Merge JPEG-split fragments back into the block they belong to.
+
+    A solid swatch whose interior noise crosses the change tolerance arrives as
+    e.g. 41px + 6px. The 6px stub is not a block, but it still counts as a
+    candidate and drags `_evenly` off the real grid. Anything much narrower than
+    the typical block is folded into the neighbour it most resembles.
+    """
+    merged = [list(r) for r in runs]
+    while len(merged) > 1:
+        widths = [b - a for a, b in merged]
+        median = sorted(widths)[len(widths) // 2]
+        i = min(range(len(merged)), key=lambda k: widths[k])
+        if widths[i] >= min_frac * median:
+            break
+        medians = _run_medians(img, axis, [tuple(r) for r in merged], cross)
+        neighbours = [j for j in (i - 1, i + 1) if 0 <= j < len(merged)]
+        j = min(neighbours, key=lambda k: max(
+            abs(medians[k][c] - medians[i][c]) for c in range(3)))
+        lo, hi = (i, j) if i < j else (j, i)
+        merged[lo] = [merged[lo][0], merged[hi][1]]
+        del merged[hi]
+    return [(a, b) for a, b in merged]
+
+
+def _blocks_or_die(name: str, kind: str, found: int, expected: int) -> None:
+    if found != expected:
+        raise SystemExit(f"{name}: sampler {kind!r} found {found} blocks, "
+                         f"the card layout has {expected}")
+
+
+def _run_colors(img: Any, axis: str, runs: list[tuple[int, int]],
+                cross: float) -> list[str]:
+    """Median colour per run.
+
+    Runs that are the panel background are already excluded by `_panel_runs`,
+    so there is no second colour-match pass here - one tolerance is enough, and
+    a dark swatch close to the panel colour can't be swallowed twice.
+    """
     px = img.load()
     w, h = img.size
     out: list[str] = []
@@ -262,10 +357,6 @@ def _run_colors(img: Any, axis: str, runs: list[tuple[int, int]], cross: float,
                      for xx in range(x - 6, x + 7, 3)]
         if not block:
             continue
-        if panel is not None:
-            med = tuple(sorted(p[i] for p in block)[len(block) // 2] for i in range(3))
-            if max(abs(med[i] - panel[i]) for i in range(3)) < 28:
-                continue
         out.append(_median_hex(block))
     return out
 
@@ -292,17 +383,21 @@ def gradient_stops(img: Any, top: float, bottom: float, x: float = 0.5) -> list[
     return out
 
 
-def rows_stops(img: Any, top: float, bottom: float) -> list[str]:
+def rows_stops(img: Any, top: float, bottom: float, blocks: int = 10,
+               name: str = "") -> list[str]:
     """Scale table: solid rows stacked vertically, e.g. 50..900."""
-    runs = _runs(img, "y", top, bottom, 0.5, tol=10, min_run=6)
+    runs = _compact(img, "y", _runs(img, "y", top, bottom, 0.5, tol=10, min_run=6), 0.5)
+    _blocks_or_die(name, "rows", len(runs), blocks)
     return _evenly(_run_colors(img, "y", runs, 0.5))
 
 
 def strip_stops(img: Any, y: float, left: float, right: float,
-                panel: tuple[int, int, int]) -> list[str]:
+                panel: tuple[int, int, int], blocks: int = 9,
+                name: str = "") -> list[str]:
     """Row of swatches inside a coloured panel; panel-coloured runs are gaps."""
-    runs = _runs(img, "x", left, right, y, tol=10, min_run=6)
-    return _evenly(_run_colors(img, "x", runs, y, panel=panel))
+    runs = _panel_runs(img, "x", left, right, y, panel)
+    _blocks_or_die(name, "strip", len(runs), blocks)
+    return _evenly(_run_colors(img, "x", runs, y))
 
 
 def stops_for(card: Any) -> list[str]:
@@ -319,9 +414,9 @@ def stops_for(card: Any) -> list[str]:
         elif kind == "gradient":
             stops = gradient_stops(img, **kw)
         elif kind == "rows":
-            stops = rows_stops(img, **kw)
+            stops = rows_stops(img, name=name, **kw)
         elif kind == "strip":
-            stops = strip_stops(img, **kw)
+            stops = strip_stops(img, name=name, **kw)
         else:  # pragma: no cover - guarded by the table above
             raise SystemExit(f"{name}: unknown sampler {kind!r}")
         if len(stops) != 5 or len(set(stops)) != 5:
@@ -488,9 +583,13 @@ def derive(stops: list[str], mode: str) -> dict:
            oklch_chroma(hex_to_rgb01(primary))) < ACHROMATIC_ACCENT_CHROMA:
         lightness = oklab(hex_to_rgb01(primary))[0]
         cand = oklch_hex(lightness, ACCENT_CHROMA_FLOOR, ACHROMATIC_ACCENT_HUE)
-        if cand:
-            accent, accent_adj = visible(cand)
-            accent_adj = True
+        if cand is None:
+            # falling through would leave an accent the same grey as the
+            # primary, which is the exact thing this branch exists to prevent
+            raise SystemExit(
+                f"{mode}: cannot synthesise a chromatic accent at L={lightness:.3f}")
+        accent, accent_adj = visible(cand)
+        accent_adj = True
 
     def on_colour(colour: str) -> tuple[str, str]:
         target = hex_to_rgb01(colour)
@@ -546,7 +645,13 @@ def load_meta() -> dict:
     path = REF / "palette-meta.json"
     if not path.exists():
         raise SystemExit(f"missing {path.relative_to(ROOT)} - tags live there")
-    return json.loads(path.read_text(encoding="utf-8"))["palettes"]
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    version = doc.get("schemaVersion")
+    if version != META_SCHEMA_VERSION:
+        raise SystemExit(f"{path.relative_to(ROOT)} is schemaVersion {version!r}, "
+                         f"this script speaks {META_SCHEMA_VERSION} - `source` "
+                         "binding landed in 2, older files align cards by order")
+    return doc["palettes"]
 
 
 def build() -> list[dict]:
@@ -708,6 +813,7 @@ def render_css(palettes: list[dict]) -> str:
 
 
 def render_board(palettes: list[dict]) -> str:
+    count = len(palettes)
     cards = []
     for p in palettes:
         stops = "".join(
@@ -749,7 +855,7 @@ def render_board(palettes: list[dict]) -> str:
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Palette board · 20 palettes x 2 modes</title>
+<title>Palette board · {count} palettes x 2 modes</title>
 <style>
   :root {{ --page:#FAFAF8; --ink:#14140F; --dim:#6B6B63; --line:#E4E4DC; }}
   * {{ box-sizing:border-box; }}
@@ -790,7 +896,7 @@ def render_board(palettes: list[dict]) -> str:
   footer {{ margin-top:40px; font-size:12px; color:var(--dim); }}
 </style></head>
 <body>
-  <h1>Palette board — 20 组 · 亮暗成对</h1>
+  <h1>Palette board — {count} 组 · 亮暗成对</h1>
   <p class="lede">色值由脚本从卡片测量（±1/通道）。每张卡下方是同一配色的亮/暗两套 token；
   「n 项合成」表示该模式下为了满足对比度补出来的角色数量，不是原设计师的色值。</p>
   <div class="grid">{''.join(cards)}</div>

@@ -19,6 +19,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+import extract_palettes as ep  # noqa: E402
 
 
 class E2ETest(unittest.TestCase):
@@ -207,6 +210,22 @@ class E2ETest(unittest.TestCase):
         self.assertIn("`source`", readme)
         self.assertIn("版式", readme, "README must document the per-layout samplers")
         self.assertNotIn("标题从图中 OCR", readme, "README must not claim title OCR")
+
+        # Counts and layout kinds are user-visible claims; they went stale once
+        # (docs said 20 palettes / 3 layouts while the code had 50 / 4).
+        count = len(json.loads(
+            (ROOT / "references" / "palettes.json").read_text(encoding="utf-8"))["palettes"])
+        layouts = len(ep.SAMPLE_LAYOUTS)
+        for doc, text in (("SKILL.md", skill), ("README.md", readme)):
+            self.assertNotIn("20 组", text, f"{doc} still advertises 20 palettes")
+            self.assertNotIn("3 种版式", text, f"{doc} still advertises 3 layouts")
+            self.assertNotIn("3 种卡片版式", text, f"{doc} still advertises 3 layouts")
+            self.assertIn(f"{count} 组", text, f"{doc} must state the real count")
+            self.assertIn(f"{layouts} 种", text, f"{doc} must state the real layout count")
+        # every palette must be reachable from the quick reference
+        for p in json.loads(
+                (ROOT / "references" / "palettes.json").read_text(encoding="utf-8"))["palettes"]:
+            self.assertIn(f"`{p['slug']}`", body, f"SKILL.md omits slug {p['slug']}")
 
     def test_extractor_check_reports_fresh(self):
         # --check never writes; exit 0 means gate ok + artifacts up to date.
