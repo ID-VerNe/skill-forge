@@ -311,8 +311,9 @@ class Handler(BaseHTTPRequestHandler):
         except (BadRequest, ValueError) as exc:
             self._json({"error": str(exc)}, 400)
             return None, None
-        if endpoint == "select" and any(
-                src not in palette_by_id for src in fields["slotSources"].values()):
+        # Both endpoints must resolve the referenced palettes: preview would
+        # otherwise silently ignore a bad source and still return 200.
+        if any(src not in palette_by_id for src in fields["slotSources"].values()):
             self._json({"error": "slotSources references an unknown palette"}, 400)
             return None, None
         return palette, fields

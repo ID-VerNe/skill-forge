@@ -162,6 +162,21 @@ class SlotHttpTest(unittest.TestCase):
                 server.server_close()
                 store.close()
 
+    def test_preview_rejects_unknown_slot_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server, store, _ = self._server(tmp)
+            url = f"http://127.0.0.1:{server.server_port}"
+            thread = threading.Thread(target=lambda: server.handle_request(), daemon=True)
+            thread.start()
+            try:
+                status, data = self._post(url + "/api/preview", {
+                    "paletteId": "01", "slotSources": {"fg": "99"}})
+                self.assertEqual(status, 400, data)
+            finally:
+                thread.join(timeout=5)
+                server.server_close()
+                store.close()
+
     def test_select_409_when_swap_breaks_gate(self):
         with tempfile.TemporaryDirectory() as tmp:
             server, store, out = self._server(tmp)

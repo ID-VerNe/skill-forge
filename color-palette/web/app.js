@@ -182,7 +182,7 @@
     const meta = state.active && state.previewMeta[state.active];
     if (!meta || meta.mode !== state.mode) return '未应用微调。';
     const d = meta.data;
-    const de = d.deltaE.length
+    const de = (d.deltaE || []).length
       ? ' ΔEok ' + d.deltaE.join(' / ') : '';
     return (d.gamutClamped ? '⚠ 已做色域钳制。' : '色域内。') + de;
   }
@@ -344,6 +344,9 @@
       override: override
     };
     const btn = $('confirm');
+    // Capture identity before awaiting: the user may switch palettes meanwhile.
+    const pid = state.active;
+    const md = state.mode;
     btn.disabled = true;
     try {
       const resp = await fetch('/api/select', {
@@ -354,14 +357,13 @@
       if (!resp.ok) {
         // A 409 carries the authoritative gate; surface it in the banner so the
         // user sees exactly which metrics blocked the write.
-        if (data.gate && state.active) {
-          const prev = state.previewMeta[state.active];
-          state.previewMeta[state.active] = {
-            mode: state.mode,
-            data: Object.assign({}, prev && prev.mode === state.mode ? prev.data : {},
-                                { gate: data.gate })
+        if (data.gate && pid) {
+          const prev = state.previewMeta[pid];
+          state.previewMeta[pid] = {
+            mode: md,
+            data: Object.assign({}, (prev && prev.data) || {}, { gate: data.gate })
           };
-          renderGateBanner();
+          if (pid === state.active) renderGateBanner();
         }
         status(`失败：${data.error}`, 'error');
         return;
