@@ -48,6 +48,9 @@ def serving(server: Any, *cleanups: Callable[[], None]) -> Iterator[Any]:
     finally:
         server.shutdown()
         server.server_close()
+        # Stopping the accept loop leaves workers running; drain them before the
+        # cleanups below close a store they may still be querying.
+        server.drain(5.0)
         thread.join(timeout=5)
         for cleanup in cleanups:
             cleanup()

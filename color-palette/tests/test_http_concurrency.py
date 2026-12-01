@@ -15,13 +15,16 @@ import tempfile
 import threading
 import time
 import unittest
+import urllib.error
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import palette_export as px  # noqa: E402
 import palette_picker as pp  # noqa: E402
 from httpfixture import serving, wait_for  # noqa: E402
 from picker_store import Store  # noqa: E402
@@ -85,6 +88,82 @@ class ConcurrencyTest(unittest.TestCase):
                         "PickerServer must serve connections concurrently")
         self.assertIsNotNone(pp.Handler.timeout, "Handler.timeout bounds rfile.readline()")
         self.assertGreater(pp.Handler.timeout, 0)
+
+    def test_concurrent_selects_do_not_interleave(self):
+        """Two selections must not write the five files over each other.
+
+        Threads made this reachable: without the select lock both handlers run
+        write_exports() into the same directory, and a client can be handed a
+        selection.json from one palette next to a tokens.css from another.
+        """
+        write_exports = px.write_exports
+
+        def delayed_write(out_dir, selection, gate):
+            time.sleep(0.3)            # widen the window the lock has to close
+            return write_exports(out_dir, selection, gate)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            server, store = self._server(tmp)
+            out = server.out_dir
+            statuses = []
+            with serving(server, store.close):
+                with mock.patch.object(px, "write_exports", delayed_write):
+                    barrier = threading.Barrier(2)
+
+                    def post(palette_id):
+                        request = urllib.request.Request(
+                            f"http://127.0.0.1:{server.server_port}/api/select",
+                            data=json.dumps({"paletteId": palette_id,
+                                             "mode": "pair",
+                                             "name": palette_id}).encode(),
+                            headers={"Content-Type": "application/json"})
+                        barrier.wait()
+                        try:
+                            with urllib.request.urlopen(request, timeout=15) as response:
+                                statuses.append(response.status)
+                        except urllib.error.HTTPError as exc:
+                            statuses.append(exc.code)
+
+                    threads = [threading.Thread(target=post, args=(pid,))
+                               for pid in ("01", "07")]
+                    for thread in threads:
+                        thread.start()
+                    for thread in threads:
+                        thread.join(timeout=15)
+                schemes = len(store.list_schemes())
+                selection = json.loads(
+                    (out / "selection.json").read_text(encoding="utf-8"))
+                css = (out / "tokens.css").read_text(encoding="utf-8")
+
+            self.assertEqual(sorted(statuses), [200, 503], statuses)
+            self.assertEqual(schemes, 1, "only the winner may reach the database")
+            self.assertIn(f"--primary: {selection['tokens']['light']['primary']};", css)
+
+    def test_drain_sees_in_flight_requests(self):
+        """drain() is what keeps store.close() away from a running handler."""
+        gate = px.evaluate_gate
+
+        def slow_gate(selection):
+            time.sleep(0.4)
+            return gate(selection)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            server, store = self._server(tmp)
+            with serving(server, store.close):
+                with mock.patch.object(px, "evaluate_gate", slow_gate):
+                    request = urllib.request.Request(
+                        f"http://127.0.0.1:{server.server_port}/api/preview",
+                        data=b'{"paletteId":"07","mode":"pair"}',
+                        headers={"Content-Type": "application/json"})
+                    worker = threading.Thread(
+                        target=lambda: urllib.request.urlopen(request, timeout=10).close())
+                    worker.start()
+                    time.sleep(0.1)          # let the server pick the request up
+                    self.assertFalse(server.drain(0.05),
+                                     "a request being served must hold drain()")
+                    worker.join(timeout=10)
+                    self.assertTrue(server.drain(2.0),
+                                    "drain() must clear once the request finishes")
 
     def test_accept_loop_notices_shutdown(self):
         """Mirrors main(): the flag is set by a worker, the loop must wake up."""

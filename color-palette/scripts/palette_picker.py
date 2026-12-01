@@ -47,6 +47,10 @@ CLIENT_READ_TIMEOUT = 10
 # main() re-checks pending_shutdown between accepts, and that flag is set by a
 # worker thread. Without a bound on accept() the loop would sleep through it.
 ACCEPT_POLL = 0.5
+# Set from --verbose in main(). Kept module-level because both the handler's
+# access log and the server's error hook need it, and reading sys.argv instead
+# would ignore main(argv=...).
+VERBOSE = False
 
 
 class BadRequest(ValueError):
@@ -218,13 +222,15 @@ def write_selection(out_dir: Path, selection: dict) -> Path:
 
 
 class PickerServer(ThreadingHTTPServer):
-    """Threaded so one idle connection cannot block every later request.
+    """Threaded so one wedged connection cannot stall every later request.
 
-    HTTP/1.1 keep-alive means a handler that finished a response keeps reading
-    the same connection for the next request. Single-threaded, that read blocks
-    the accept loop, so the next tab request would wait for the read to time out
-    (and a client that never sends anything would block it forever). One thread
-    per connection plus a bounded accept gives both liveness and a clean exit.
+    The handler speaks HTTP/1.0, so a response closes its connection and
+    finished requests never queue behind each other. What does block is a
+    connection that never completes a request -- a browser preconnect, or a
+    client that stalls before sending its body. Single-threaded, that one socket
+    owned the accept loop until the read timed out, and with no timeout at all
+    it owned it forever. A thread per connection confines the damage to that
+    connection; the timeouts below decide when to give up on it.
     """
 
     allow_reuse_address = True
@@ -237,6 +243,35 @@ class PickerServer(ThreadingHTTPServer):
         self.out_dir = out_dir
         self.pending_shutdown = False
         self.result: dict | None = None
+        self.select_lock = threading.Lock()
+        self._in_flight = 0
+        self._in_flight_lock = threading.Lock()
+        self._idle = threading.Event()
+        self._idle.set()
+
+    def begin_request(self) -> None:
+        with self._in_flight_lock:
+            self._in_flight += 1
+            self._idle.clear()
+
+    def end_request(self) -> None:
+        with self._in_flight_lock:
+            self._in_flight -= 1
+            if self._in_flight <= 0:
+                self._idle.set()
+
+    def drain(self, timeout: float = 1.0) -> bool:
+        """Wait until no request is being served, or give up after ``timeout``.
+
+        server_close() does not join workers -- daemon threads are what let the
+        process exit while an idle preconnect is still parked. That also means
+        the store can be closed while a handler is mid-query, which turns a
+        cancelled page load into ProgrammingError on stderr. Only parsed
+        requests are counted, so a parked preconnect never delays the exit; a
+        local SQLite read finishes in microseconds and the bound is only there
+        so a genuinely stuck handler cannot hold the process open.
+        """
+        return self._idle.wait(timeout)
 
     def handle_error(self, request, client_address) -> None:
         """Connection resets are routine; anything else keeps its traceback.
@@ -247,17 +282,34 @@ class PickerServer(ThreadingHTTPServer):
         hiding a genuine bug behind the same noise.
         """
         exc = sys.exc_info()[1]
-        if "--verbose" not in sys.argv and isinstance(exc, (ConnectionError, TimeoutError)):
+        if not VERBOSE and isinstance(exc, (ConnectionError, TimeoutError)):
             return
         super().handle_error(request, client_address)
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "PalettePicker/0.3"
+    server_version = "PalettePicker/0.2"
     timeout = CLIENT_READ_TIMEOUT
 
+    def parse_request(self) -> bool:
+        parsed = super().parse_request()
+        if parsed:
+            # Only a real request counts as in flight. A preconnect blocks below
+            # this in readline() and must not make drain() wait for it.
+            self._in_request = True
+            self.server.begin_request()  # type: ignore
+        return parsed
+
+    def handle_one_request(self) -> None:
+        try:
+            super().handle_one_request()
+        finally:
+            if getattr(self, "_in_request", False):
+                self._in_request = False
+                self.server.end_request()  # type: ignore
+
     def log_message(self, fmt, *args):
-        if "--verbose" in sys.argv:
+        if VERBOSE:
             super().log_message(fmt, *args)
 
     def _json(self, payload: dict, status: int = 200) -> None:
@@ -353,69 +405,87 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         server: PickerServer = self.server  # type: ignore
         endpoint = urlparse(self.path).path
-        if endpoint not in ("/api/select", "/api/preview"):
+        if endpoint == "/api/preview":
+            self._preview(server)
+        elif endpoint == "/api/select":
+            self._select(server)
+        else:
             self._json({"error": "not found"}, 404)
-            return
-        # A single-threaded handler made concurrent writes impossible; threads
-        # make them possible, and two selections would overwrite each other's
-        # exports in the same out_dir.
-        if endpoint == "/api/select" and server.pending_shutdown:
-            self._json({"error": "picker is shutting down"}, 503)
-            return
+
+    def _preview(self, server: "PickerServer") -> None:
         palette, fields = self._fields(server)
         if palette is None:
             return
-        if endpoint == "/api/preview":
-            try:
-                tokens, contrast, delta_e, clamped = resolve(
-                    palette, fields["mode"], fields["tweaks"], fields["brandHex"])
-            except ValueError as exc:
-                self._json({"error": str(exc)}, 400)
-                return
-            if fields["slotSources"]:
-                lookup = {p["id"]: p for p in server.state["palettes"]}
-                tokens = apply_slot_sources(tokens, fields["slotSources"], lookup)
-                contrast = {m: ep.measured_contrast({"roles": r})
-                            for m, r in tokens.items()}
-            sel_probe = {"tokens": tokens}
-            gate = px.evaluate_gate(sel_probe)
-            self._json({"roles": tokens, "contrast": contrast,
-                        "deltaE": delta_e, "deltaEMethod": "oklab-euclidean",
-                        "gamutClamped": clamped,
-                        "gate": {"ok": gate["ok"], "failures": gate["failures"]}})
-            return
-
-        selection = make_selection(
-            palette, fields["mode"], fields["name"], server.state["args"]["use"],
-            fields["brandHex"], fields["tweaks"], fields["locks"],
-            fields["slotSources"], server.state["palettes"])
-        gate = px.evaluate_gate(selection)
-        if not gate["ok"] and not fields["override"]:
-            self._json({"error": "contrast gate failed", "gate": gate}, 409)
-            return
-        selection["gateOverride"] = fields["override"]
-        selection["gate"] = gate
-        contrast = {
-            m: {"fgOnBg": v["fgOnBg"], "override": fields["override"]}
-            for m, v in selection["contrast"].items()
-        }
         try:
-            outputs = px.write_exports(server.out_dir, selection, gate)
-            path = server.out_dir / "selection.json"
-            scheme_id = server.store.save(
-                name=selection["name"], palette_id=palette["id"], mode=fields["mode"],
-                tweaks=selection["tweaks"], brand_hex=selection["brand"]["hex"]
-                if selection["brand"] else None,
-                payload=selection, out_dir=str(server.out_dir),
-                contrast=contrast, override=fields["override"])
-        except (OSError, ValueError) as exc:
-            self._json({"error": str(exc)}, 500)
+            tokens, contrast, delta_e, clamped = resolve(
+                palette, fields["mode"], fields["tweaks"], fields["brandHex"])
+        except ValueError as exc:
+            self._json({"error": str(exc)}, 400)
             return
+        if fields["slotSources"]:
+            lookup = {p["id"]: p for p in server.state["palettes"]}
+            tokens = apply_slot_sources(tokens, fields["slotSources"], lookup)
+            contrast = {m: ep.measured_contrast({"roles": r})
+                        for m, r in tokens.items()}
+        gate = px.evaluate_gate({"tokens": tokens})
+        self._json({"roles": tokens, "contrast": contrast,
+                    "deltaE": delta_e, "deltaEMethod": "oklab-euclidean",
+                    "gamutClamped": clamped,
+                    "gate": {"ok": gate["ok"], "failures": gate["failures"]}})
 
-        server.result = {"selection": str(path), "schemeId": scheme_id,
-                         "outputs": outputs, "gate": gate}
-        self._json(server.result)
-        server.pending_shutdown = True   # handled after this response is flushed
+    def _select(self, server: "PickerServer") -> None:
+        """Write the five exports, one selection at a time.
+
+        Threads made two selections genuinely concurrent, and both would run
+        write_exports() over the same directory: a client could end up with
+        selection.json from one palette and tokens.css from another. Holding the
+        lock for the whole write keeps the five files from one selection, and
+        the loser is told to go away rather than queue up behind it.
+        """
+        if server.pending_shutdown:
+            self._json({"error": "picker is shutting down"}, 503)
+            return
+        if not server.select_lock.acquire(blocking=False):
+            self._json({"error": "another selection is being written"}, 503)
+            return
+        try:
+            palette, fields = self._fields(server)
+            if palette is None:
+                return
+            selection = make_selection(
+                palette, fields["mode"], fields["name"], server.state["args"]["use"],
+                fields["brandHex"], fields["tweaks"], fields["locks"],
+                fields["slotSources"], server.state["palettes"])
+            gate = px.evaluate_gate(selection)
+            if not gate["ok"] and not fields["override"]:
+                self._json({"error": "contrast gate failed", "gate": gate}, 409)
+                return
+            selection["gateOverride"] = fields["override"]
+            selection["gate"] = gate
+            contrast = {
+                m: {"fgOnBg": v["fgOnBg"], "override": fields["override"]}
+                for m, v in selection["contrast"].items()
+            }
+            try:
+                outputs = px.write_exports(server.out_dir, selection, gate)
+                path = server.out_dir / "selection.json"
+                scheme_id = server.store.save(
+                    name=selection["name"], palette_id=palette["id"],
+                    mode=fields["mode"],
+                    tweaks=selection["tweaks"], brand_hex=selection["brand"]["hex"]
+                    if selection["brand"] else None,
+                    payload=selection, out_dir=str(server.out_dir),
+                    contrast=contrast, override=fields["override"])
+            except (OSError, ValueError) as exc:
+                self._json({"error": str(exc)}, 500)
+                return
+
+            server.result = {"selection": str(path), "schemeId": scheme_id,
+                             "outputs": outputs, "gate": gate}
+            self._json(server.result)
+            server.pending_shutdown = True   # after this response is flushed
+        finally:
+            server.select_lock.release()
 
 
 def headless(args: argparse.Namespace, palettes: list[dict], store: Store) -> dict:
@@ -468,7 +538,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    global VERBOSE
     args = build_parser().parse_args(argv)
+    VERBOSE = args.verbose
     if args.brand and not args.brand.startswith("#"):
         raise SystemExit("--brand must be a HEX colour like #0055FF")
     palettes = load_palettes()
@@ -501,6 +573,9 @@ def main(argv: list[str] | None = None) -> int:
         while not server.pending_shutdown and time.time() < deadline:
             server.handle_request()
         server.server_close()
+        # Workers outlive the listening socket; let them finish before the store
+        # is closed underneath them.
+        server.drain()
 
         if not server.result:
             print("no selection received", file=sys.stderr)
