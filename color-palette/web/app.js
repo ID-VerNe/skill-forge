@@ -230,7 +230,9 @@
       state.candidates.push(id);
       state.active = id;
     }
-    renderAll();
+    // Newly activated palette needs a preview round-trip, otherwise the gate
+    // (and its banner) never gets evaluated until a slider is touched.
+    renderAll(); requestPreview();
   }
 
   $('search').addEventListener('input', e => { state.search = e.target.value; renderCards(); });
@@ -318,7 +320,9 @@
     if (!state.active) { status('至少选一组配色。', 'error'); return; }
     const gate = currentGate();
     const overrideBox = $('gate-override');
-    const override = !!(overrideBox && overrideBox.checked);
+    // Only record an override when the gate actually failed; a stale checkbox
+    // must not mark a compliant scheme as overridden in the DB.
+    const override = !!(overrideBox && overrideBox.checked && gate && !gate.ok);
     if (gate && !gate.ok && !override) {
       renderGateBanner();
       status('对比度不达标：请确认风险后勾选覆盖，再点确认。', 'error');
@@ -370,7 +374,7 @@
     state.name = row.name;
     $('name').value = row.name;
     state.locks = {}; state.slots = {};
-    renderAll(); status(`已载入历史方案 ${row.name}`);
+    renderAll(); requestPreview(); status(`已载入历史方案 ${row.name}`);
   });
 
   window.Preview.bind($('preview-root'));
