@@ -37,6 +37,11 @@ class PreviewTest(unittest.TestCase):
         css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
         self.assertIn("@media (max-width:1100px)", css)
 
+    def test_preview_response_is_token_checked(self):
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("stale response", app)
+        self.assertIn("previewMeta", app)
+
     def test_preview_js_http_route(self):
         source = (ROOT / "scripts" / "palette_picker.py").read_text(encoding="utf-8")
         self.assertIn('"/preview.js"', source)

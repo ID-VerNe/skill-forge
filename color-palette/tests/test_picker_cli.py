@@ -5,6 +5,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 import urllib.error
 import urllib.request
@@ -112,6 +113,16 @@ class BodyValidationTest(unittest.TestCase):
         with self.assertRaises(pp.BadRequest):
             self.normalise(tweaks={"hue": "up"})
 
+    def test_rejects_non_finite_tweaks(self):
+        with self.assertRaises(pp.BadRequest):
+            self.normalise(tweaks={"lightness": float("nan")})
+
+    def test_rejects_role_keyed_and_chroma_tweaks(self):
+        with self.assertRaises(pp.BadRequest):
+            self.normalise(tweaks={"bg": 3})
+        with self.assertRaises(pp.BadRequest):
+            self.normalise(tweaks={"chroma": 3})
+
     def test_rejects_bad_brand(self):
         with self.assertRaises(pp.BadRequest):
             self.normalise(brandHex="red")
@@ -183,16 +194,23 @@ class PortTest(unittest.TestCase):
             self.assertEqual(pp.find_port(start, 2), start + 1)
 
     def test_exhausted_range_fails(self):
-        sockets = []
+        sockets, start = [], None
+        for candidate in range(20000, 60000, 7):
+            trial = []
+            try:
+                for port in (candidate, candidate + 1):
+                    sock = socket.socket()
+                    sock.bind(("127.0.0.1", port))
+                    sock.listen(1)
+                    trial.append(sock)
+                sockets, start = trial, candidate
+                break
+            except OSError:
+                for sock in trial:
+                    sock.close()
+        if start is None:
+            self.skipTest("no free consecutive port pair")
         try:
-            with socket.socket() as probe:
-                probe.bind(("127.0.0.1", 0))
-                start = probe.getsockname()[1]
-            for port in range(start, start + 2):
-                sock = socket.socket()
-                sock.bind(("127.0.0.1", port))
-                sock.listen(1)
-                sockets.append(sock)
             with self.assertRaises(SystemExit):
                 pp.find_port(start, 2)
         finally:
@@ -241,6 +259,84 @@ class StaticAssetTest(unittest.TestCase):
         self.assertIn("/*__STATE__*/", html)
         self.assertIn("/app.js", html)
         self.assertIn("/style.css", html)
+
+
+class TweakApiTest(unittest.TestCase):
+    def test_preview_and_selection_share_recalculation(self):
+        import threading
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            store = Store(Path(tmp) / "picker.db")
+            state = {
+                "palettes": pp.load_palettes(),
+                "args": {"use": "docs", "mode": "auto", "name": "tweak",
+                         "brand": None, "out": str(out)},
+            }
+            server = pp.PickerServer(("127.0.0.1", 0), pp.Handler, state, store, out)
+            url = f"http://127.0.0.1:{server.server_port}"
+
+            def serve():
+                while not server.pending_shutdown:
+                    server.handle_request()
+            thread = threading.Thread(target=serve, daemon=True)
+            thread.start()
+            try:
+                payload = {"paletteId": "07", "mode": "pair",
+                           "tweaks": {"lightness": 8, "hue": 12},
+                           "brandHex": "#0055FF"}
+                req = urllib.request.Request(
+                    url + "/api/preview", data=json.dumps(payload).encode(),
+                    headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=10) as r:
+                    preview = json.loads(r.read())
+                self.assertEqual(set(preview["roles"]), {"light", "dark"})
+                self.assertEqual(len(preview["deltaE"]), 5)
+                self.assertIsInstance(preview["gamutClamped"], bool)
+                base = by_id = next(p for p in state["palettes"] if p["id"] == "07")
+                self.assertNotEqual(preview["roles"]["light"]["primary"],
+                                    base["tokens"]["light"]["roles"]["primary"])
+                self.assertFalse(server.pending_shutdown, "preview must not end the session")
+
+                payload["name"] = "tweak-test"
+                req = urllib.request.Request(
+                    url + "/api/select", data=json.dumps(payload).encode(),
+                    headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=10) as r:
+                    self.assertEqual(r.status, 200)
+                thread.join(timeout=5)
+                self.assertFalse(thread.is_alive())
+                selection = json.loads((out / "selection.json").read_text(encoding="utf-8"))
+                self.assertEqual(selection["tweaks"], {"lightness": 8, "hue": 12})
+                self.assertEqual(selection["brand"]["hex"], "#0055FF")
+                self.assertEqual(selection["deltaE"], preview["deltaE"])
+                self.assertEqual(selection["tokens"], preview["roles"])
+            finally:
+                server.server_close()
+                store.close()
+
+    def test_invalid_tweak_is_400(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "picker.db")
+            state = {"palettes": pp.load_palettes(),
+                     "args": {"use": "docs", "mode": "auto", "name": "t", "brand": None}}
+            server = pp.PickerServer(("127.0.0.1", 0), pp.Handler, state,
+                                     store, Path(tmp) / "out")
+            server.timeout = 0.5
+            url = f"http://127.0.0.1:{server.server_port}"
+            thread = threading.Thread(target=lambda: server.handle_request(), daemon=True)
+            thread.start()
+            try:
+                req = urllib.request.Request(
+                    url + "/api/preview",
+                    data=b'{"paletteId":"07","mode":"pair","tweaks":{"lightness":99}}',
+                    headers={"Content-Type": "application/json"})
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(req, timeout=10)
+                self.assertEqual(ctx.exception.code, 400)
+            finally:
+                thread.join(timeout=5)
+                server.server_close()
+                store.close()
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@
     hue: null, tone: null, search: '',
     candidates: [], active: null,
     locks: {}, slots: {},            // paletteId -> {role: true} / {role: sourceId}
+    tweaks: {}, brands: {}, previewRoles: {}, previewMeta: {},
     mode: S.args.mode || 'auto',
     name: S.args.name || 'untitled'
   };
@@ -33,7 +34,8 @@
 
   function effectiveRoles(p) {
     if (!p) return {};
-    const roles = Object.assign({}, p.tokens[modeKey()].roles);
+    const cached = state.previewRoles[p.id] && state.previewRoles[p.id][modeKey()];
+    const roles = Object.assign({}, cached || p.tokens[modeKey()].roles);
     const slots = slotMap(p.id);
     for (const role of Object.keys(slots)) {
       const src = byId.get(slots[role]);
@@ -125,6 +127,20 @@
         </select>
         <button id="swap-go" ${sources ? '' : 'disabled'}>换入并锁定</button>
         <button id="swap-clear">清除换槽</button>
+      </div>
+      <div class="section-title">微调 L / H（chroma 锁定）</div>
+      <div class="tweaks">
+        <label>L <input type="range" id="tweak-l" min="-15" max="15" step="1"
+          value="${(state.tweaks[p.id] || {}).lightness || 0}">
+          <b id="tweak-l-v">${(state.tweaks[p.id] || {}).lightness || 0}</b></label>
+        <label>H <input type="range" id="tweak-h" min="-60" max="60" step="1"
+          value="${(state.tweaks[p.id] || {}).hue || 0}">
+          <b id="tweak-h-v">${(state.tweaks[p.id] || {}).hue || 0}°</b></label>
+        <label>品牌色 <input type="color" id="brand-hex"
+          value="${state.brands[p.id] || '#0055FF'}">
+          <button id="brand-apply">应用</button>
+          <button id="brand-clear">清除</button></label>
+        <p id="tweak-note" class="hint">${tweakNote()}</p>
       </div>`;
   }
 
@@ -134,6 +150,43 @@
     if (!state.active) { root.innerHTML = '<p class="hint">选一组配色后显示预览。</p>'; return; }
     const roles = effectiveRoles(byId.get(state.active));
     window.Preview.render(root, roles, modeKey(), S.args.use);
+  }
+
+  function tweakNote() {
+    const meta = state.active && state.previewMeta[state.active];
+    if (!meta || meta.mode !== modeKey()) return '未应用微调。';
+    const d = meta.data;
+    const de = d.deltaE.length
+      ? ' ΔEok ' + d.deltaE.join(' / ') : '';
+    return (d.gamutClamped ? '⚠ 已做色域钳制。' : '色域内。') + de;
+  }
+
+  let previewTimer = null;
+  function requestPreview() {
+    if (!state.active) return;
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(async () => {
+      const token = state.active + '|' + state.mode;
+      const body = {
+        paletteId: state.active, mode: state.mode,
+        tweaks: state.tweaks[state.active] || {},
+        brandHex: state.brands[state.active] || null
+      };
+      try {
+        const resp = await fetch('/api/preview', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await resp.json();
+        if (!resp.ok) { status(`预览失败：${data.error}`, 'error'); return; }
+        if (token !== state.active + '|' + state.mode) return;  // stale response
+        state.previewRoles[state.active] = data.roles;
+        state.previewMeta[state.active] = { mode: state.mode, data };
+        renderPreview();
+        const note = $('tweak-note');
+        if (note) note.textContent = tweakNote();
+      } catch (err) { status(`预览失败：${err.message}`, 'error'); }
+    }, 120);
   }
 
   function renderAll() {
@@ -172,7 +225,11 @@
     const rm = e.target.closest('[data-remove]');
     if (rm) { e.stopPropagation(); addCandidate(rm.dataset.remove); return; }
     const act = e.target.closest('[data-activate]');
-    if (act) { state.active = act.dataset.activate; renderAll(); }
+    if (act) {
+      state.active = act.dataset.activate;
+      clearTimeout(previewTimer);
+      renderAll(); requestPreview();
+    }
   });
   $('role-panel').addEventListener('click', e => {
     const lock = e.target.closest('[data-lock]');
@@ -196,8 +253,38 @@
       renderAll(); status('已清除换槽与相应锁定。'); return;
     }
   });
+  $('role-panel').addEventListener('input', e => {
+    if (!state.active || !['tweak-l', 'tweak-h'].includes(e.target.id)) return;
+    const t = state.tweaks[state.active] = state.tweaks[state.active] || {};
+    if (e.target.id === 'tweak-l') {
+      t.lightness = Number(e.target.value);
+      $('tweak-l-v').textContent = String(t.lightness);
+    } else {
+      t.hue = Number(e.target.value);
+      $('tweak-h-v').textContent = t.hue + '°';
+    }
+    requestPreview();
+  });
+
+  $('role-panel').addEventListener('click', e => {
+    if (!state.active) return;
+    if (e.target.closest('#brand-apply')) {
+      const input = $('brand-hex');
+      if (input && /^#[0-9a-fA-F]{6}$/.test(input.value)) {
+        state.brands[state.active] = input.value;
+        requestPreview(); status('已应用品牌色重算。', 'ok');
+      }
+    }
+    if (e.target.closest('#brand-clear')) {
+      delete state.brands[state.active];
+      requestPreview(); status('已清除品牌色。');
+    }
+  });
+
   $('name').addEventListener('input', e => { state.name = e.target.value; });
-  $('mode').addEventListener('change', e => { state.mode = e.target.value; renderAll(); });
+  $('mode').addEventListener('change', e => {
+    state.mode = e.target.value; clearTimeout(previewTimer); renderAll(); requestPreview();
+  });
 
   $('confirm').addEventListener('click', async () => {
     if (!state.active) { status('至少选一组配色。', 'error'); return; }
@@ -208,8 +295,8 @@
       name: state.name,
       locks,
       slotSources: slotMap(state.active),
-      tweaks: {},
-      brandHex: null,
+      tweaks: state.tweaks[state.active] || {},
+      brandHex: state.brands[state.active] || null,
       override: false
     };
     const btn = $('confirm');
