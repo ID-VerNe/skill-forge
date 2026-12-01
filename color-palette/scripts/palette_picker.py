@@ -32,6 +32,7 @@ import re  # noqa: E402
 
 import colour_ops  # noqa: E402
 import extract_palettes as ep  # noqa: E402
+import palette_export as px  # noqa: E402
 from picker_store import Store  # noqa: E402
 
 WEB = ROOT / "web"
@@ -151,6 +152,7 @@ def make_selection(palette: dict, mode: str, name: str, use: str,
         "name": name,
         "use": use,
         "palette": {"id": palette["id"], "slug": palette["slug"], "name": palette["name"]},
+        "sourceStops": palette["stops"],
         "mode": mode,
         "locks": locks or [],
         "slotSources": slot_sources or {},
@@ -300,21 +302,31 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 self._json({"error": str(exc)}, 400)
                 return
+            sel_probe = {"tokens": tokens}
+            gate = px.evaluate_gate(sel_probe)
             self._json({"roles": tokens, "contrast": contrast,
                         "deltaE": delta_e, "deltaEMethod": "oklab-euclidean",
-                        "gamutClamped": clamped})
+                        "gamutClamped": clamped,
+                        "gate": {"ok": gate["ok"], "failures": gate["failures"]}})
             return
 
         selection = make_selection(
             palette, fields["mode"], fields["name"], server.state["args"]["use"],
             fields["brandHex"], fields["tweaks"], fields["locks"],
             fields["slotSources"])
+        gate = px.evaluate_gate(selection)
+        if not gate["ok"] and not fields["override"]:
+            self._json({"error": "contrast gate failed", "gate": gate}, 409)
+            return
+        selection["gateOverride"] = fields["override"]
+        selection["gate"] = gate
         contrast = {
             m: {"fgOnBg": v["fgOnBg"], "override": fields["override"]}
             for m, v in selection["contrast"].items()
         }
         try:
-            path = write_selection(server.out_dir, selection)
+            outputs = px.write_exports(server.out_dir, selection, gate)
+            path = server.out_dir / "selection.json"
             scheme_id = server.store.save(
                 name=selection["name"], palette_id=palette["id"], mode=fields["mode"],
                 tweaks=selection["tweaks"], brand_hex=selection["brand"]["hex"]
@@ -325,7 +337,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": str(exc)}, 500)
             return
 
-        server.result = {"selection": str(path), "schemeId": scheme_id}
+        server.result = {"selection": str(path), "schemeId": scheme_id,
+                         "outputs": outputs, "gate": gate}
         self._json(server.result)
         server.pending_shutdown = True   # handled after this response is flushed
 
@@ -338,14 +351,24 @@ def headless(args: argparse.Namespace, palettes: list[dict], store: Store) -> di
         raise SystemExit(f"unknown palette: {args.palette}")
     mode = args.mode if args.mode != "auto" else palette["preferredMode"]
     selection = make_selection(palette, mode, args.name, args.use, args.brand)
-    path = write_selection(Path(args.out), selection)
-    contrast = {m: {"fgOnBg": v["fgOnBg"], "override": False}
+    gate = px.evaluate_gate(selection)
+    override = bool(getattr(args, "allow_weak_contrast", False))
+    if not gate["ok"] and not override:
+        details = "; ".join(f["detail"] for f in gate["failures"])
+        raise SystemExit(f"contrast gate failed: {details}\n"
+                         "Pass --allow-weak-contrast to override explicitly.")
+    selection["gateOverride"] = override
+    selection["gate"] = gate
+    outputs = px.write_exports(Path(args.out), selection, gate)
+    path = Path(args.out) / "selection.json"
+    contrast = {m: {"fgOnBg": v["fgOnBg"], "override": override}
                 for m, v in selection["contrast"].items()}
     scheme_id = store.save(
         name=selection["name"], palette_id=palette["id"], mode=mode,
         tweaks={}, brand_hex=args.brand, payload=selection,
-        out_dir=str(Path(args.out).resolve()), contrast=contrast)
-    return {"selection": str(path), "schemeId": scheme_id}
+        out_dir=str(Path(args.out).resolve()), contrast=contrast, override=override)
+    return {"selection": str(path), "schemeId": scheme_id,
+            "outputs": outputs, "gate": gate}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -361,7 +384,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--out", default="./color-tokens", help="产物目录")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--db", default=str(DEFAULT_DB))
-    ap.add_argument("--no-ui", action="store_true", help="不启服务，直接出 selection.json")
+    ap.add_argument("--no-ui", action="store_true", help="不启服务，直接出 5 格式产物")
+    ap.add_argument("--allow-weak-contrast", action="store_true",
+                    help="显式覆盖对比度门禁（记入 DB override）")
     ap.add_argument("--verbose", action="store_true")
     return ap
 
