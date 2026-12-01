@@ -20,7 +20,7 @@ import sys
 import threading
 import time
 import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -39,6 +39,14 @@ WEB = ROOT / "web"
 DEFAULT_DB = ROOT / ".data" / "picker.db"
 DEFAULT_PORT = 8765
 MAX_BODY = 64 * 1024
+# A browser preconnect parks a socket without sending a request. Nothing in
+# BaseHTTPRequestHandler bounds rfile.readline() unless the handler declares a
+# timeout (setup() only calls settimeout() when it is not None), so an idle
+# socket would otherwise pin a thread until the process dies.
+CLIENT_READ_TIMEOUT = 10
+# main() re-checks pending_shutdown between accepts, and that flag is set by a
+# worker thread. Without a bound on accept() the loop would sleep through it.
+ACCEPT_POLL = 0.5
 
 
 class BadRequest(ValueError):
@@ -209,8 +217,18 @@ def write_selection(out_dir: Path, selection: dict) -> Path:
     return path
 
 
-class PickerServer(HTTPServer):
+class PickerServer(ThreadingHTTPServer):
+    """Threaded so one idle connection cannot block every later request.
+
+    HTTP/1.1 keep-alive means a handler that finished a response keeps reading
+    the same connection for the next request. Single-threaded, that read blocks
+    the accept loop, so the next tab request would wait for the read to time out
+    (and a client that never sends anything would block it forever). One thread
+    per connection plus a bounded accept gives both liveness and a clean exit.
+    """
+
     allow_reuse_address = True
+    timeout = ACCEPT_POLL
 
     def __init__(self, address, handler, state: dict, store: Store, out_dir: Path):
         super().__init__(address, handler)
@@ -220,9 +238,23 @@ class PickerServer(HTTPServer):
         self.pending_shutdown = False
         self.result: dict | None = None
 
+    def handle_error(self, request, client_address) -> None:
+        """Connection resets are routine; anything else keeps its traceback.
+
+        ThreadingMixIn routes every worker exception here. Navigating away from
+        the page cancels the in-flight request and raises ConnectionResetError,
+        so the default traceback would fill stderr during normal use while still
+        hiding a genuine bug behind the same noise.
+        """
+        exc = sys.exc_info()[1]
+        if "--verbose" not in sys.argv and isinstance(exc, (ConnectionError, TimeoutError)):
+            return
+        super().handle_error(request, client_address)
+
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "PalettePicker/0.2"
+    server_version = "PalettePicker/0.3"
+    timeout = CLIENT_READ_TIMEOUT
 
     def log_message(self, fmt, *args):
         if "--verbose" in sys.argv:
@@ -323,6 +355,12 @@ class Handler(BaseHTTPRequestHandler):
         endpoint = urlparse(self.path).path
         if endpoint not in ("/api/select", "/api/preview"):
             self._json({"error": "not found"}, 404)
+            return
+        # A single-threaded handler made concurrent writes impossible; threads
+        # make them possible, and two selections would overwrite each other's
+        # exports in the same out_dir.
+        if endpoint == "/api/select" and server.pending_shutdown:
+            self._json({"error": "picker is shutting down"}, 503)
             return
         palette, fields = self._fields(server)
         if palette is None:
@@ -456,6 +494,9 @@ def main(argv: list[str] | None = None) -> int:
         except Exception:
             print(f"browser unavailable, open manually: {url}", flush=True)
 
+        # pending_shutdown is set by the worker serving /api/select, so the
+        # accept below must return periodically (PickerServer.timeout) for the
+        # loop to notice it.
         deadline = time.time() + 30 * 60
         while not server.pending_shutdown and time.time() < deadline:
             server.handle_request()
