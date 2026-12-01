@@ -103,11 +103,13 @@ class PreviewTest(unittest.TestCase):
         app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
         render_cards = app.split("function renderCards()", 1)[1].split("function roleRowsHtml", 1)[0]
         self.assertIn('<button type="button" class="pal-card', render_cards)
+        self.assertNotIn('<div', render_cards)
         self.assertIn('aria-pressed="${selected ? \'true\' : \'false\'}"', render_cards)
         self.assertIn('aria-label=', render_cards)
-        self.assertIn("next.focus()", render_cards)
+        self.assertIn("next.focus({ preventScroll: true })", render_cards)
         css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
         self.assertIn(".pal-card:focus-visible", css)
+        self.assertIn("margin:0", css.split(".pal-card{", 1)[1].split("}", 1)[0])
 
 
 if __name__ == "__main__":

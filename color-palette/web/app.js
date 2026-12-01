@@ -79,17 +79,17 @@
     $('visible-count').textContent = `${visible.length}/${S.palettes.length}`;
     list.innerHTML = visible.map(p => {
       const selected = state.candidates.includes(p.id);
-      const label = `${p.name}（${p.id}，${p.tags.hueFamily}，${p.tags.moodZh.join('/')}）`;
+      const label = `${p.name}（${p.id}，${p.tags.hueFamily}，${p.tags.moodZh.join('/')}，${p.tags.scenes[0]}）`;
       return `<button type="button" class="pal-card ${selected ? 'selected' : ''} ${state.active === p.id ? 'active' : ''}"
-        data-id="${p.id}" aria-pressed="${selected ? 'true' : 'false'}" aria-label="${esc(label)}">
-        <div class="pal-head"><strong>${esc(p.name)}</strong><em>${p.id} · ${esc(p.tags.hueFamily)}</em></div>
-        <div class="mini">${p.stops.map(s => `<i style="background:${s.hex}"></i>`).join('')}</div>
-        <div class="pal-tags">${esc(p.tags.moodZh.join(' / '))} · ${esc(p.tags.scenes[0])}</div>
+        data-id="${esc(p.id)}" aria-pressed="${selected ? 'true' : 'false'}" aria-label="${esc(label)}">
+        <span class="pal-head"><strong>${esc(p.name)}</strong><em>${p.id} · ${esc(p.tags.hueFamily)}</em></span>
+        <span class="mini">${p.stops.map(s => `<i style="background:${s.hex}"></i>`).join('')}</span>
+        <span class="pal-tags">${esc(p.tags.moodZh.join(' / '))} · ${esc(p.tags.scenes[0])}</span>
       </button>`;
     }).join('') || '<p class="hint">没有匹配的配色，清掉筛选条件试试。</p>';
     if (focusId) {
       const next = list.querySelector(`.pal-card[data-id="${CSS.escape(focusId)}"]`);
-      if (next) next.focus();
+      if (next) next.focus({ preventScroll: true });
     }
   }
 
