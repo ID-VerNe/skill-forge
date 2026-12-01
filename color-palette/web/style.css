@@ -38,15 +38,16 @@ button.primary:hover{opacity:.85}
       padding:4px 9px;font-size:11px;cursor:pointer}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .card-list{display:flex;flex-direction:column;gap:7px}
-.pal-card{border:1px solid var(--line);border-radius:9px;padding:8px;cursor:pointer;background:#fff}
+.pal-card{display:block;width:100%;margin:0;text-align:left;font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;padding:8px;cursor:pointer;background:#fff}
 .pal-card:hover{border-color:var(--faint)}
+.pal-card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pal-card.selected{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .pal-card.active{background:#F4F4EE}
 .pal-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
 .pal-head em{font-style:normal;color:var(--faint);font-size:10px}
 .mini{display:flex;height:14px;border-radius:4px;overflow:hidden}
 .mini i{flex:1}
-.pal-tags{font-size:10px;color:var(--faint);margin-top:5px}
+.pal-tags{display:block;font-size:10px;color:var(--faint);margin-top:5px}
 .candidate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .candidate{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
 .candidate.active{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
