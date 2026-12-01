@@ -99,6 +99,16 @@ class PreviewTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("preview smoke OK", proc.stdout)
 
+    def test_palette_cards_are_keyboard_accessible_buttons(self):
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        render_cards = app.split("function renderCards()", 1)[1].split("function roleRowsHtml", 1)[0]
+        self.assertIn('<button type="button" class="pal-card', render_cards)
+        self.assertIn('aria-pressed="${selected ? \'true\' : \'false\'}"', render_cards)
+        self.assertIn('aria-label=', render_cards)
+        self.assertIn("next.focus()", render_cards)
+        css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        self.assertIn(".pal-card:focus-visible", css)
+
 
 if __name__ == "__main__":
     unittest.main()
