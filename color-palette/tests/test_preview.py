@@ -187,9 +187,12 @@ class PreviewTest(unittest.TestCase):
         self.assertIn("align-items:center", rule)
         chip = css.split(".std-chip{border:1px solid var(--line)", 1)[1].split("}", 1)[0]
         self.assertIn("min-height:32px", chip)
-        # the chip must grow with the other controls on touch-sized layouts
-        mobile = css.split("@media (max-width:1100px){", 1)[1].split("\n}", 1)[0]
-        self.assertIn(".std-chip{min-height:44px", mobile)
+        # Equal specificity + a media query adds none: an earlier 44px block
+        # would lose to the 32px base rules, so the touch override must be the
+        # last thing in the file.
+        tail = css[css.index(".std-chip.aa"):]
+        self.assertIn("@media (max-width:1100px){", tail)
+        self.assertIn(".gate-action,.std-chip{min-height:44px", tail)
 
     def test_contrast_standard_switch_is_explicit(self):
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
@@ -218,6 +221,36 @@ class PreviewTest(unittest.TestCase):
         self.assertNotIn(".some(", guard)
         self.assertIn("f.metric === 'fgOnBg'", guard)
         self.assertIn("f.actual >= AA_BODY_MIN", guard)
+
+    @unittest.skipUnless(NODE, "node not installed")
+    def test_aa_guard_behaviour_not_just_source(self):
+        """Execute the real aaWouldPass: string asserts cannot catch `some`."""
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        chunk = app[app.index("const AA_BODY_MIN"):
+                    app.index("function renderStandardChip")]
+        script = chunk + """
+const cases = [
+  [{ok:false, failures:[{metric:'fgOnBg', actual:6.83}]}, true],
+  [{ok:false, failures:[{metric:'fgOnBg', actual:6.83},
+                        {metric:'onPrimary', actual:4.4}]}, false],
+  [{ok:false, failures:[{metric:'fgOnBg', actual:4.4}]}, false],
+  [{ok:false, failures:[{metric:'fgOnBg', actual:null}]}, false],
+  [{ok:false, failures:[]}, false],
+  [{ok:true, failures:[]}, false],
+  [null, false],
+];
+let bad = 0;
+for (const [gate, want] of cases) {
+  const got = aaWouldPass(gate);
+  if (got !== want) { bad++; console.log('MISMATCH', JSON.stringify(gate), got, want); }
+}
+console.log(bad === 0 ? 'aaWouldPass OK' : 'aaWouldPass FAILED ' + bad);
+process.exit(bad === 0 ? 0 : 1);
+"""
+        proc = subprocess.run([NODE, "-e", script], capture_output=True,
+                              text=True, timeout=20)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("aaWouldPass OK", proc.stdout)
         chip = app.split("function renderStandardChip()", 1)[1].split(
             "function renderGateBanner()", 1)[0]
         self.assertIn("4.5:1", chip)

@@ -188,7 +188,7 @@ code{font-size:var(--text-xs);color:var(--dim)}
   .layout{grid-template-columns:1fr;height:auto}
   .pane{max-height:none;overflow:visible}
   .topbar{height:auto;flex-wrap:wrap;padding:12px 16px}
-  .chip,.lock,.candidate header button,.gate-action,.std-chip{min-height:44px;min-width:44px}
+  .chip,.lock,.candidate header button{min-height:44px;min-width:44px}
 }
 
 /* ---- S5: micro-tweaks + brand colour ---- */
@@ -232,3 +232,15 @@ button:not(:disabled):not(.pv-disabled):active,.pal-card:active{transform:scale(
   *{transition-duration:1ms !important;animation-duration:1ms !important}
   button:not(:disabled):not(.pv-disabled):active,.pal-card:active{transform:none}
 }
+
+/* Touch-sized overrides for the gate controls. These must stay at the end of
+   the file: `.gate-action` / `.std-chip` set min-height:32px further up, and a
+   media query adds no specificity, so an earlier block would lose the cascade
+   and leave 32px on mobile. */
+@media (max-width:1100px){
+  .gate-action,.std-chip{min-height:44px;min-width:44px}
+}
+
+/* Screen-reader-only: describes the AA switch without showing helper text. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
