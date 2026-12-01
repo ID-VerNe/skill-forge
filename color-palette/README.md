@@ -1,6 +1,6 @@
 # Color Palette · 从参考图到 Design Token
 
-从 20 组精选配色参考图出发，检索、派生、微调，生成可直接消费的 5 种 token 产物。零 pip 依赖（数据层采样需 Pillow，运行期只用 stdlib）。
+从 50 组精选配色参考图（4 个来源、4 种卡片版式）出发，检索、派生、微调，生成可直接消费的 5 种 token 产物。零 pip 依赖（数据层采样需 Pillow，运行期只用 stdlib）。
 
 ## 目录结构
 
@@ -8,11 +8,14 @@
 color-palette/
 ├── SKILL.md                    # agent 调用约定（触发/CLI/回报/失败路径）
 ├── references/
-│   ├── yahyavision-...-01..20.jpg  # 20 张原图（600×3762，每张 5 色带）
+│   ├── yahyavision-...-01..20.jpg  # 原始 20 张（5 段色带版式）
+│   ├── aecyydesign-...-01..10.jpg  # 连续渐变版式（金属阶）
+│   ├── heyyashd-...-01..10.jpg     # 图片 + 10 行色阶表版式
+│   ├── seanaiux-...-01..10.jpg     # 渐变背景 + 9 格横排版式
 │   ├── palette-meta.json        # 人工判断层：情绪/场景标签、preferredMode、notes
 │   ├── palettes.json            # 数据层：采样色阶 + light/dark tokens + 溯源
 │   ├── palettes.css             # 派生产物：primitive + semantic 变量
-│   └── palette-board.html       # 静态看板：20 组亮暗角色一览
+│   └── palette-board.html       # 静态看板：50 组亮暗角色一览
 ├── scripts/
 │   ├── extract_palettes.py      # JPG → 色阶采样 → tokens → 门禁 → 看板
 │   ├── colour_ops.py            # OKLCH L/H 微调 / 品牌色重算 / ΔEok / 色域钳制
@@ -27,8 +30,22 @@ color-palette/
 
 所有色值都来自 `references/*.jpg` 的实测，不手写、不猜：
 
-1. 每张图左侧有 5 条色带，`extract_palettes.py` 取每条色带的中位数颜色。
-2. 20 个名称（Midnight Bloom … Aurora Night）在 `extract_palettes.py` 的 `NAMES` 中按顺序硬编码，与图序一一对应；不做 OCR。
+1. 参考图有 4 种版式，`extract_palettes.py` 按文件名前缀分派采样器，颜色一律实测：
+
+   | 前缀 | 版式 | 采样 |
+   |---|---|---|
+   | `yahyavision` | 左侧 5 条色带 | 每条色带中位数 |
+   | `aecyydesign` | 整幅连续渐变 | 竖直方向 5 个等距点 |
+   | `heyyashd` | 图片 + 10 行色阶表 | 逐行探测 → 合并 JPEG 碎片 → 等距取 5 |
+   | `seanaiux` | 渐变背景 + 9 格横排 | 按面板底色做掩膜切出 9 格 → 等距取 5 |
+
+   未知前缀直接报错；每张图必须产出 5 个互不相同的色值，否则构建失败。
+   横排与色阶表还要过一道**格数校验**（`strip` 必须 9 格、`rows` 必须 10 行，
+   见 `SAMPLE_LAYOUTS` 的 `blocks`）：实心色块内部被 JPEG 噪声掐断时会出现
+   「49px + 6px」这种伪分段，伪分段计入候选就会把等距取点整体带偏一档，
+   所以先按宽度把碎片并回所属色块，再核对格数，不符即 `SystemExit`。
+
+2. 名称不靠 OCR、也不靠文件序：`palette-meta.json`（schemaVersion 2）每条 entry 用 `source` 绑定源图文件名，`name` 直接写在这里。加图不会重排既有 id；每张图必须被恰好一条 entry 认领，双向校验。
 3. `palette-meta.json` 是人工判断层：`tags` 下打 `hueFamily/tone/mood/moodZh/scenes`，顶层另有 `preferredMode` 与 `notes`。meta 不存色值。
 4. `derive(stops, mode)` 分别派生 light/dark 两套 semantic 角色；角色带 `source`（stop 或 generated）溯源。
 5. 所有下游（tokens.css、选色页、导出器）都从 `palettes.json` 读，不重新采样。
@@ -111,7 +128,7 @@ python scripts/palette_picker.py --no-ui --palette <slug> --allow-weak-contrast
 
 | 决策 | 结论 | 理由 |
 |---|---|---|
-| 主路径 | 检索 + 派生，CLI + 读结果 | 20 组是起点不是终点 |
+| 主路径 | 检索 + 派生，CLI + 读结果 | 50 组是起点不是终点 |
 | 交互形式 | 本地 HTML + HTTP 监听回写 | 不用剪贴板，选完直接落盘 |
 | 服务端 | stdlib `http.server` | 零 pip 依赖 |
 | 选色粒度 | 整组 / 锁槽换槽 / L-H 微调 | 三层粒度 |
@@ -121,6 +138,7 @@ python scripts/palette_picker.py --no-ui --palette <slug> --allow-weak-contrast
 | 标签 | 助手先打、用户审 | `palette-meta.json` |
 | 微调维度 | L + H，chroma 锁定 | 避免破坏彩度平衡 |
 | 品牌色 | 套原 L 阶梯重算 | 保留原色阶明暗节奏 |
+| 中性卡 accent | 合成冷调蓝（250°、chroma ≥0.08） | 灰没有色相可借，随机旋转会显得偶然 |
 | 状态色 | 固定通用集 | 不随 palette 漂移 |
 | 导出层 | 只出 semantic + status + gradient | primitive 仅注释溯源 |
 | 历史 | SQLite | 快速回填，轻量 |
@@ -133,6 +151,9 @@ python scripts/palette_picker.py --no-ui --palette <slug> --allow-weak-contrast
 - 品牌色极亮/极暗时，色域钳制可能削弱品牌辨识度；UI 会显示钳制提示与逐阶 ΔE，由使用者判断。
 - 状态色固定通用集，不随所选配色变化；如需品牌化状态色需手动改 `tokens.css`。
 - 渐变是 `reconstructed: true`，从色阶重建，非设计原值。
+- 近中性卡（`primary`/`accent` 的 OKLCH chroma 都 < 0.04）的 accent 是合成的：同亮度、固定 250° 色相、chroma 提到 0.08，因为卡片本身没有可用彩度；这类 accent 在 `palettes.json` 里标 `generated`。`#07 Steel Sky` 因此从
+`#564F65` 换成了 `#2E567E`：旧值与原 primary 的 OKLab 距离只有 0.028（低于 0.035
+的「accent 不能读成第二个 primary」线），是既有数据里一处潜在违例，不是新增漂移。
 
 ## 测试
 

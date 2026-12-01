@@ -125,7 +125,8 @@ class PreviewTest(unittest.TestCase):
     def test_terminology_localized_to_chinese(self):
         app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
         for hue in ("aurora", "blue", "coral", "earth", "green", "lime",
-                    "multi", "neutral", "orange", "pink", "red", "teal", "violet"):
+                    "multi", "neutral", "orange", "pink", "red", "teal",
+                    "violet", "yellow"):
             self.assertIn(f"{hue}:", app)
         for tone in ("dark", "light", "mid"):
             self.assertIn(f"{tone}:", app)

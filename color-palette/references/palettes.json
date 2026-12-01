@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "description": "Colour values measured from references/*.jpg; tags and preferredMode come from references/palette-meta.json. Every role carries a source: 'stop' = measured, 'generated' = synthesised to satisfy contrast.",
-  "count": 20,
+  "count": 50,
   "palettes": [
     {
       "id": "01",
@@ -30,35 +30,35 @@
       "notes": "深底 + 洋红渐变，标题字反白；适合需要沉浸感的消费级产品。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#090A1E",
           "luminance": 0.0037,
           "contrastOnWhite": 19.56,
           "contrastOnBlack": 1.07
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#2A1651",
           "luminance": 0.0166,
           "contrastOnWhite": 15.77,
           "contrastOnBlack": 1.33
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#7B2BBE",
           "luminance": 0.0966,
           "contrastOnWhite": 7.16,
           "contrastOnBlack": 2.93
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#DF5297",
           "luminance": 0.2396,
           "contrastOnWhite": 3.63,
           "contrastOnBlack": 5.79
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#FFC2E1",
           "luminance": 0.6528,
           "contrastOnWhite": 1.49,
@@ -170,35 +170,35 @@
       "notes": "淡紫底 + 高彩度紫作主色，按钮区对比足够。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#F4E8FF",
           "luminance": 0.8417,
           "contrastOnWhite": 1.18,
           "contrastOnBlack": 17.83
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#C085FD",
           "luminance": 0.3507,
           "contrastOnWhite": 2.62,
           "contrastOnBlack": 8.01
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#9334EA",
           "luminance": 0.146,
           "contrastOnWhite": 5.36,
           "contrastOnBlack": 3.92
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#6B22A8",
           "luminance": 0.071,
           "contrastOnWhite": 8.68,
           "contrastOnBlack": 2.42
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#2E1165",
           "luminance": 0.0192,
           "contrastOnWhite": 15.17,
@@ -311,35 +311,35 @@
       "notes": "青绿到藏蓝的冷阶，适合信息密度高的界面。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#0A3D2E",
           "luminance": 0.036,
           "contrastOnWhite": 12.21,
           "contrastOnBlack": 1.72
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#0F7B6C",
           "luminance": 0.1535,
           "contrastOnWhite": 5.16,
           "contrastOnBlack": 4.07
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#1B9BB8",
           "luminance": 0.2714,
           "contrastOnWhite": 3.27,
           "contrastOnBlack": 6.43
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#3F5FDA",
           "luminance": 0.143,
           "contrastOnWhite": 5.44,
           "contrastOnBlack": 3.86
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#2B1E7A",
           "luminance": 0.0285,
           "contrastOnWhite": 13.38,
@@ -458,35 +458,35 @@
       "notes": "全阶高彩度、无中性画布，必须合成底色；适合当强调色而非界面底色。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#00F5D4",
           "luminance": 0.7006,
           "contrastOnWhite": 1.4,
           "contrastOnBlack": 15.01
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#00BBFA",
           "luminance": 0.4244,
           "contrastOnWhite": 2.21,
           "contrastOnBlack": 9.49
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#4460EF",
           "luminance": 0.1583,
           "contrastOnWhite": 5.04,
           "contrastOnBlack": 4.17
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#9B5DE6",
           "luminance": 0.2051,
           "contrastOnWhite": 4.12,
           "contrastOnBlack": 5.1
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#F15BB5",
           "luminance": 0.2952,
           "contrastOnWhite": 3.04,
@@ -604,35 +604,35 @@
       "notes": "可乐红自浅到近黑，促销与餐饮场景辨识度高。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#FFE4E1",
           "luminance": 0.8218,
           "contrastOnWhite": 1.2,
           "contrastOnBlack": 17.44
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#F28B82",
           "luminance": 0.3895,
           "contrastOnWhite": 2.39,
           "contrastOnBlack": 8.79
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#C0262E",
           "luminance": 0.1279,
           "contrastOnWhite": 5.9,
           "contrastOnBlack": 3.56
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#6F0F1A",
           "luminance": 0.038,
           "contrastOnWhite": 11.94,
           "contrastOnBlack": 1.76
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#2A0A0D",
           "luminance": 0.0074,
           "contrastOnWhite": 18.3,
@@ -744,35 +744,35 @@
       "notes": "暖粉 + 米白，彩度整体偏低，正文必须靠合成深墨色。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#FEF4EB",
           "luminance": 0.9177,
           "contrastOnWhite": 1.09,
           "contrastOnBlack": 19.35
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#F8D7C8",
           "luminance": 0.7273,
           "contrastOnWhite": 1.35,
           "contrastOnBlack": 15.55
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#E9A598",
           "luminance": 0.465,
           "contrastOnWhite": 2.04,
           "contrastOnBlack": 10.3
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#C27C7E",
           "luminance": 0.2739,
           "contrastOnWhite": 3.24,
           "contrastOnBlack": 6.48
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#7A4A56",
           "luminance": 0.0971,
           "contrastOnWhite": 7.14,
@@ -892,35 +892,35 @@
       "notes": "唯一的纯中性组，适合做对照组或企业级底座。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#F1F4F9",
           "luminance": 0.9024,
           "contrastOnWhite": 1.1,
           "contrastOnBlack": 19.05
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#CBD5E1",
           "luminance": 0.6572,
           "contrastOnWhite": 1.48,
           "contrastOnBlack": 14.14
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#94A3B8",
           "luminance": 0.3595,
           "contrastOnWhite": 2.56,
           "contrastOnBlack": 8.19
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#465568",
           "luminance": 0.088,
           "contrastOnWhite": 7.61,
           "contrastOnBlack": 2.76
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#0F172A",
           "luminance": 0.0088,
           "contrastOnWhite": 17.85,
@@ -945,7 +945,7 @@
             "border": "#D1D5DC",
             "primary": "#465568",
             "on-primary": "#F1F4F9",
-            "accent": "#564F65",
+            "accent": "#2E567E",
             "on-accent": "#F1F4F9",
             "ring": "#465568"
           },
@@ -979,7 +979,7 @@
             "border": "#2F3647",
             "primary": "#596677",
             "on-primary": "#F1F4F9",
-            "accent": "#676175",
+            "accent": "#406891",
             "on-accent": "#F1F4F9",
             "ring": "#596677"
           },
@@ -1034,35 +1034,35 @@
       "notes": "高饱和暖色链条，暗底作为默认更稳。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#FFE14D",
           "luminance": 0.7565,
           "contrastOnWhite": 1.3,
           "contrastOnBlack": 16.13
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#FF9F1C",
           "luminance": 0.4614,
           "contrastOnWhite": 2.05,
           "contrastOnBlack": 10.23
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#FF4E78",
           "luminance": 0.2806,
           "contrastOnWhite": 3.18,
           "contrastOnBlack": 6.61
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#B5179F",
           "luminance": 0.1294,
           "contrastOnWhite": 5.85,
           "contrastOnBlack": 3.59
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#5A199B",
           "luminance": 0.0524,
           "contrastOnWhite": 10.26,
@@ -1179,35 +1179,35 @@
       "notes": "纯黑到橙黄，语义色的 danger 需另行区分避免撞色。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#0D0D0D",
           "luminance": 0.004,
           "contrastOnWhite": 19.44,
           "contrastOnBlack": 1.08
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#3A0A0A",
           "luminance": 0.0114,
           "contrastOnWhite": 17.11,
           "contrastOnBlack": 1.23
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#A00E0E",
           "luminance": 0.0782,
           "contrastOnWhite": 8.19,
           "contrastOnBlack": 2.56
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#FF4E1C",
           "luminance": 0.2679,
           "contrastOnWhite": 3.3,
           "contrastOnBlack": 6.36
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#FFB246",
           "luminance": 0.5354,
           "contrastOnWhite": 1.79,
@@ -1320,35 +1320,35 @@
       "notes": "全部为高明度粉蓝，正文与主色的对比全靠合成。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#FFD6EC",
           "luminance": 0.7541,
           "contrastOnWhite": 1.31,
           "contrastOnBlack": 16.08
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#FFB3DF",
           "luminance": 0.5883,
           "contrastOnWhite": 1.65,
           "contrastOnBlack": 12.77
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#D6B8FE",
           "luminance": 0.5573,
           "contrastOnWhite": 1.73,
           "contrastOnBlack": 12.15
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#A9C8FF",
           "luminance": 0.5696,
           "contrastOnWhite": 1.69,
           "contrastOnBlack": 12.39
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#C8F2FE",
           "luminance": 0.8294,
           "contrastOnWhite": 1.19,
@@ -1466,35 +1466,35 @@
       "notes": "抹茶绿阶，中间阶彩度适中，可直接当 primary。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#F6F3E2",
           "luminance": 0.8919,
           "contrastOnWhite": 1.11,
           "contrastOnBlack": 18.84
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#DDE6B9",
           "luminance": 0.7547,
           "contrastOnWhite": 1.3,
           "contrastOnBlack": 16.09
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#A8C97A",
           "luminance": 0.515,
           "contrastOnWhite": 1.86,
           "contrastOnBlack": 11.3
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#5D8F4A",
           "luminance": 0.2247,
           "contrastOnWhite": 3.82,
           "contrastOnBlack": 5.49
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#24442C",
           "luminance": 0.0469,
           "contrastOnWhite": 10.83,
@@ -1613,35 +1613,35 @@
       "notes": "浅蓝到藏蓝，最保守的一组，落地风险最低。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#E0F7FF",
           "luminance": 0.8959,
           "contrastOnWhite": 1.11,
           "contrastOnBlack": 18.92
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#7FD3F5",
           "luminance": 0.5769,
           "contrastOnWhite": 1.67,
           "contrastOnBlack": 12.54
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#2A8ED9",
           "luminance": 0.2485,
           "contrastOnWhite": 3.52,
           "contrastOnBlack": 5.97
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#14469F",
           "luminance": 0.0703,
           "contrastOnWhite": 8.73,
           "contrastOnBlack": 2.41
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#0A1A4B",
           "luminance": 0.0131,
           "contrastOnWhite": 16.64,
@@ -1756,35 +1756,35 @@
       "notes": "珊瑚红到玫红，暖调但不过甜。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#FFE4D9",
           "luminance": 0.8176,
           "contrastOnWhite": 1.21,
           "contrastOnBlack": 17.35
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#FFB4A1",
           "luminance": 0.5648,
           "contrastOnWhite": 1.71,
           "contrastOnBlack": 12.3
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#FE6F61",
           "luminance": 0.333,
           "contrastOnWhite": 2.74,
           "contrastOnBlack": 7.66
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#E63F6D",
           "luminance": 0.2148,
           "contrastOnWhite": 3.96,
           "contrastOnBlack": 5.3
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#6C1E50",
           "luminance": 0.047,
           "contrastOnWhite": 10.83,
@@ -1902,35 +1902,35 @@
       "notes": "淡紫阶，AI/工具类产品的安全选择。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#F7F1FF",
           "luminance": 0.899,
           "contrastOnWhite": 1.11,
           "contrastOnBlack": 18.98
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#DCC7FF",
           "luminance": 0.6328,
           "contrastOnWhite": 1.54,
           "contrastOnBlack": 13.66
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#B49CFE",
           "luminance": 0.4064,
           "contrastOnWhite": 2.3,
           "contrastOnBlack": 9.13
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#7C6CF1",
           "luminance": 0.2136,
           "contrastOnWhite": 3.98,
           "contrastOnBlack": 5.27
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#3B2F9F",
           "luminance": 0.0547,
           "contrastOnWhite": 10.03,
@@ -2048,35 +2048,35 @@
       "notes": "沙土色阶，低彩度适合大面积阅读界面。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#FFF5E1",
           "luminance": 0.92,
           "contrastOnWhite": 1.08,
           "contrastOnBlack": 19.4
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#F4D6A0",
           "luminance": 0.6986,
           "contrastOnWhite": 1.4,
           "contrastOnBlack": 14.97
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#E0AA6E",
           "luminance": 0.4572,
           "contrastOnWhite": 2.07,
           "contrastOnBlack": 10.14
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#B4674D",
           "luminance": 0.1994,
           "contrastOnWhite": 4.21,
           "contrastOnBlack": 4.99
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#5E3023",
           "luminance": 0.0461,
           "contrastOnWhite": 10.92,
@@ -2195,35 +2195,35 @@
       "notes": "荧光黄绿，面积必须克制；大面积使用会刺眼。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#F4FF62",
           "luminance": 0.9163,
           "contrastOnWhite": 1.09,
           "contrastOnBlack": 19.33
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#B9F94A",
           "luminance": 0.7856,
           "contrastOnWhite": 1.26,
           "contrastOnBlack": 16.71
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#4EE189",
           "luminance": 0.5728,
           "contrastOnWhite": 1.69,
           "contrastOnBlack": 12.46
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#13B5A6",
           "luminance": 0.3594,
           "contrastOnWhite": 2.56,
           "contrastOnBlack": 8.19
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#0B5C7A",
           "luminance": 0.0913,
           "contrastOnWhite": 7.43,
@@ -2341,35 +2341,35 @@
       "notes": "低彩度薄荷绿，正文色偏深青，可读性好。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#F2FFF8",
           "luminance": 0.9717,
           "contrastOnWhite": 1.03,
           "contrastOnBlack": 20.43
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#C7F1E3",
           "luminance": 0.806,
           "contrastOnWhite": 1.23,
           "contrastOnBlack": 17.12
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#8FD8C4",
           "luminance": 0.5894,
           "contrastOnWhite": 1.64,
           "contrastOnBlack": 12.79
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#5BA69F",
           "luminance": 0.32,
           "contrastOnWhite": 2.84,
           "contrastOnBlack": 7.4
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#305D62",
           "luminance": 0.0934,
           "contrastOnWhite": 7.32,
@@ -2489,35 +2489,35 @@
       "notes": "粉 + 绿互补组合，注意 danger 与 accent 的区分。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#FFE3E2",
           "luminance": 0.8169,
           "contrastOnWhite": 1.21,
           "contrastOnBlack": 17.34
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#FF90A3",
           "luminance": 0.4385,
           "contrastOnWhite": 2.15,
           "contrastOnBlack": 9.77
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#FF4D6D",
           "luminance": 0.2767,
           "contrastOnWhite": 3.21,
           "contrastOnBlack": 6.53
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#6FD08B",
           "luminance": 0.5036,
           "contrastOnWhite": 1.9,
           "contrastOnBlack": 11.07
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#1F7B4C",
           "luminance": 0.1498,
           "contrastOnWhite": 5.26,
@@ -2636,35 +2636,35 @@
       "notes": "芒果黄到玫红，暖色链条，浅黄底需压暗正文。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#FFF1B8",
           "luminance": 0.8763,
           "contrastOnWhite": 1.13,
           "contrastOnBlack": 18.53
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#FFC34B",
           "luminance": 0.608,
           "contrastOnWhite": 1.6,
           "contrastOnBlack": 13.16
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#FF8A3D",
           "luminance": 0.3977,
           "contrastOnWhite": 2.35,
           "contrastOnBlack": 8.95
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#F1545B",
           "luminance": 0.258,
           "contrastOnWhite": 3.41,
           "contrastOnBlack": 6.16
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#8E1F4A",
           "luminance": 0.0723,
           "contrastOnWhite": 8.59,
@@ -2781,35 +2781,35 @@
       "notes": "藏蓝到薄荷绿，天生适合暗色模式与图表多序列。",
       "stops": [
         {
-          "step": 10,
+          "step": 0,
           "hex": "#0B0F32",
           "luminance": 0.0064,
           "contrastOnWhite": 18.61,
           "contrastOnBlack": 1.13
         },
         {
-          "step": 20,
+          "step": 25,
           "hex": "#3B1E8A",
           "luminance": 0.0369,
           "contrastOnWhite": 12.08,
           "contrastOnBlack": 1.74
         },
         {
-          "step": 30,
+          "step": 50,
           "hex": "#2D8BBF",
           "luminance": 0.2278,
           "contrastOnWhite": 3.78,
           "contrastOnBlack": 5.56
         },
         {
-          "step": 40,
+          "step": 75,
           "hex": "#4EF0B4",
           "luminance": 0.6724,
           "contrastOnWhite": 1.45,
           "contrastOnBlack": 14.45
         },
         {
-          "step": 50,
+          "step": 100,
           "hex": "#D5FFE9",
           "luminance": 0.9155,
           "contrastOnWhite": 1.09,
@@ -2886,6 +2886,4358 @@
             "border",
             "primary",
             "ring"
+          ]
+        }
+      }
+    },
+    {
+      "id": "21",
+      "slug": "graphite",
+      "name": "Graphite",
+      "source": "aecyydesign-2127416232051613829-01.jpg",
+      "preferredMode": "dark",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "dark",
+        "mood": [
+          "industrial",
+          "quiet",
+          "precise"
+        ],
+        "moodZh": [
+          "工业",
+          "冷静",
+          "精确"
+        ],
+        "scenes": [
+          "设计工具",
+          "深色后台"
+        ]
+      },
+      "notes": "冷灰石墨阶，浅灰到近黑，适合做深色工具界面的中性骨。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#D0D1D5",
+          "luminance": 0.6381,
+          "contrastOnWhite": 1.53,
+          "contrastOnBlack": 13.76
+        },
+        {
+          "step": 25,
+          "hex": "#9C9FA4",
+          "luminance": 0.3454,
+          "contrastOnWhite": 2.66,
+          "contrastOnBlack": 7.91
+        },
+        {
+          "step": 50,
+          "hex": "#66696E",
+          "luminance": 0.1405,
+          "contrastOnWhite": 5.51,
+          "contrastOnBlack": 3.81
+        },
+        {
+          "step": 75,
+          "hex": "#33363B",
+          "luminance": 0.0366,
+          "contrastOnWhite": 12.13,
+          "contrastOnBlack": 1.73
+        },
+        {
+          "step": 100,
+          "hex": "#0D0E10",
+          "luminance": 0.0044,
+          "contrastOnWhite": 19.31,
+          "contrastOnBlack": 1.09
+        }
+      ],
+      "gradient": {
+        "from": "#D0D1D5",
+        "via": "#66696E",
+        "to": "#0D0E10",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#F7F7F7",
+            "surface": "#E7E7E7",
+            "surface-2": "#D9D9D9",
+            "fg": "#0D0E10",
+            "fg-muted": "#33363B",
+            "border": "#D6D6D7",
+            "primary": "#33363B",
+            "on-primary": "#D0D1D5",
+            "accent": "#0E375D",
+            "on-accent": "#D0D1D5",
+            "ring": "#33363B"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#0D0E10",
+            "surface": "#1B1C1E",
+            "surface-2": "#26272A",
+            "fg": "#D0D1D5",
+            "fg-muted": "#9C9FA4",
+            "border": "#28292C",
+            "primary": "#707276",
+            "on-primary": "#FFFFFF",
+            "accent": "#4D759F",
+            "on-accent": "#FFFFFF",
+            "ring": "#707276"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        }
+      }
+    },
+    {
+      "id": "22",
+      "slug": "titanium",
+      "name": "Titanium",
+      "source": "aecyydesign-2127416232051613829-02.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "mid",
+        "mood": [
+          "restrained",
+          "technical",
+          "warm"
+        ],
+        "moodZh": [
+          "克制",
+          "技术感",
+          "微暖"
+        ],
+        "scenes": [
+          "企业后台",
+          "数据密集界面"
+        ]
+      },
+      "notes": "略带暖调的钛灰，中段偏中性，适合大面积表面。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#DEDDD9",
+          "luminance": 0.7225,
+          "contrastOnWhite": 1.36,
+          "contrastOnBlack": 15.45
+        },
+        {
+          "step": 25,
+          "hex": "#B9B6AF",
+          "luminance": 0.4687,
+          "contrastOnWhite": 2.02,
+          "contrastOnBlack": 10.37
+        },
+        {
+          "step": 50,
+          "hex": "#8E8B84",
+          "luminance": 0.2588,
+          "contrastOnWhite": 3.4,
+          "contrastOnBlack": 6.18
+        },
+        {
+          "step": 75,
+          "hex": "#625F5A",
+          "luminance": 0.1152,
+          "contrastOnWhite": 6.36,
+          "contrastOnBlack": 3.3
+        },
+        {
+          "step": 100,
+          "hex": "#353430",
+          "luminance": 0.0343,
+          "contrastOnWhite": 12.46,
+          "contrastOnBlack": 1.69
+        }
+      ],
+      "gradient": {
+        "from": "#DEDDD9",
+        "via": "#8E8B84",
+        "to": "#353430",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#DEDDD9",
+            "surface": "#D2D1CD",
+            "surface-2": "#C8C7C3",
+            "fg": "#353430",
+            "fg-muted": "#625F5A",
+            "border": "#C6C5C1",
+            "primary": "#807D77",
+            "on-primary": "#000000",
+            "accent": "#5881AB",
+            "on-accent": "#000000",
+            "ring": "#807D77"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#353430",
+            "surface": "#41403C",
+            "surface-2": "#4B4A46",
+            "fg": "#DEDDD9",
+            "fg-muted": "#B9B6AF",
+            "border": "#4D4C48",
+            "primary": "#8E8B84",
+            "on-primary": "#000000",
+            "accent": "#658FBA",
+            "on-accent": "#000000",
+            "ring": "#8E8B84"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "23",
+      "slug": "aluminum",
+      "name": "Aluminum",
+      "source": "aecyydesign-2127416232051613829-03.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "light",
+        "mood": [
+          "airy",
+          "engineered",
+          "clean"
+        ],
+        "moodZh": [
+          "通透",
+          "精密",
+          "干净"
+        ],
+        "scenes": [
+          "浅色后台",
+          "文档站"
+        ]
+      },
+      "notes": "偏蓝的浅铝阶，白底上层次分明。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#E2E9F1",
+          "luminance": 0.808,
+          "contrastOnWhite": 1.22,
+          "contrastOnBlack": 17.16
+        },
+        {
+          "step": 25,
+          "hex": "#BDC9D5",
+          "luminance": 0.574,
+          "contrastOnWhite": 1.68,
+          "contrastOnBlack": 12.48
+        },
+        {
+          "step": 50,
+          "hex": "#90A0AF",
+          "luminance": 0.3417,
+          "contrastOnWhite": 2.68,
+          "contrastOnBlack": 7.83
+        },
+        {
+          "step": 75,
+          "hex": "#637383",
+          "luminance": 0.1655,
+          "contrastOnWhite": 4.87,
+          "contrastOnBlack": 4.31
+        },
+        {
+          "step": 100,
+          "hex": "#34404E",
+          "luminance": 0.0495,
+          "contrastOnWhite": 10.56,
+          "contrastOnBlack": 1.99
+        }
+      ],
+      "gradient": {
+        "from": "#E2E9F1",
+        "via": "#90A0AF",
+        "to": "#34404E",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#E2E9F1",
+            "surface": "#D6DDE6",
+            "surface-2": "#CBD3DC",
+            "fg": "#34404E",
+            "fg-muted": "#4E5966",
+            "border": "#CAD1DA",
+            "primary": "#637383",
+            "on-primary": "#FFFFFF",
+            "accent": "#4C749E",
+            "on-accent": "#FFFFFF",
+            "ring": "#637383"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "generated",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "fg-muted",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#34404E",
+            "surface": "#404C59",
+            "surface-2": "#4B5663",
+            "fg": "#E2E9F1",
+            "fg-muted": "#BDC9D5",
+            "border": "#4C5865",
+            "primary": "#828F9C",
+            "on-primary": "#000000",
+            "accent": "#6791BD",
+            "on-accent": "#000000",
+            "ring": "#828F9C"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        }
+      }
+    },
+    {
+      "id": "24",
+      "slug": "steel",
+      "name": "Steel",
+      "source": "aecyydesign-2127416232051613829-04.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "mid",
+        "mood": [
+          "serious",
+          "cool",
+          "dense"
+        ],
+        "moodZh": [
+          "沉稳",
+          "冷",
+          "信息密集"
+        ],
+        "scenes": [
+          "B2B 后台",
+          "监控看板"
+        ]
+      },
+      "notes": "冷蓝灰钢阶，适合信息密度高的企业后台。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#D2DBE4",
+          "luminance": 0.6997,
+          "contrastOnWhite": 1.4,
+          "contrastOnBlack": 14.99
+        },
+        {
+          "step": 25,
+          "hex": "#A0ACBA",
+          "luminance": 0.4052,
+          "contrastOnWhite": 2.31,
+          "contrastOnBlack": 9.1
+        },
+        {
+          "step": 50,
+          "hex": "#717F8C",
+          "luminance": 0.2058,
+          "contrastOnWhite": 4.1,
+          "contrastOnBlack": 5.12
+        },
+        {
+          "step": 75,
+          "hex": "#465260",
+          "luminance": 0.0818,
+          "contrastOnWhite": 7.97,
+          "contrastOnBlack": 2.64
+        },
+        {
+          "step": 100,
+          "hex": "#212934",
+          "luminance": 0.0216,
+          "contrastOnWhite": 14.67,
+          "contrastOnBlack": 1.43
+        }
+      ],
+      "gradient": {
+        "from": "#D2DBE4",
+        "via": "#717F8C",
+        "to": "#212934",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#F7F9FA",
+            "surface": "#E8EAEC",
+            "surface-2": "#DBDEE0",
+            "fg": "#212934",
+            "fg-muted": "#465260",
+            "border": "#D9DCDE",
+            "primary": "#465260",
+            "on-primary": "#D2DBE4",
+            "accent": "#2B537B",
+            "on-accent": "#D2DBE4",
+            "ring": "#465260"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#212934",
+            "surface": "#2D3540",
+            "surface-2": "#38404B",
+            "fg": "#D2DBE4",
+            "fg-muted": "#A0ACBA",
+            "border": "#3A424D",
+            "primary": "#6B7580",
+            "on-primary": "#FFFFFF",
+            "accent": "#4E77A1",
+            "on-accent": "#FFFFFF",
+            "ring": "#6B7580"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        }
+      }
+    },
+    {
+      "id": "25",
+      "slug": "silver",
+      "name": "Silver",
+      "source": "aecyydesign-2127416232051613829-05.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "light",
+        "mood": [
+          "minimal",
+          "bright",
+          "neutral"
+        ],
+        "moodZh": [
+          "极简",
+          "明亮",
+          "中性"
+        ],
+        "scenes": [
+          "浅色官网",
+          "电商"
+        ]
+      },
+      "notes": "近乎无彩的银阶，做浅色界面不抢注意力。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#F7F7F7",
+          "luminance": 0.9301,
+          "contrastOnWhite": 1.07,
+          "contrastOnBlack": 19.6
+        },
+        {
+          "step": 25,
+          "hex": "#D8D8D8",
+          "luminance": 0.6867,
+          "contrastOnWhite": 1.43,
+          "contrastOnBlack": 14.73
+        },
+        {
+          "step": 50,
+          "hex": "#AFAFB1",
+          "luminance": 0.4295,
+          "contrastOnWhite": 2.19,
+          "contrastOnBlack": 9.59
+        },
+        {
+          "step": 75,
+          "hex": "#7E7E80",
+          "luminance": 0.2092,
+          "contrastOnWhite": 4.05,
+          "contrastOnBlack": 5.18
+        },
+        {
+          "step": 100,
+          "hex": "#3E3E40",
+          "luminance": 0.0484,
+          "contrastOnWhite": 10.67,
+          "contrastOnBlack": 1.97
+        }
+      ],
+      "gradient": {
+        "from": "#F7F7F7",
+        "via": "#AFAFB1",
+        "to": "#3E3E40",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#F7F7F7",
+            "surface": "#EAEAEA",
+            "surface-2": "#DFDFDF",
+            "fg": "#3E3E40",
+            "fg-muted": "#6C6C6E",
+            "border": "#DDDDDD",
+            "primary": "#3E3E40",
+            "on-primary": "#F7F7F7",
+            "accent": "#184067",
+            "on-accent": "#F7F7F7",
+            "ring": "#3E3E40"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "generated",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "fg-muted",
+            "border",
+            "accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#3E3E40",
+            "surface": "#4B4B4D",
+            "surface-2": "#565658",
+            "fg": "#F7F7F7",
+            "fg-muted": "#D8D8D8",
+            "border": "#58585A",
+            "primary": "#8B8B8D",
+            "on-primary": "#000000",
+            "accent": "#658FBA",
+            "on-accent": "#000000",
+            "ring": "#8B8B8D"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        }
+      }
+    },
+    {
+      "id": "26",
+      "slug": "platinum",
+      "name": "Platinum",
+      "source": "aecyydesign-2127416232051613829-06.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "light",
+        "mood": [
+          "premium",
+          "soft",
+          "understated"
+        ],
+        "moodZh": [
+          "高级",
+          "柔和",
+          "含蓄"
+        ],
+        "scenes": [
+          "奢侈品",
+          "品牌官网"
+        ]
+      },
+      "notes": "带米调的铂金阶，比纯灰更温暖。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#F3EFE6",
+          "luminance": 0.865,
+          "contrastOnWhite": 1.15,
+          "contrastOnBlack": 18.3
+        },
+        {
+          "step": 25,
+          "hex": "#DFD6C7",
+          "luminance": 0.679,
+          "contrastOnWhite": 1.44,
+          "contrastOnBlack": 14.58
+        },
+        {
+          "step": 50,
+          "hex": "#C2B5A4",
+          "luminance": 0.472,
+          "contrastOnWhite": 2.01,
+          "contrastOnBlack": 10.44
+        },
+        {
+          "step": 75,
+          "hex": "#9D8E7B",
+          "luminance": 0.2794,
+          "contrastOnWhite": 3.19,
+          "contrastOnBlack": 6.59
+        },
+        {
+          "step": 100,
+          "hex": "#695C4B",
+          "luminance": 0.1117,
+          "contrastOnWhite": 6.5,
+          "contrastOnBlack": 3.23
+        }
+      ],
+      "gradient": {
+        "from": "#F3EFE6",
+        "via": "#C2B5A4",
+        "to": "#695C4B",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#F3EFE6",
+            "surface": "#E5E1D8",
+            "surface-2": "#D8D4CB",
+            "fg": "#25201A",
+            "fg-muted": "#695C4B",
+            "border": "#D6D2C9",
+            "primary": "#8D806F",
+            "on-primary": "#000000",
+            "accent": "#5C86B1",
+            "on-accent": "#000000",
+            "ring": "#8D806F"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "generated",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "fg",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#1D1A15",
+            "surface": "#2C2924",
+            "surface-2": "#393630",
+            "fg": "#F3EFE6",
+            "fg-muted": "#C2B5A4",
+            "border": "#3B3832",
+            "primary": "#9D8E7B",
+            "on-primary": "#000000",
+            "accent": "#6B95C0",
+            "on-accent": "#000000",
+            "ring": "#9D8E7B"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "27",
+      "slug": "gold",
+      "name": "Gold",
+      "source": "aecyydesign-2127416232051613829-07.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "earth",
+        "tone": "mid",
+        "mood": [
+          "warm",
+          "celebratory",
+          "premium"
+        ],
+        "moodZh": [
+          "温暖",
+          "庆典",
+          "高级"
+        ],
+        "scenes": [
+          "会员页",
+          "金融品牌"
+        ]
+      },
+      "notes": "暖金阶，从奶油浅黄到深褐，做强调色有分量。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#F4E4B3",
+          "luminance": 0.7797,
+          "contrastOnWhite": 1.27,
+          "contrastOnBlack": 16.59
+        },
+        {
+          "step": 25,
+          "hex": "#E3C37A",
+          "luminance": 0.5677,
+          "contrastOnWhite": 1.7,
+          "contrastOnBlack": 12.35
+        },
+        {
+          "step": 50,
+          "hex": "#C59C4C",
+          "luminance": 0.3617,
+          "contrastOnWhite": 2.55,
+          "contrastOnBlack": 8.23
+        },
+        {
+          "step": 75,
+          "hex": "#9B7129",
+          "luminance": 0.1894,
+          "contrastOnWhite": 4.39,
+          "contrastOnBlack": 4.79
+        },
+        {
+          "step": 100,
+          "hex": "#5A3F14",
+          "luminance": 0.0578,
+          "contrastOnWhite": 9.74,
+          "contrastOnBlack": 2.16
+        }
+      ],
+      "gradient": {
+        "from": "#F4E4B3",
+        "via": "#C59C4C",
+        "to": "#5A3F14",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#F4E4B3",
+            "surface": "#E9D8A8",
+            "surface-2": "#E0CF9E",
+            "fg": "#5A3F14",
+            "fg-muted": "#71582C",
+            "border": "#DECD9D",
+            "primary": "#9E7D3D",
+            "on-primary": "#000000",
+            "accent": "#687F47",
+            "on-accent": "#000000",
+            "ring": "#9E7D3D"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "generated",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "fg-muted",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#191206",
+            "surface": "#282112",
+            "surface-2": "#352D1C",
+            "fg": "#F4E4B3",
+            "fg-muted": "#E3C37A",
+            "border": "#382F1E",
+            "primary": "#C59C4C",
+            "on-primary": "#000000",
+            "accent": "#90B063",
+            "on-accent": "#000000",
+            "ring": "#C59C4C"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "28",
+      "slug": "brass",
+      "name": "Brass",
+      "source": "aecyydesign-2127416232051613829-08.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "earth",
+        "tone": "mid",
+        "mood": [
+          "muted",
+          "vintage",
+          "warm"
+        ],
+        "moodZh": [
+          "旧金属",
+          "复古",
+          "温暖"
+        ],
+        "scenes": [
+          "餐饮",
+          "复古品牌页"
+        ]
+      },
+      "notes": "黄铜阶，比金色更黄更哑，适合复古质感。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#EADFB1",
+          "luminance": 0.7344,
+          "contrastOnWhite": 1.34,
+          "contrastOnBlack": 15.69
+        },
+        {
+          "step": 25,
+          "hex": "#D2BF7D",
+          "luminance": 0.5244,
+          "contrastOnWhite": 1.83,
+          "contrastOnBlack": 11.49
+        },
+        {
+          "step": 50,
+          "hex": "#AD9652",
+          "luminance": 0.3131,
+          "contrastOnWhite": 2.89,
+          "contrastOnBlack": 7.26
+        },
+        {
+          "step": 75,
+          "hex": "#806C31",
+          "luminance": 0.1554,
+          "contrastOnWhite": 5.11,
+          "contrastOnBlack": 4.11
+        },
+        {
+          "step": 100,
+          "hex": "#483B19",
+          "luminance": 0.0458,
+          "contrastOnWhite": 10.97,
+          "contrastOnBlack": 1.92
+        }
+      ],
+      "gradient": {
+        "from": "#EADFB1",
+        "via": "#AD9652",
+        "to": "#483B19",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#EADFB1",
+            "surface": "#DFD4A6",
+            "surface-2": "#D5CA9D",
+            "fg": "#483B19",
+            "fg-muted": "#605430",
+            "border": "#D3C89C",
+            "primary": "#8A7842",
+            "on-primary": "#000000",
+            "accent": "#648457",
+            "on-accent": "#000000",
+            "ring": "#8A7842"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "generated",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "fg-muted",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#483B19",
+            "surface": "#534624",
+            "surface-2": "#5D502D",
+            "fg": "#EADFB1",
+            "fg-muted": "#D2BF7D",
+            "border": "#5F522E",
+            "primary": "#AD9652",
+            "on-primary": "#000000",
+            "accent": "#7EA56C",
+            "on-accent": "#000000",
+            "ring": "#AD9652"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "29",
+      "slug": "bronze",
+      "name": "Bronze",
+      "source": "aecyydesign-2127416232051613829-09.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "orange",
+        "tone": "dark",
+        "mood": [
+          "earthy",
+          "weighty",
+          "antiqued"
+        ],
+        "moodZh": [
+          "陶土",
+          "厚重",
+          "做旧"
+        ],
+        "scenes": [
+          "文化类站点",
+          "手作品牌"
+        ]
+      },
+      "notes": "青铜阶，暗部偏红棕，适合做旧质感。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#E8CBA3",
+          "luminance": 0.6251,
+          "contrastOnWhite": 1.56,
+          "contrastOnBlack": 13.5
+        },
+        {
+          "step": 25,
+          "hex": "#C99B6A",
+          "luminance": 0.369,
+          "contrastOnWhite": 2.51,
+          "contrastOnBlack": 8.38
+        },
+        {
+          "step": 50,
+          "hex": "#9F7042",
+          "luminance": 0.1935,
+          "contrastOnWhite": 4.31,
+          "contrastOnBlack": 4.87
+        },
+        {
+          "step": 75,
+          "hex": "#6F4724",
+          "luminance": 0.0801,
+          "contrastOnWhite": 8.07,
+          "contrastOnBlack": 2.6
+        },
+        {
+          "step": 100,
+          "hex": "#392210",
+          "luminance": 0.0205,
+          "contrastOnWhite": 14.89,
+          "contrastOnBlack": 1.41
+        }
+      ],
+      "gradient": {
+        "from": "#E8CBA3",
+        "via": "#9F7042",
+        "to": "#392210",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#FBF6EE",
+            "surface": "#EDE7DE",
+            "surface-2": "#E2DAD1",
+            "fg": "#392210",
+            "fg-muted": "#6F4724",
+            "border": "#E0D8CF",
+            "primary": "#9F7042",
+            "on-primary": "#000000",
+            "accent": "#7F8040",
+            "on-accent": "#000000",
+            "ring": "#9F7042"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#392210",
+            "surface": "#452E1A",
+            "surface-2": "#503823",
+            "fg": "#E8CBA3",
+            "fg-muted": "#C99B6A",
+            "border": "#523A25",
+            "primary": "#9F7042",
+            "on-primary": "#000000",
+            "accent": "#7F8040",
+            "on-accent": "#000000",
+            "ring": "#9F7042"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "30",
+      "slug": "copper",
+      "name": "Copper",
+      "source": "aecyydesign-2127416232051613829-10.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "orange",
+        "tone": "mid",
+        "mood": [
+          "warm",
+          "tactile",
+          "energetic"
+        ],
+        "moodZh": [
+          "暖",
+          "触感",
+          "有活力"
+        ],
+        "scenes": [
+          "家居",
+          "生活方式品牌"
+        ]
+      },
+      "notes": "紫铜阶，橙红到深褐，暖调强调色。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#F3C9B1",
+          "luminance": 0.64,
+          "contrastOnWhite": 1.52,
+          "contrastOnBlack": 13.8
+        },
+        {
+          "step": 25,
+          "hex": "#E09C77",
+          "luminance": 0.4096,
+          "contrastOnWhite": 2.28,
+          "contrastOnBlack": 9.19
+        },
+        {
+          "step": 50,
+          "hex": "#BE704A",
+          "luminance": 0.2303,
+          "contrastOnWhite": 3.75,
+          "contrastOnBlack": 5.61
+        },
+        {
+          "step": 75,
+          "hex": "#8E4729",
+          "luminance": 0.1042,
+          "contrastOnWhite": 6.81,
+          "contrastOnBlack": 3.08
+        },
+        {
+          "step": 100,
+          "hex": "#4E2313",
+          "luminance": 0.0287,
+          "contrastOnWhite": 13.34,
+          "contrastOnBlack": 1.57
+        }
+      ],
+      "gradient": {
+        "from": "#F3C9B1",
+        "via": "#BE704A",
+        "to": "#4E2313",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#FDF5F1",
+            "surface": "#F1E6E1",
+            "surface-2": "#E6DAD4",
+            "fg": "#4E2313",
+            "fg-muted": "#8E4729",
+            "border": "#E4D8D2",
+            "primary": "#BE704A",
+            "on-primary": "#000000",
+            "accent": "#A08428",
+            "on-accent": "#000000",
+            "ring": "#BE704A"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#4E2313",
+            "surface": "#5A2F1E",
+            "surface-2": "#633928",
+            "fg": "#F3C9B1",
+            "fg-muted": "#E09C77",
+            "border": "#653A29",
+            "primary": "#BE704A",
+            "on-primary": "#000000",
+            "accent": "#A08428",
+            "on-accent": "#000000",
+            "ring": "#BE704A"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "31",
+      "slug": "sky-blue",
+      "name": "Sky Blue",
+      "source": "heyyashd-2127352084496589015-01.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "blue",
+        "tone": "light",
+        "mood": [
+          "airy",
+          "clean",
+          "friendly"
+        ],
+        "moodZh": [
+          "清爽",
+          "干净",
+          "亲和"
+        ],
+        "scenes": [
+          "SaaS 官网",
+          "效率工具"
+        ]
+      },
+      "notes": "天空蓝单色阶，浅底上做主色清晰。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#E2F4FE",
+          "luminance": 0.8803,
+          "contrastOnWhite": 1.13,
+          "contrastOnBlack": 18.61
+        },
+        {
+          "step": 25,
+          "hex": "#8BD6FE",
+          "luminance": 0.6074,
+          "contrastOnWhite": 1.6,
+          "contrastOnBlack": 13.15
+        },
+        {
+          "step": 50,
+          "hex": "#50AEE1",
+          "luminance": 0.3741,
+          "contrastOnWhite": 2.48,
+          "contrastOnBlack": 8.48
+        },
+        {
+          "step": 75,
+          "hex": "#266689",
+          "luminance": 0.1172,
+          "contrastOnWhite": 6.28,
+          "contrastOnBlack": 3.34
+        },
+        {
+          "step": 100,
+          "hex": "#0A374E",
+          "luminance": 0.0335,
+          "contrastOnWhite": 12.58,
+          "contrastOnBlack": 1.67
+        }
+      ],
+      "gradient": {
+        "from": "#E2F4FE",
+        "via": "#50AEE1",
+        "to": "#0A374E",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#E2F4FE",
+            "surface": "#D3E7F2",
+            "surface-2": "#C6DBE7",
+            "fg": "#0A374E",
+            "fg-muted": "#266689",
+            "border": "#C4DAE5",
+            "primary": "#408BB4",
+            "on-primary": "#000000",
+            "accent": "#777BBB",
+            "on-accent": "#000000",
+            "ring": "#408BB4"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#0A374E",
+            "surface": "#19445A",
+            "surface-2": "#265065",
+            "fg": "#E2F4FE",
+            "fg-muted": "#8BD6FE",
+            "border": "#285167",
+            "primary": "#50AEE1",
+            "on-primary": "#0A374E",
+            "accent": "#959AEA",
+            "on-accent": "#0A374E",
+            "ring": "#50AEE1"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "32",
+      "slug": "bubblegum-pink",
+      "name": "Bubblegum Pink",
+      "source": "heyyashd-2127352084496589015-02.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "pink",
+        "tone": "light",
+        "mood": [
+          "playful",
+          "sweet",
+          "youthful"
+        ],
+        "moodZh": [
+          "俏皮",
+          "甜",
+          "年轻"
+        ],
+        "scenes": [
+          "消费类 App",
+          "活动页"
+        ]
+      },
+      "notes": "泡泡糖粉阶，明度高，适合轻松场景。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#FEF2F6",
+          "luminance": 0.9123,
+          "contrastOnWhite": 1.09,
+          "contrastOnBlack": 19.25
+        },
+        {
+          "step": 25,
+          "hex": "#FFC6DC",
+          "luminance": 0.6682,
+          "contrastOnWhite": 1.46,
+          "contrastOnBlack": 14.36
+        },
+        {
+          "step": 50,
+          "hex": "#FF8EB9",
+          "luminance": 0.4411,
+          "contrastOnWhite": 2.14,
+          "contrastOnBlack": 9.82
+        },
+        {
+          "step": 75,
+          "hex": "#C63D73",
+          "luminance": 0.1658,
+          "contrastOnWhite": 4.87,
+          "contrastOnBlack": 4.32
+        },
+        {
+          "step": 100,
+          "hex": "#6F1B3D",
+          "luminance": 0.045,
+          "contrastOnWhite": 11.05,
+          "contrastOnBlack": 1.9
+        }
+      ],
+      "gradient": {
+        "from": "#FEF2F6",
+        "via": "#FF8EB9",
+        "to": "#6F1B3D",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#FEF2F6",
+            "surface": "#F4E3E9",
+            "surface-2": "#EBD6DE",
+            "fg": "#6F1B3D",
+            "fg-muted": "#93516B",
+            "border": "#EAD4DC",
+            "primary": "#C63D73",
+            "on-primary": "#FFFFFF",
+            "accent": "#C15106",
+            "on-accent": "#FFFFFF",
+            "ring": "#C63D73"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "generated",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "fg-muted",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#481228",
+            "surface": "#552236",
+            "surface-2": "#602F43",
+            "fg": "#FEF2F6",
+            "fg-muted": "#FFC6DC",
+            "border": "#613145",
+            "primary": "#C63D73",
+            "on-primary": "#FFFFFF",
+            "accent": "#C15106",
+            "on-accent": "#FFFFFF",
+            "ring": "#C63D73"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "33",
+      "slug": "warm-alabaster",
+      "name": "Warm Alabaster",
+      "source": "heyyashd-2127352084496589015-03.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "light",
+        "mood": [
+          "quiet",
+          "warm",
+          "editorial"
+        ],
+        "moodZh": [
+          "安静",
+          "微暖",
+          "纸感"
+        ],
+        "scenes": [
+          "内容站",
+          "阅读型产品"
+        ]
+      },
+      "notes": "暖白阶，做画布不显冷。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#F8F7F2",
+          "luminance": 0.9289,
+          "contrastOnWhite": 1.07,
+          "contrastOnBlack": 19.58
+        },
+        {
+          "step": 25,
+          "hex": "#E1DDD1",
+          "luminance": 0.7232,
+          "contrastOnWhite": 1.36,
+          "contrastOnBlack": 15.46
+        },
+        {
+          "step": 50,
+          "hex": "#B2AA97",
+          "luminance": 0.4045,
+          "contrastOnWhite": 2.31,
+          "contrastOnBlack": 9.09
+        },
+        {
+          "step": 75,
+          "hex": "#5E5747",
+          "luminance": 0.0965,
+          "contrastOnWhite": 7.17,
+          "contrastOnBlack": 2.93
+        },
+        {
+          "step": 100,
+          "hex": "#29261F",
+          "luminance": 0.0196,
+          "contrastOnWhite": 15.09,
+          "contrastOnBlack": 1.39
+        }
+      ],
+      "gradient": {
+        "from": "#F8F7F2",
+        "via": "#B2AA97",
+        "to": "#29261F",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#F8F7F2",
+            "surface": "#EAE8E3",
+            "surface-2": "#DDDCD7",
+            "fg": "#29261F",
+            "fg-muted": "#5E5747",
+            "border": "#DBDAD4",
+            "primary": "#8E8879",
+            "on-primary": "#000000",
+            "accent": "#638CB7",
+            "on-accent": "#000000",
+            "ring": "#8E8879"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#29261F",
+            "surface": "#37352E",
+            "surface-2": "#44413A",
+            "fg": "#F8F7F2",
+            "fg-muted": "#E1DDD1",
+            "border": "#46433D",
+            "primary": "#B2AA97",
+            "on-primary": "#29261F",
+            "accent": "#84AFDC",
+            "on-accent": "#29261F",
+            "ring": "#B2AA97"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "34",
+      "slug": "electric-violet",
+      "name": "Electric Violet",
+      "source": "heyyashd-2127352084496589015-04.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "violet",
+        "tone": "light",
+        "mood": [
+          "vivid",
+          "digital",
+          "bold"
+        ],
+        "moodZh": [
+          "鲜艳",
+          "数码感",
+          "大胆"
+        ],
+        "scenes": [
+          "创作工具",
+          "营销页"
+        ]
+      },
+      "notes": "电紫阶，饱和度高位，适合做主色。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#F6F2FF",
+          "luminance": 0.9032,
+          "contrastOnWhite": 1.1,
+          "contrastOnBlack": 19.06
+        },
+        {
+          "step": 25,
+          "hex": "#DAC5FE",
+          "luminance": 0.6199,
+          "contrastOnWhite": 1.57,
+          "contrastOnBlack": 13.4
+        },
+        {
+          "step": 50,
+          "hex": "#A76EFB",
+          "luminance": 0.2633,
+          "contrastOnWhite": 3.35,
+          "contrastOnBlack": 6.27
+        },
+        {
+          "step": 75,
+          "hex": "#6B22C9",
+          "luminance": 0.0849,
+          "contrastOnWhite": 7.79,
+          "contrastOnBlack": 2.7
+        },
+        {
+          "step": 100,
+          "hex": "#39106C",
+          "luminance": 0.0232,
+          "contrastOnWhite": 14.34,
+          "contrastOnBlack": 1.46
+        }
+      ],
+      "gradient": {
+        "from": "#F6F2FF",
+        "via": "#A76EFB",
+        "to": "#39106C",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#F6F2FF",
+            "surface": "#E9E2F5",
+            "surface-2": "#DDD5EC",
+            "fg": "#39106C",
+            "fg-muted": "#6B22C9",
+            "border": "#DCD2EA",
+            "primary": "#6B22C9",
+            "on-primary": "#F6F2FF",
+            "accent": "#971A79",
+            "on-accent": "#F6F2FF",
+            "ring": "#6B22C9"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#1C0836",
+            "surface": "#2B1844",
+            "surface-2": "#382650",
+            "fg": "#F6F2FF",
+            "fg-muted": "#DAC5FE",
+            "border": "#3B2952",
+            "primary": "#894ED4",
+            "on-primary": "#F6F2FF",
+            "accent": "#BE328E",
+            "on-accent": "#F6F2FF",
+            "ring": "#894ED4"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "accent",
+            "ring"
+          ]
+        }
+      }
+    },
+    {
+      "id": "35",
+      "slug": "electric-mint",
+      "name": "Electric Mint",
+      "source": "heyyashd-2127352084496589015-05.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "teal",
+        "tone": "light",
+        "mood": [
+          "fresh",
+          "technical",
+          "bright"
+        ],
+        "moodZh": [
+          "清爽",
+          "技术感",
+          "明亮"
+        ],
+        "scenes": [
+          "开发者工具",
+          "健康类 App"
+        ]
+      },
+      "notes": "电光薄荷阶，青绿清透。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#E6FAF8",
+          "luminance": 0.9197,
+          "contrastOnWhite": 1.08,
+          "contrastOnBlack": 19.39
+        },
+        {
+          "step": 25,
+          "hex": "#98F0E4",
+          "luminance": 0.746,
+          "contrastOnWhite": 1.32,
+          "contrastOnBlack": 15.92
+        },
+        {
+          "step": 50,
+          "hex": "#49E5CF",
+          "luminance": 0.6196,
+          "contrastOnWhite": 1.57,
+          "contrastOnBlack": 13.39
+        },
+        {
+          "step": 75,
+          "hex": "#179482",
+          "luminance": 0.2297,
+          "contrastOnWhite": 3.75,
+          "contrastOnBlack": 5.59
+        },
+        {
+          "step": 100,
+          "hex": "#0E4A40",
+          "luminance": 0.0536,
+          "contrastOnWhite": 10.13,
+          "contrastOnBlack": 2.07
+        }
+      ],
+      "gradient": {
+        "from": "#E6FAF8",
+        "via": "#49E5CF",
+        "to": "#0E4A40",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#E6FAF8",
+            "surface": "#D7EEEB",
+            "surface-2": "#CAE3E0",
+            "fg": "#0E4A40",
+            "fg-muted": "#44766E",
+            "border": "#C8E1DE",
+            "primary": "#179482",
+            "on-primary": "#000000",
+            "accent": "#218DAF",
+            "on-accent": "#000000",
+            "ring": "#179482"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "generated",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "fg-muted",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#041512",
+            "surface": "#142522",
+            "surface-2": "#213330",
+            "fg": "#E6FAF8",
+            "fg-muted": "#49E5CF",
+            "border": "#243532",
+            "primary": "#179482",
+            "on-primary": "#000000",
+            "accent": "#218DAF",
+            "on-accent": "#000000",
+            "ring": "#179482"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "36",
+      "slug": "periwinkle",
+      "name": "Periwinkle",
+      "source": "heyyashd-2127352084496589015-06.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "violet",
+        "tone": "light",
+        "mood": [
+          "calm",
+          "dreamy",
+          "soft"
+        ],
+        "moodZh": [
+          "平静",
+          "梦幻",
+          "柔和"
+        ],
+        "scenes": [
+          "教育产品",
+          "笔记类工具"
+        ]
+      },
+      "notes": "长春花蓝阶，带紫调的浅蓝。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#E4EAFF",
+          "luminance": 0.8256,
+          "contrastOnWhite": 1.2,
+          "contrastOnBlack": 17.51
+        },
+        {
+          "step": 25,
+          "hex": "#8EA8FF",
+          "luminance": 0.4098,
+          "contrastOnWhite": 2.28,
+          "contrastOnBlack": 9.2
+        },
+        {
+          "step": 50,
+          "hex": "#6A80CC",
+          "luminance": 0.2286,
+          "contrastOnWhite": 3.77,
+          "contrastOnBlack": 5.57
+        },
+        {
+          "step": 75,
+          "hex": "#33437F",
+          "luminance": 0.0625,
+          "contrastOnWhite": 9.33,
+          "contrastOnBlack": 2.25
+        },
+        {
+          "step": 100,
+          "hex": "#0D1B4C",
+          "luminance": 0.0139,
+          "contrastOnWhite": 16.43,
+          "contrastOnBlack": 1.28
+        }
+      ],
+      "gradient": {
+        "from": "#E4EAFF",
+        "via": "#6A80CC",
+        "to": "#0D1B4C",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#E4EAFF",
+            "surface": "#D5DCF2",
+            "surface-2": "#C8CFE8",
+            "fg": "#0D1B4C",
+            "fg-muted": "#33437F",
+            "border": "#C6CDE6",
+            "primary": "#6376B2",
+            "on-primary": "#000000",
+            "accent": "#8E67A0",
+            "on-accent": "#000000",
+            "ring": "#6376B2"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#0C1844",
+            "surface": "#1B2751",
+            "surface-2": "#28335C",
+            "fg": "#E4EAFF",
+            "fg-muted": "#8EA8FF",
+            "border": "#2A355E",
+            "primary": "#8EA8FF",
+            "on-primary": "#0D1B4C",
+            "accent": "#CC93E5",
+            "on-accent": "#0D1B4C",
+            "ring": "#8EA8FF"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "37",
+      "slug": "soft-peach",
+      "name": "Soft Peach",
+      "source": "heyyashd-2127352084496589015-07.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "coral",
+        "tone": "light",
+        "mood": [
+          "gentle",
+          "warm",
+          "human"
+        ],
+        "moodZh": [
+          "柔和",
+          "暖",
+          "有人情味"
+        ],
+        "scenes": [
+          "健康类",
+          "母婴"
+        ]
+      },
+      "notes": "柔桃阶，低对比暖色，适合做表面色。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#FFF7F5",
+          "luminance": 0.9437,
+          "contrastOnWhite": 1.06,
+          "contrastOnBlack": 19.87
+        },
+        {
+          "step": 25,
+          "hex": "#FFC6BF",
+          "luminance": 0.6541,
+          "contrastOnWhite": 1.49,
+          "contrastOnBlack": 14.08
+        },
+        {
+          "step": 50,
+          "hex": "#F58174",
+          "luminance": 0.3637,
+          "contrastOnWhite": 2.54,
+          "contrastOnBlack": 8.27
+        },
+        {
+          "step": 75,
+          "hex": "#A03428",
+          "luminance": 0.1008,
+          "contrastOnWhite": 6.96,
+          "contrastOnBlack": 3.02
+        },
+        {
+          "step": 100,
+          "hex": "#531812",
+          "luminance": 0.0254,
+          "contrastOnWhite": 13.93,
+          "contrastOnBlack": 1.51
+        }
+      ],
+      "gradient": {
+        "from": "#FFF7F5",
+        "via": "#F58174",
+        "to": "#531812",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#FFF7F5",
+            "surface": "#F3E7E5",
+            "surface-2": "#E9DAD7",
+            "fg": "#531812",
+            "fg-muted": "#A03428",
+            "border": "#E7D8D5",
+            "primary": "#A03428",
+            "on-primary": "#FFF7F5",
+            "accent": "#7F5401",
+            "on-accent": "#FFF7F5",
+            "ring": "#A03428"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#4B1610",
+            "surface": "#582620",
+            "surface-2": "#62332E",
+            "fg": "#FFF7F5",
+            "fg-muted": "#FFC6BF",
+            "border": "#643630",
+            "primary": "#B35D53",
+            "on-primary": "#000000",
+            "accent": "#A26E1B",
+            "on-accent": "#000000",
+            "ring": "#B35D53"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        }
+      }
+    },
+    {
+      "id": "38",
+      "slug": "soft-mint",
+      "name": "Soft Mint",
+      "source": "heyyashd-2127352084496589015-08.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "green",
+        "tone": "light",
+        "mood": [
+          "soothing",
+          "natural",
+          "calm"
+        ],
+        "moodZh": [
+          "舒缓",
+          "自然",
+          "平静"
+        ],
+        "scenes": [
+          "医疗健康",
+          "环保品牌"
+        ]
+      },
+      "notes": "柔薄荷阶，绿而不艳。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#EAFCF0",
+          "luminance": 0.934,
+          "contrastOnWhite": 1.07,
+          "contrastOnBlack": 19.68
+        },
+        {
+          "step": 25,
+          "hex": "#B0E1C1",
+          "luminance": 0.6693,
+          "contrastOnWhite": 1.46,
+          "contrastOnBlack": 14.39
+        },
+        {
+          "step": 50,
+          "hex": "#85B396",
+          "luminance": 0.3943,
+          "contrastOnWhite": 2.36,
+          "contrastOnBlack": 8.89
+        },
+        {
+          "step": 75,
+          "hex": "#427151",
+          "luminance": 0.1356,
+          "contrastOnWhite": 5.66,
+          "contrastOnBlack": 3.71
+        },
+        {
+          "step": 100,
+          "hex": "#164427",
+          "luminance": 0.0445,
+          "contrastOnWhite": 11.11,
+          "contrastOnBlack": 1.89
+        }
+      ],
+      "gradient": {
+        "from": "#EAFCF0",
+        "via": "#85B396",
+        "to": "#164427",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#EAFCF0",
+            "surface": "#DBEFE2",
+            "surface-2": "#CEE4D6",
+            "fg": "#164427",
+            "fg-muted": "#427151",
+            "border": "#CCE2D4",
+            "primary": "#427151",
+            "on-primary": "#EAFCF0",
+            "accent": "#257174",
+            "on-accent": "#EAFCF0",
+            "ring": "#427151"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#164427",
+            "surface": "#255135",
+            "surface-2": "#325C41",
+            "fg": "#EAFCF0",
+            "fg-muted": "#B0E1C1",
+            "border": "#345E43",
+            "primary": "#7B9C85",
+            "on-primary": "#000000",
+            "accent": "#6E9C9E",
+            "on-accent": "#000000",
+            "ring": "#7B9C85"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        }
+      }
+    },
+    {
+      "id": "39",
+      "slug": "butter-yellow",
+      "name": "Butter Yellow",
+      "source": "heyyashd-2127352084496589015-09.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "yellow",
+        "tone": "light",
+        "mood": [
+          "sunny",
+          "soft",
+          "optimistic"
+        ],
+        "moodZh": [
+          "阳光",
+          "柔软",
+          "乐观"
+        ],
+        "scenes": [
+          "儿童产品",
+          "活动页"
+        ]
+      },
+      "notes": "奶油黄阶，明度高、彩度低。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#FEFBEA",
+          "luminance": 0.9601,
+          "contrastOnWhite": 1.04,
+          "contrastOnBlack": 20.2
+        },
+        {
+          "step": 25,
+          "hex": "#FFEEA9",
+          "luminance": 0.8527,
+          "contrastOnWhite": 1.16,
+          "contrastOnBlack": 18.05
+        },
+        {
+          "step": 50,
+          "hex": "#E0CA75",
+          "luminance": 0.5937,
+          "contrastOnWhite": 1.63,
+          "contrastOnBlack": 12.87
+        },
+        {
+          "step": 75,
+          "hex": "#897737",
+          "luminance": 0.1879,
+          "contrastOnWhite": 4.41,
+          "contrastOnBlack": 4.76
+        },
+        {
+          "step": 100,
+          "hex": "#4D400C",
+          "luminance": 0.0527,
+          "contrastOnWhite": 10.22,
+          "contrastOnBlack": 2.05
+        }
+      ],
+      "gradient": {
+        "from": "#FEFBEA",
+        "via": "#E0CA75",
+        "to": "#4D400C",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#FEFBEA",
+            "surface": "#F2EEDA",
+            "surface-2": "#E7E3CD",
+            "fg": "#4D400C",
+            "fg-muted": "#796F43",
+            "border": "#E5E1CB",
+            "primary": "#897737",
+            "on-primary": "#000000",
+            "accent": "#5D8452",
+            "on-accent": "#000000",
+            "ring": "#897737"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "generated",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "fg-muted",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#161203",
+            "surface": "#262213",
+            "surface-2": "#343021",
+            "fg": "#FEFBEA",
+            "fg-muted": "#E0CA75",
+            "border": "#363323",
+            "primary": "#897737",
+            "on-primary": "#000000",
+            "accent": "#5D8452",
+            "on-accent": "#000000",
+            "ring": "#897737"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "on-primary",
+            "accent",
+            "on-accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "40",
+      "slug": "coral-peach",
+      "name": "Coral Peach",
+      "source": "heyyashd-2127352084496589015-10.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "coral",
+        "tone": "light",
+        "mood": [
+          "warm",
+          "appetizing",
+          "friendly"
+        ],
+        "moodZh": [
+          "暖",
+          "食欲",
+          "友好"
+        ],
+        "scenes": [
+          "餐饮",
+          "社交产品"
+        ]
+      },
+      "notes": "珊瑚桃阶，橙粉过渡，友好感强。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#FFEEE7",
+          "luminance": 0.8818,
+          "contrastOnWhite": 1.13,
+          "contrastOnBlack": 18.64
+        },
+        {
+          "step": 25,
+          "hex": "#FFB99F",
+          "luminance": 0.5846,
+          "contrastOnWhite": 1.65,
+          "contrastOnBlack": 12.69
+        },
+        {
+          "step": 50,
+          "hex": "#E08A67",
+          "luminance": 0.35,
+          "contrastOnWhite": 2.62,
+          "contrastOnBlack": 8.0
+        },
+        {
+          "step": 75,
+          "hex": "#894930",
+          "luminance": 0.103,
+          "contrastOnWhite": 6.86,
+          "contrastOnBlack": 3.06
+        },
+        {
+          "step": 100,
+          "hex": "#4E1F0D",
+          "luminance": 0.0263,
+          "contrastOnWhite": 13.76,
+          "contrastOnBlack": 1.53
+        }
+      ],
+      "gradient": {
+        "from": "#FFEEE7",
+        "via": "#E08A67",
+        "to": "#4E1F0D",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#FFEEE7",
+            "surface": "#F3E0D8",
+            "surface-2": "#E8D3CB",
+            "fg": "#4E1F0D",
+            "fg-muted": "#894930",
+            "border": "#E6D1C8",
+            "primary": "#B36E52",
+            "on-primary": "#000000",
+            "accent": "#9B7E36",
+            "on-accent": "#000000",
+            "ring": "#B36E52"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#4E1F0D",
+            "surface": "#5A2D1C",
+            "surface-2": "#653A29",
+            "fg": "#FFEEE7",
+            "fg-muted": "#FFB99F",
+            "border": "#673C2C",
+            "primary": "#E08A67",
+            "on-primary": "#4E1F0D",
+            "accent": "#C29F44",
+            "on-accent": "#4E1F0D",
+            "ring": "#E08A67"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "41",
+      "slug": "ink",
+      "name": "Ink",
+      "source": "seanaiux-2127383643807240392-01.jpg",
+      "preferredMode": "dark",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "dark",
+        "mood": [
+          "quiet",
+          "editorial",
+          "precise"
+        ],
+        "moodZh": [
+          "安静",
+          "排版感",
+          "精确"
+        ],
+        "scenes": [
+          "文档站",
+          "极简后台"
+        ]
+      },
+      "notes": "墨色阶，蓝灰中性，深色界面的底。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#EEF7FF",
+          "luminance": 0.9192,
+          "contrastOnWhite": 1.08,
+          "contrastOnBlack": 19.38
+        },
+        {
+          "step": 25,
+          "hex": "#C3D0E3",
+          "luminance": 0.6226,
+          "contrastOnWhite": 1.56,
+          "contrastOnBlack": 13.45
+        },
+        {
+          "step": 50,
+          "hex": "#8893A5",
+          "luminance": 0.2882,
+          "contrastOnWhite": 3.1,
+          "contrastOnBlack": 6.76
+        },
+        {
+          "step": 75,
+          "hex": "#4E5A6A",
+          "luminance": 0.0997,
+          "contrastOnWhite": 7.01,
+          "contrastOnBlack": 2.99
+        },
+        {
+          "step": 100,
+          "hex": "#20242D",
+          "luminance": 0.0176,
+          "contrastOnWhite": 15.54,
+          "contrastOnBlack": 1.35
+        }
+      ],
+      "gradient": {
+        "from": "#EEF7FF",
+        "via": "#8893A5",
+        "to": "#20242D",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#EEF7FF",
+            "surface": "#E0E8F0",
+            "surface-2": "#D3DCE4",
+            "fg": "#20242D",
+            "fg-muted": "#4E5A6A",
+            "border": "#D1D9E2",
+            "primary": "#4E5A6A",
+            "on-primary": "#EEF7FF",
+            "accent": "#345C84",
+            "on-accent": "#EEF7FF",
+            "ring": "#4E5A6A"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#20242D",
+            "surface": "#2E333C",
+            "surface-2": "#3B3F48",
+            "fg": "#EEF7FF",
+            "fg-muted": "#C3D0E3",
+            "border": "#3D424A",
+            "primary": "#717B88",
+            "on-primary": "#000000",
+            "accent": "#547EA8",
+            "on-accent": "#000000",
+            "ring": "#717B88"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        }
+      }
+    },
+    {
+      "id": "42",
+      "slug": "flamingo",
+      "name": "Flamingo",
+      "source": "seanaiux-2127383643807240392-02.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "pink",
+        "tone": "mid",
+        "mood": [
+          "bold",
+          "energetic",
+          "fashion"
+        ],
+        "moodZh": [
+          "张扬",
+          "有活力",
+          "时尚"
+        ],
+        "scenes": [
+          "时尚电商",
+          "社交"
+        ]
+      },
+      "notes": "火烈鸟粉，中段饱和，强调色有力。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#FFD9F2",
+          "luminance": 0.773,
+          "contrastOnWhite": 1.28,
+          "contrastOnBlack": 16.46
+        },
+        {
+          "step": 25,
+          "hex": "#FE9BC9",
+          "luminance": 0.4873,
+          "contrastOnWhite": 1.95,
+          "contrastOnBlack": 10.75
+        },
+        {
+          "step": 50,
+          "hex": "#E25E8F",
+          "luminance": 0.2616,
+          "contrastOnWhite": 3.37,
+          "contrastOnBlack": 6.23
+        },
+        {
+          "step": 75,
+          "hex": "#9C1854",
+          "luminance": 0.0836,
+          "contrastOnWhite": 7.86,
+          "contrastOnBlack": 2.67
+        },
+        {
+          "step": 100,
+          "hex": "#470221",
+          "luminance": 0.0149,
+          "contrastOnWhite": 16.17,
+          "contrastOnBlack": 1.3
+        }
+      ],
+      "gradient": {
+        "from": "#FFD9F2",
+        "via": "#E25E8F",
+        "to": "#470221",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#FFD9F2",
+            "surface": "#F2CAE3",
+            "surface-2": "#E7BDD7",
+            "fg": "#470221",
+            "fg-muted": "#9C1854",
+            "border": "#E5BBD5",
+            "primary": "#CB5581",
+            "on-primary": "#000000",
+            "accent": "#CD5F26",
+            "on-accent": "#000000",
+            "ring": "#CB5581"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#350219",
+            "surface": "#431128",
+            "surface-2": "#4F1E35",
+            "fg": "#FFD9F2",
+            "fg-muted": "#FE9BC9",
+            "border": "#512037",
+            "primary": "#E25E8F",
+            "on-primary": "#470221",
+            "accent": "#E46928",
+            "on-accent": "#470221",
+            "ring": "#E25E8F"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "43",
+      "slug": "clay",
+      "name": "Clay",
+      "source": "seanaiux-2127383643807240392-03.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "earth",
+        "tone": "mid",
+        "mood": [
+          "earthy",
+          "warm",
+          "grounded"
+        ],
+        "moodZh": [
+          "陶土",
+          "暖",
+          "踏实"
+        ],
+        "scenes": [
+          "手作品牌",
+          "生活方式"
+        ]
+      },
+      "notes": "陶土阶，米棕过渡自然。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#FFEDD7",
+          "luminance": 0.8673,
+          "contrastOnWhite": 1.14,
+          "contrastOnBlack": 18.35
+        },
+        {
+          "step": 25,
+          "hex": "#F8C09B",
+          "luminance": 0.6002,
+          "contrastOnWhite": 1.61,
+          "contrastOnBlack": 13.0
+        },
+        {
+          "step": 50,
+          "hex": "#BA8563",
+          "luminance": 0.2812,
+          "contrastOnWhite": 3.17,
+          "contrastOnBlack": 6.62
+        },
+        {
+          "step": 75,
+          "hex": "#794B29",
+          "luminance": 0.0926,
+          "contrastOnWhite": 7.36,
+          "contrastOnBlack": 2.85
+        },
+        {
+          "step": 100,
+          "hex": "#361C0B",
+          "luminance": 0.0164,
+          "contrastOnWhite": 15.82,
+          "contrastOnBlack": 1.33
+        }
+      ],
+      "gradient": {
+        "from": "#FFEDD7",
+        "via": "#BA8563",
+        "to": "#361C0B",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#FFEDD7",
+            "surface": "#F1DEC9",
+            "surface-2": "#E5D2BC",
+            "fg": "#361C0B",
+            "fg-muted": "#794B29",
+            "border": "#E3D0BA",
+            "primary": "#A77859",
+            "on-primary": "#000000",
+            "accent": "#8F8550",
+            "on-accent": "#000000",
+            "ring": "#A77859"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#361C0B",
+            "surface": "#442B19",
+            "surface-2": "#503726",
+            "fg": "#FFEDD7",
+            "fg-muted": "#F8C09B",
+            "border": "#523928",
+            "primary": "#BA8563",
+            "on-primary": "#361C0B",
+            "accent": "#9F9358",
+            "on-accent": "#361C0B",
+            "ring": "#BA8563"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "44",
+      "slug": "plum",
+      "name": "Plum",
+      "source": "seanaiux-2127383643807240392-04.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "violet",
+        "tone": "mid",
+        "mood": [
+          "moody",
+          "rich",
+          "creative"
+        ],
+        "moodZh": [
+          "沉郁",
+          "浓郁",
+          "创意"
+        ],
+        "scenes": [
+          "创意工具",
+          "音乐类"
+        ]
+      },
+      "notes": "李子紫阶，暗部偏深紫。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#FEE4FF",
+          "luminance": 0.8378,
+          "contrastOnWhite": 1.18,
+          "contrastOnBlack": 17.76
+        },
+        {
+          "step": 25,
+          "hex": "#F6AFFF",
+          "luminance": 0.5747,
+          "contrastOnWhite": 1.68,
+          "contrastOnBlack": 12.49
+        },
+        {
+          "step": 50,
+          "hex": "#B773C6",
+          "luminance": 0.2641,
+          "contrastOnWhite": 3.34,
+          "contrastOnBlack": 6.28
+        },
+        {
+          "step": 75,
+          "hex": "#783787",
+          "luminance": 0.0847,
+          "contrastOnWhite": 7.79,
+          "contrastOnBlack": 2.69
+        },
+        {
+          "step": 100,
+          "hex": "#36133D",
+          "luminance": 0.0159,
+          "contrastOnWhite": 15.94,
+          "contrastOnBlack": 1.32
+        }
+      ],
+      "gradient": {
+        "from": "#FEE4FF",
+        "via": "#B773C6",
+        "to": "#36133D",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#FEE4FF",
+            "surface": "#F0D5F1",
+            "surface-2": "#E4C9E6",
+            "fg": "#36133D",
+            "fg-muted": "#783787",
+            "border": "#E2C7E4",
+            "primary": "#783787",
+            "on-primary": "#FEE4FF",
+            "accent": "#932B4D",
+            "on-accent": "#FEE4FF",
+            "ring": "#783787"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#36133D",
+            "surface": "#44224B",
+            "surface-2": "#502E56",
+            "fg": "#FEE4FF",
+            "fg-muted": "#F6AFFF",
+            "border": "#523058",
+            "primary": "#935F9F",
+            "on-primary": "#FFFFFF",
+            "accent": "#AC586D",
+            "on-accent": "#FFFFFF",
+            "ring": "#935F9F"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        }
+      }
+    },
+    {
+      "id": "45",
+      "slug": "glacier",
+      "name": "Glacier",
+      "source": "seanaiux-2127383643807240392-05.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "blue",
+        "tone": "light",
+        "mood": [
+          "cold",
+          "calm",
+          "clear"
+        ],
+        "moodZh": [
+          "冷",
+          "平静",
+          "清澈"
+        ],
+        "scenes": [
+          "数据分析",
+          "云服务"
+        ]
+      },
+      "notes": "冰川蓝阶，青蓝到深蓝。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#D1FDFE",
+          "luminance": 0.9096,
+          "contrastOnWhite": 1.09,
+          "contrastOnBlack": 19.19
+        },
+        {
+          "step": 25,
+          "hex": "#8EDAFE",
+          "luminance": 0.6305,
+          "contrastOnWhite": 1.54,
+          "contrastOnBlack": 13.61
+        },
+        {
+          "step": 50,
+          "hex": "#529CBF",
+          "luminance": 0.2933,
+          "contrastOnWhite": 3.06,
+          "contrastOnBlack": 6.87
+        },
+        {
+          "step": 75,
+          "hex": "#046180",
+          "luminance": 0.1013,
+          "contrastOnWhite": 6.94,
+          "contrastOnBlack": 3.03
+        },
+        {
+          "step": 100,
+          "hex": "#012839",
+          "luminance": 0.0182,
+          "contrastOnWhite": 15.4,
+          "contrastOnBlack": 1.36
+        }
+      ],
+      "gradient": {
+        "from": "#D1FDFE",
+        "via": "#529CBF",
+        "to": "#012839",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#D1FDFE",
+            "surface": "#C2EEF0",
+            "surface-2": "#B6E1E4",
+            "fg": "#012839",
+            "fg-muted": "#046180",
+            "border": "#B4DFE2",
+            "primary": "#4A8CAC",
+            "on-primary": "#000000",
+            "accent": "#767FB5",
+            "on-accent": "#000000",
+            "ring": "#4A8CAC"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#012839",
+            "surface": "#103747",
+            "surface-2": "#1C4453",
+            "fg": "#D1FDFE",
+            "fg-muted": "#8EDAFE",
+            "border": "#1E4655",
+            "primary": "#529CBF",
+            "on-primary": "#012839",
+            "accent": "#828DC9",
+            "on-accent": "#012839",
+            "ring": "#529CBF"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "46",
+      "slug": "iris",
+      "name": "Iris",
+      "source": "seanaiux-2127383643807240392-06.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "violet",
+        "tone": "mid",
+        "mood": [
+          "bright",
+          "digital",
+          "friendly"
+        ],
+        "moodZh": [
+          "明亮",
+          "数码感",
+          "友好"
+        ],
+        "scenes": [
+          "SaaS 官网",
+          "协作工具"
+        ]
+      },
+      "notes": "鸢尾紫阶，蓝紫过渡，友好不刺眼。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#E8EFFF",
+          "luminance": 0.8611,
+          "contrastOnWhite": 1.15,
+          "contrastOnBlack": 18.22
+        },
+        {
+          "step": 25,
+          "hex": "#BABFFF",
+          "luminance": 0.5492,
+          "contrastOnWhite": 1.75,
+          "contrastOnBlack": 11.98
+        },
+        {
+          "step": 50,
+          "hex": "#8284F1",
+          "luminance": 0.276,
+          "contrastOnWhite": 3.22,
+          "contrastOnBlack": 6.52
+        },
+        {
+          "step": 75,
+          "hex": "#4B46AD",
+          "luminance": 0.0889,
+          "contrastOnWhite": 7.56,
+          "contrastOnBlack": 2.78
+        },
+        {
+          "step": 100,
+          "hex": "#1D1A4F",
+          "luminance": 0.0156,
+          "contrastOnWhite": 16.0,
+          "contrastOnBlack": 1.31
+        }
+      ],
+      "gradient": {
+        "from": "#E8EFFF",
+        "via": "#8284F1",
+        "to": "#1D1A4F",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#E8EFFF",
+            "surface": "#DAE0F3",
+            "surface-2": "#CED3E8",
+            "fg": "#1D1A4F",
+            "fg-muted": "#4B46AD",
+            "border": "#CCD1E6",
+            "primary": "#4B46AD",
+            "on-primary": "#E8EFFF",
+            "accent": "#822E87",
+            "on-accent": "#E8EFFF",
+            "ring": "#4B46AD"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#191643",
+            "surface": "#272550",
+            "surface-2": "#34325B",
+            "fg": "#E8EFFF",
+            "fg-muted": "#BABFFF",
+            "border": "#36345D",
+            "primary": "#6F6BBD",
+            "on-primary": "#FFFFFF",
+            "accent": "#9E5A9B",
+            "on-accent": "#FFFFFF",
+            "ring": "#6F6BBD"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        }
+      }
+    },
+    {
+      "id": "47",
+      "slug": "moss",
+      "name": "Moss",
+      "source": "seanaiux-2127383643807240392-07.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "green",
+        "tone": "mid",
+        "mood": [
+          "natural",
+          "grounded",
+          "calm"
+        ],
+        "moodZh": [
+          "自然",
+          "踏实",
+          "平静"
+        ],
+        "scenes": [
+          "环保品牌",
+          "户外"
+        ]
+      },
+      "notes": "苔绿阶，黄绿到深绿。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#E2FFD1",
+          "luminance": 0.9229,
+          "contrastOnWhite": 1.08,
+          "contrastOnBlack": 19.46
+        },
+        {
+          "step": 25,
+          "hex": "#ACE08E",
+          "luminance": 0.6403,
+          "contrastOnWhite": 1.52,
+          "contrastOnBlack": 13.81
+        },
+        {
+          "step": 50,
+          "hex": "#72A256",
+          "luminance": 0.3009,
+          "contrastOnWhite": 2.99,
+          "contrastOnBlack": 7.02
+        },
+        {
+          "step": 75,
+          "hex": "#396516",
+          "luminance": 0.1024,
+          "contrastOnWhite": 6.89,
+          "contrastOnBlack": 3.05
+        },
+        {
+          "step": 100,
+          "hex": "#122B03",
+          "luminance": 0.0186,
+          "contrastOnWhite": 15.3,
+          "contrastOnBlack": 1.37
+        }
+      ],
+      "gradient": {
+        "from": "#E2FFD1",
+        "via": "#72A256",
+        "to": "#122B03",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#E2FFD1",
+            "surface": "#D3F0C3",
+            "surface-2": "#C7E3B6",
+            "fg": "#122B03",
+            "fg-muted": "#396516",
+            "border": "#C5E1B4",
+            "primary": "#396516",
+            "on-primary": "#E2FFD1",
+            "accent": "#036659",
+            "on-accent": "#E2FFD1",
+            "ring": "#396516"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#122B03",
+            "surface": "#213A11",
+            "surface-2": "#2D471E",
+            "fg": "#E2FFD1",
+            "fg-muted": "#ACE08E",
+            "border": "#2F4920",
+            "primary": "#618445",
+            "on-primary": "#000000",
+            "accent": "#1C8A77",
+            "on-accent": "#000000",
+            "ring": "#618445"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        }
+      }
+    },
+    {
+      "id": "48",
+      "slug": "lagoon",
+      "name": "Lagoon",
+      "source": "seanaiux-2127383643807240392-08.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "teal",
+        "tone": "mid",
+        "mood": [
+          "fresh",
+          "calm",
+          "tropical"
+        ],
+        "moodZh": [
+          "清透",
+          "平静",
+          "热带"
+        ],
+        "scenes": [
+          "旅行",
+          "健康类"
+        ]
+      },
+      "notes": "泻湖青阶，青绿清透。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#C2FFFF",
+          "luminance": 0.9021,
+          "contrastOnWhite": 1.1,
+          "contrastOnBlack": 19.04
+        },
+        {
+          "step": 25,
+          "hex": "#6CE5DE",
+          "luminance": 0.645,
+          "contrastOnWhite": 1.51,
+          "contrastOnBlack": 13.9
+        },
+        {
+          "step": 50,
+          "hex": "#18A7A1",
+          "luminance": 0.304,
+          "contrastOnWhite": 2.97,
+          "contrastOnBlack": 7.08
+        },
+        {
+          "step": 75,
+          "hex": "#006A66",
+          "luminance": 0.1127,
+          "contrastOnWhite": 6.45,
+          "contrastOnBlack": 3.25
+        },
+        {
+          "step": 100,
+          "hex": "#002C2B",
+          "luminance": 0.0198,
+          "contrastOnWhite": 15.05,
+          "contrastOnBlack": 1.4
+        }
+      ],
+      "gradient": {
+        "from": "#C2FFFF",
+        "via": "#18A7A1",
+        "to": "#002C2B",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#C2FFFF",
+            "surface": "#B4F0F0",
+            "surface-2": "#A9E4E3",
+            "fg": "#002C2B",
+            "fg-muted": "#006A66",
+            "border": "#A7E1E1",
+            "primary": "#169691",
+            "on-primary": "#000000",
+            "accent": "#3C8CB7",
+            "on-accent": "#000000",
+            "ring": "#169691"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#002C2B",
+            "surface": "#0E3B3A",
+            "surface-2": "#194747",
+            "fg": "#C2FFFF",
+            "fg-muted": "#6CE5DE",
+            "border": "#1B4A49",
+            "primary": "#18A7A1",
+            "on-primary": "#002C2B",
+            "accent": "#439CCB",
+            "on-accent": "#002C2B",
+            "ring": "#18A7A1"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "49",
+      "slug": "ember",
+      "name": "Ember",
+      "source": "seanaiux-2127383643807240392-09.jpg",
+      "preferredMode": "dark",
+      "tags": {
+        "hueFamily": "orange",
+        "tone": "mid",
+        "mood": [
+          "warm",
+          "urgent",
+          "dramatic"
+        ],
+        "moodZh": [
+          "炽热",
+          "紧迫",
+          "戏剧感"
+        ],
+        "scenes": [
+          "活动页",
+          "游戏"
+        ]
+      },
+      "notes": "余烬橙阶，橙红到暗红。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#FFDBBB",
+          "luminance": 0.7551,
+          "contrastOnWhite": 1.3,
+          "contrastOnBlack": 16.1
+        },
+        {
+          "step": 25,
+          "hex": "#FF9C65",
+          "luminance": 0.4598,
+          "contrastOnWhite": 2.06,
+          "contrastOnBlack": 10.2
+        },
+        {
+          "step": 50,
+          "hex": "#EE5E22",
+          "luminance": 0.263,
+          "contrastOnWhite": 3.35,
+          "contrastOnBlack": 6.26
+        },
+        {
+          "step": 75,
+          "hex": "#A70F01",
+          "luminance": 0.0856,
+          "contrastOnWhite": 7.74,
+          "contrastOnBlack": 2.71
+        },
+        {
+          "step": 100,
+          "hex": "#4C0000",
+          "luminance": 0.0154,
+          "contrastOnWhite": 16.06,
+          "contrastOnBlack": 1.31
+        }
+      ],
+      "gradient": {
+        "from": "#FFDBBB",
+        "via": "#EE5E22",
+        "to": "#4C0000",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#FFDBBB",
+            "surface": "#F2CCAE",
+            "surface-2": "#E8BFA3",
+            "fg": "#4C0000",
+            "fg-muted": "#A70F01",
+            "border": "#E6BCA1",
+            "primary": "#D6551F",
+            "on-primary": "#000000",
+            "accent": "#94700D",
+            "on-accent": "#000000",
+            "ring": "#D6551F"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#350000",
+            "surface": "#430F0D",
+            "surface-2": "#4F1C18",
+            "fg": "#FFDBBB",
+            "fg-muted": "#FF9C65",
+            "border": "#511F1A",
+            "primary": "#EE5E22",
+            "on-primary": "#4C0000",
+            "accent": "#B78B0B",
+            "on-accent": "#4C0000",
+            "ring": "#EE5E22"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
+          ]
+        }
+      }
+    },
+    {
+      "id": "50",
+      "slug": "saffron",
+      "name": "Saffron",
+      "source": "seanaiux-2127383643807240392-10.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "yellow",
+        "tone": "mid",
+        "mood": [
+          "warm",
+          "golden",
+          "optimistic"
+        ],
+        "moodZh": [
+          "暖",
+          "金黄",
+          "乐观"
+        ],
+        "scenes": [
+          "餐饮",
+          "电商促销"
+        ]
+      },
+      "notes": "藏红花黄阶，金黄到深褐。",
+      "stops": [
+        {
+          "step": 0,
+          "hex": "#FFEFAA",
+          "luminance": 0.859,
+          "contrastOnWhite": 1.16,
+          "contrastOnBlack": 18.18
+        },
+        {
+          "step": 25,
+          "hex": "#FEC039",
+          "luminance": 0.5907,
+          "contrastOnWhite": 1.64,
+          "contrastOnBlack": 12.81
+        },
+        {
+          "step": 50,
+          "hex": "#C48400",
+          "luminance": 0.2824,
+          "contrastOnWhite": 3.16,
+          "contrastOnBlack": 6.65
+        },
+        {
+          "step": 75,
+          "hex": "#844800",
+          "luminance": 0.0954,
+          "contrastOnWhite": 7.22,
+          "contrastOnBlack": 2.91
+        },
+        {
+          "step": 100,
+          "hex": "#3A1B00",
+          "luminance": 0.0168,
+          "contrastOnWhite": 15.71,
+          "contrastOnBlack": 1.34
+        }
+      ],
+      "gradient": {
+        "from": "#FFEFAA",
+        "via": "#C48400",
+        "to": "#3A1B00",
+        "angle": 0,
+        "reconstructed": true
+      },
+      "tokens": {
+        "light": {
+          "roles": {
+            "bg": "#FFF1B2",
+            "surface": "#F1E2A6",
+            "surface-2": "#E5D59B",
+            "fg": "#3A1B00",
+            "fg-muted": "#844800",
+            "border": "#E3D399",
+            "primary": "#B07700",
+            "on-primary": "#000000",
+            "accent": "#7A8F27",
+            "on-accent": "#000000",
+            "ring": "#B07700"
+          },
+          "sources": {
+            "bg": "generated",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "generated",
+            "on-primary": "generated",
+            "accent": "generated",
+            "on-accent": "generated",
+            "ring": "generated"
+          },
+          "synthetic": [
+            "bg",
+            "surface",
+            "surface-2",
+            "border",
+            "primary",
+            "on-primary",
+            "accent",
+            "on-accent",
+            "ring"
+          ]
+        },
+        "dark": {
+          "roles": {
+            "bg": "#3A1B00",
+            "surface": "#482A0C",
+            "surface-2": "#543716",
+            "fg": "#FFEFAA",
+            "fg-muted": "#FEC039",
+            "border": "#563918",
+            "primary": "#C48400",
+            "on-primary": "#3A1B00",
+            "accent": "#899F2B",
+            "on-accent": "#3A1B00",
+            "ring": "#C48400"
+          },
+          "sources": {
+            "bg": "stop",
+            "surface": "generated",
+            "surface-2": "generated",
+            "fg": "stop",
+            "fg-muted": "stop",
+            "border": "generated",
+            "primary": "stop",
+            "on-primary": "stop",
+            "accent": "generated",
+            "on-accent": "stop",
+            "ring": "stop"
+          },
+          "synthetic": [
+            "surface",
+            "surface-2",
+            "border",
+            "accent"
           ]
         }
       }

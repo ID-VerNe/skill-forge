@@ -1,226 +1,1206 @@
 {
-  "$description": "Hand-curated metadata for the 20 reference cards. Colour values are NEVER stored here - they are measured from references/*.jpg by scripts/extract_palettes.py. Edit tags freely; the build validates that every card has an entry.",
-  "schemaVersion": 1,
+  "$description": "Hand-curated metadata for every reference card. Colour values are NEVER stored here - they are measured from references/*.jpg by scripts/extract_palettes.py. Each entry pins its card by `source` filename, so adding images never renumbers existing palettes. Edit tags freely; the build validates that every card has exactly one entry.",
+  "schemaVersion": 2,
   "palettes": {
     "01": {
+      "name": "Midnight Bloom",
+      "source": "yahyavision-2127408073782284443-01.jpg",
       "preferredMode": "dark",
       "tags": {
         "hueFamily": "violet",
         "tone": "dark",
-        "mood": ["dramatic", "nocturnal", "lush"],
-        "moodZh": ["戏剧感", "夜感", "浓郁"],
-        "scenes": ["暗色产品页", "音乐 / 媒体"]
+        "mood": [
+          "dramatic",
+          "nocturnal",
+          "lush"
+        ],
+        "moodZh": [
+          "戏剧感",
+          "夜感",
+          "浓郁"
+        ],
+        "scenes": [
+          "暗色产品页",
+          "音乐 / 媒体"
+        ]
       },
       "notes": "深底 + 洋红渐变，标题字反白；适合需要沉浸感的消费级产品。"
     },
     "02": {
+      "name": "Grape Soda",
+      "source": "yahyavision-2127408073782284443-02.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "violet",
         "tone": "light",
-        "mood": ["playful", "sweet", "energetic"],
-        "moodZh": ["俏皮", "甜", "有活力"],
-        "scenes": ["消费类 App", "活动页"]
+        "mood": [
+          "playful",
+          "sweet",
+          "energetic"
+        ],
+        "moodZh": [
+          "俏皮",
+          "甜",
+          "有活力"
+        ],
+        "scenes": [
+          "消费类 App",
+          "活动页"
+        ]
       },
       "notes": "淡紫底 + 高彩度紫作主色，按钮区对比足够。"
     },
     "03": {
+      "name": "Peacock",
+      "source": "yahyavision-2127408073782284443-03.jpg",
       "preferredMode": "dark",
       "tags": {
         "hueFamily": "teal",
         "tone": "dark",
-        "mood": ["confident", "technical", "premium"],
-        "moodZh": ["笃定", "技术感", "高级"],
-        "scenes": ["B2B 后台", "开发者工具"]
+        "mood": [
+          "confident",
+          "technical",
+          "premium"
+        ],
+        "moodZh": [
+          "笃定",
+          "技术感",
+          "高级"
+        ],
+        "scenes": [
+          "B2B 后台",
+          "开发者工具"
+        ]
       },
       "notes": "青绿到藏蓝的冷阶，适合信息密度高的界面。"
     },
     "04": {
+      "name": "Electric Dream",
+      "source": "yahyavision-2127408073782284443-04.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "multi",
         "tone": "mid",
-        "mood": ["vivid", "futuristic", "youthful"],
-        "moodZh": ["张扬", "未来感", "年轻"],
-        "scenes": ["创意工具", "营销页"]
+        "mood": [
+          "vivid",
+          "futuristic",
+          "youthful"
+        ],
+        "moodZh": [
+          "张扬",
+          "未来感",
+          "年轻"
+        ],
+        "scenes": [
+          "创意工具",
+          "营销页"
+        ]
       },
       "notes": "全阶高彩度、无中性画布，必须合成底色；适合当强调色而非界面底色。"
     },
     "05": {
+      "name": "Cherry Cola",
+      "source": "yahyavision-2127408073782284443-05.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "red",
         "tone": "light",
-        "mood": ["warm", "retro", "appetizing"],
-        "moodZh": ["温暖", "复古", "食欲"],
-        "scenes": ["餐饮", "电商促销"]
+        "mood": [
+          "warm",
+          "retro",
+          "appetizing"
+        ],
+        "moodZh": [
+          "温暖",
+          "复古",
+          "食欲"
+        ],
+        "scenes": [
+          "餐饮",
+          "电商促销"
+        ]
       },
       "notes": "可乐红自浅到近黑，促销与餐饮场景辨识度高。"
     },
     "06": {
+      "name": "Rosé Gold",
+      "source": "yahyavision-2127408073782284443-06.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "pink",
         "tone": "light",
-        "mood": ["soft", "elegant", "romantic"],
-        "moodZh": ["柔和", "优雅", "浪漫"],
-        "scenes": ["美妆", "生活方式"]
+        "mood": [
+          "soft",
+          "elegant",
+          "romantic"
+        ],
+        "moodZh": [
+          "柔和",
+          "优雅",
+          "浪漫"
+        ],
+        "scenes": [
+          "美妆",
+          "生活方式"
+        ]
       },
       "notes": "暖粉 + 米白，彩度整体偏低，正文必须靠合成深墨色。"
     },
     "07": {
+      "name": "Steel Sky",
+      "source": "yahyavision-2127408073782284443-07.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "neutral",
         "tone": "light",
-        "mood": ["calm", "professional", "neutral"],
-        "moodZh": ["冷静", "专业", "中性"],
-        "scenes": ["企业后台", "数据看板"]
+        "mood": [
+          "calm",
+          "professional",
+          "neutral"
+        ],
+        "moodZh": [
+          "冷静",
+          "专业",
+          "中性"
+        ],
+        "scenes": [
+          "企业后台",
+          "数据看板"
+        ]
       },
       "notes": "唯一的纯中性组，适合做对照组或企业级底座。"
     },
     "08": {
+      "name": "Tropical Punch",
+      "source": "yahyavision-2127408073782284443-08.jpg",
       "preferredMode": "dark",
       "tags": {
         "hueFamily": "multi",
         "tone": "mid",
-        "mood": ["bold", "festive", "high-energy"],
-        "moodZh": ["大胆", "热烈", "高能"],
-        "scenes": ["活动页", "社交产品"]
+        "mood": [
+          "bold",
+          "festive",
+          "high-energy"
+        ],
+        "moodZh": [
+          "大胆",
+          "热烈",
+          "高能"
+        ],
+        "scenes": [
+          "活动页",
+          "社交产品"
+        ]
       },
       "notes": "高饱和暖色链条，暗底作为默认更稳。"
     },
     "09": {
+      "name": "Volcanic",
+      "source": "yahyavision-2127408073782284443-09.jpg",
       "preferredMode": "dark",
       "tags": {
         "hueFamily": "red",
         "tone": "dark",
-        "mood": ["intense", "fiery", "dramatic"],
-        "moodZh": ["强烈", "灼热", "戏剧感"],
-        "scenes": ["暗色仪表盘", "游戏"]
+        "mood": [
+          "intense",
+          "fiery",
+          "dramatic"
+        ],
+        "moodZh": [
+          "强烈",
+          "灼热",
+          "戏剧感"
+        ],
+        "scenes": [
+          "暗色仪表盘",
+          "游戏"
+        ]
       },
       "notes": "纯黑到橙黄，语义色的 danger 需另行区分避免撞色。"
     },
     "10": {
+      "name": "Cotton Candy",
+      "source": "yahyavision-2127408073782284443-10.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "multi",
         "tone": "light",
-        "mood": ["cute", "airy", "gentle"],
-        "moodZh": ["可爱", "轻盈", "温和"],
-        "scenes": ["儿童 / 教育", "轻社交"]
+        "mood": [
+          "cute",
+          "airy",
+          "gentle"
+        ],
+        "moodZh": [
+          "可爱",
+          "轻盈",
+          "温和"
+        ],
+        "scenes": [
+          "儿童 / 教育",
+          "轻社交"
+        ]
       },
       "notes": "全部为高明度粉蓝，正文与主色的对比全靠合成。"
     },
     "11": {
+      "name": "Matcha Latte",
+      "source": "yahyavision-2127408073782284443-11.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "green",
         "tone": "light",
-        "mood": ["natural", "organic", "mellow"],
-        "moodZh": ["自然", "有机", "舒缓"],
-        "scenes": ["健康食品", "生活方式"]
+        "mood": [
+          "natural",
+          "organic",
+          "mellow"
+        ],
+        "moodZh": [
+          "自然",
+          "有机",
+          "舒缓"
+        ],
+        "scenes": [
+          "健康食品",
+          "生活方式"
+        ]
       },
       "notes": "抹茶绿阶，中间阶彩度适中，可直接当 primary。"
     },
     "12": {
+      "name": "Deep Ocean",
+      "source": "yahyavision-2127408073782284443-12.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "blue",
         "tone": "light",
-        "mood": ["trustworthy", "corporate", "deep"],
-        "moodZh": ["可信", "商务", "沉稳"],
-        "scenes": ["金融", "企业官网"]
+        "mood": [
+          "trustworthy",
+          "corporate",
+          "deep"
+        ],
+        "moodZh": [
+          "可信",
+          "商务",
+          "沉稳"
+        ],
+        "scenes": [
+          "金融",
+          "企业官网"
+        ]
       },
       "notes": "浅蓝到藏蓝，最保守的一组，落地风险最低。"
     },
     "13": {
+      "name": "Coral Reef",
+      "source": "yahyavision-2127408073782284443-13.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "coral",
         "tone": "light",
-        "mood": ["friendly", "lively", "warm"],
-        "moodZh": ["亲和", "活泼", "温暖"],
-        "scenes": ["社区", "消费产品"]
+        "mood": [
+          "friendly",
+          "lively",
+          "warm"
+        ],
+        "moodZh": [
+          "亲和",
+          "活泼",
+          "温暖"
+        ],
+        "scenes": [
+          "社区",
+          "消费产品"
+        ]
       },
       "notes": "珊瑚红到玫红，暖调但不过甜。"
     },
     "14": {
+      "name": "Lilac Haze",
+      "source": "yahyavision-2127408073782284443-14.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "violet",
         "tone": "light",
-        "mood": ["dreamy", "soft", "modern"],
-        "moodZh": ["梦幻", "柔和", "现代"],
-        "scenes": ["SaaS 官网", "AI 产品"]
+        "mood": [
+          "dreamy",
+          "soft",
+          "modern"
+        ],
+        "moodZh": [
+          "梦幻",
+          "柔和",
+          "现代"
+        ],
+        "scenes": [
+          "SaaS 官网",
+          "AI 产品"
+        ]
       },
       "notes": "淡紫阶，AI/工具类产品的安全选择。"
     },
     "15": {
+      "name": "Desert Sand",
+      "source": "yahyavision-2127408073782284443-15.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "earth",
         "tone": "light",
-        "mood": ["earthy", "warm", "crafted"],
-        "moodZh": ["质朴", "温暖", "手作感"],
-        "scenes": ["建筑 / 家居", "长文阅读"]
+        "mood": [
+          "earthy",
+          "warm",
+          "crafted"
+        ],
+        "moodZh": [
+          "质朴",
+          "温暖",
+          "手作感"
+        ],
+        "scenes": [
+          "建筑 / 家居",
+          "长文阅读"
+        ]
       },
       "notes": "沙土色阶，低彩度适合大面积阅读界面。"
     },
     "16": {
+      "name": "Neon Citrus",
+      "source": "yahyavision-2127408073782284443-16.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "lime",
         "tone": "light",
-        "mood": ["electric", "fresh", "sporty"],
-        "moodZh": ["电解感", "清爽", "运动"],
-        "scenes": ["健身", "潮流品牌"]
+        "mood": [
+          "electric",
+          "fresh",
+          "sporty"
+        ],
+        "moodZh": [
+          "电解感",
+          "清爽",
+          "运动"
+        ],
+        "scenes": [
+          "健身",
+          "潮流品牌"
+        ]
       },
       "notes": "荧光黄绿，面积必须克制；大面积使用会刺眼。"
     },
     "17": {
+      "name": "Sea Glass",
+      "source": "yahyavision-2127408073782284443-17.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "teal",
         "tone": "light",
-        "mood": ["serene", "clean", "clinical"],
-        "moodZh": ["宁静", "洁净", "理性"],
-        "scenes": ["医疗健康", "冥想 / 专注"]
+        "mood": [
+          "serene",
+          "clean",
+          "clinical"
+        ],
+        "moodZh": [
+          "宁静",
+          "洁净",
+          "理性"
+        ],
+        "scenes": [
+          "医疗健康",
+          "冥想 / 专注"
+        ]
       },
       "notes": "低彩度薄荷绿，正文色偏深青，可读性好。"
     },
     "18": {
+      "name": "Watermelon",
+      "source": "yahyavision-2127408073782284443-18.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "pink",
         "tone": "light",
-        "mood": ["fresh", "summery", "playful"],
-        "moodZh": ["清爽", "夏日", "俏皮"],
-        "scenes": ["生鲜", "轻食"]
+        "mood": [
+          "fresh",
+          "summery",
+          "playful"
+        ],
+        "moodZh": [
+          "清爽",
+          "夏日",
+          "俏皮"
+        ],
+        "scenes": [
+          "生鲜",
+          "轻食"
+        ]
       },
       "notes": "粉 + 绿互补组合，注意 danger 与 accent 的区分。"
     },
     "19": {
+      "name": "Mango Tango",
+      "source": "yahyavision-2127408073782284443-19.jpg",
       "preferredMode": "light",
       "tags": {
         "hueFamily": "orange",
         "tone": "light",
-        "mood": ["sunny", "appetizing", "energetic"],
-        "moodZh": ["阳光", "食欲", "有活力"],
-        "scenes": ["餐饮外卖", "旅行"]
+        "mood": [
+          "sunny",
+          "appetizing",
+          "energetic"
+        ],
+        "moodZh": [
+          "阳光",
+          "食欲",
+          "有活力"
+        ],
+        "scenes": [
+          "餐饮外卖",
+          "旅行"
+        ]
       },
       "notes": "芒果黄到玫红，暖色链条，浅黄底需压暗正文。"
     },
     "20": {
+      "name": "Aurora Night",
+      "source": "yahyavision-2127408073782284443-20.jpg",
       "preferredMode": "dark",
       "tags": {
         "hueFamily": "aurora",
         "tone": "dark",
-        "mood": ["aurora", "nocturnal", "icy"],
-        "moodZh": ["极光", "夜感", "冷冽"],
-        "scenes": ["暗色产品页", "数据可视化"]
+        "mood": [
+          "aurora",
+          "nocturnal",
+          "icy"
+        ],
+        "moodZh": [
+          "极光",
+          "夜感",
+          "冷冽"
+        ],
+        "scenes": [
+          "暗色产品页",
+          "数据可视化"
+        ]
       },
       "notes": "藏蓝到薄荷绿，天生适合暗色模式与图表多序列。"
+    },
+    "21": {
+      "name": "Graphite",
+      "source": "aecyydesign-2127416232051613829-01.jpg",
+      "preferredMode": "dark",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "dark",
+        "mood": [
+          "industrial",
+          "quiet",
+          "precise"
+        ],
+        "moodZh": [
+          "工业",
+          "冷静",
+          "精确"
+        ],
+        "scenes": [
+          "设计工具",
+          "深色后台"
+        ]
+      },
+      "notes": "冷灰石墨阶，浅灰到近黑，适合做深色工具界面的中性骨。"
+    },
+    "22": {
+      "name": "Titanium",
+      "source": "aecyydesign-2127416232051613829-02.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "mid",
+        "mood": [
+          "restrained",
+          "technical",
+          "warm"
+        ],
+        "moodZh": [
+          "克制",
+          "技术感",
+          "微暖"
+        ],
+        "scenes": [
+          "企业后台",
+          "数据密集界面"
+        ]
+      },
+      "notes": "略带暖调的钛灰，中段偏中性，适合大面积表面。"
+    },
+    "23": {
+      "name": "Aluminum",
+      "source": "aecyydesign-2127416232051613829-03.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "light",
+        "mood": [
+          "airy",
+          "engineered",
+          "clean"
+        ],
+        "moodZh": [
+          "通透",
+          "精密",
+          "干净"
+        ],
+        "scenes": [
+          "浅色后台",
+          "文档站"
+        ]
+      },
+      "notes": "偏蓝的浅铝阶，白底上层次分明。"
+    },
+    "24": {
+      "name": "Steel",
+      "source": "aecyydesign-2127416232051613829-04.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "mid",
+        "mood": [
+          "serious",
+          "cool",
+          "dense"
+        ],
+        "moodZh": [
+          "沉稳",
+          "冷",
+          "信息密集"
+        ],
+        "scenes": [
+          "B2B 后台",
+          "监控看板"
+        ]
+      },
+      "notes": "冷蓝灰钢阶，适合信息密度高的企业后台。"
+    },
+    "25": {
+      "name": "Silver",
+      "source": "aecyydesign-2127416232051613829-05.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "light",
+        "mood": [
+          "minimal",
+          "bright",
+          "neutral"
+        ],
+        "moodZh": [
+          "极简",
+          "明亮",
+          "中性"
+        ],
+        "scenes": [
+          "浅色官网",
+          "电商"
+        ]
+      },
+      "notes": "近乎无彩的银阶，做浅色界面不抢注意力。"
+    },
+    "26": {
+      "name": "Platinum",
+      "source": "aecyydesign-2127416232051613829-06.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "light",
+        "mood": [
+          "premium",
+          "soft",
+          "understated"
+        ],
+        "moodZh": [
+          "高级",
+          "柔和",
+          "含蓄"
+        ],
+        "scenes": [
+          "奢侈品",
+          "品牌官网"
+        ]
+      },
+      "notes": "带米调的铂金阶，比纯灰更温暖。"
+    },
+    "27": {
+      "name": "Gold",
+      "source": "aecyydesign-2127416232051613829-07.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "earth",
+        "tone": "mid",
+        "mood": [
+          "warm",
+          "celebratory",
+          "premium"
+        ],
+        "moodZh": [
+          "温暖",
+          "庆典",
+          "高级"
+        ],
+        "scenes": [
+          "会员页",
+          "金融品牌"
+        ]
+      },
+      "notes": "暖金阶，从奶油浅黄到深褐，做强调色有分量。"
+    },
+    "28": {
+      "name": "Brass",
+      "source": "aecyydesign-2127416232051613829-08.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "earth",
+        "tone": "mid",
+        "mood": [
+          "muted",
+          "vintage",
+          "warm"
+        ],
+        "moodZh": [
+          "旧金属",
+          "复古",
+          "温暖"
+        ],
+        "scenes": [
+          "餐饮",
+          "复古品牌页"
+        ]
+      },
+      "notes": "黄铜阶，比金色更黄更哑，适合复古质感。"
+    },
+    "29": {
+      "name": "Bronze",
+      "source": "aecyydesign-2127416232051613829-09.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "orange",
+        "tone": "dark",
+        "mood": [
+          "earthy",
+          "weighty",
+          "antiqued"
+        ],
+        "moodZh": [
+          "陶土",
+          "厚重",
+          "做旧"
+        ],
+        "scenes": [
+          "文化类站点",
+          "手作品牌"
+        ]
+      },
+      "notes": "青铜阶，暗部偏红棕，适合做旧质感。"
+    },
+    "30": {
+      "name": "Copper",
+      "source": "aecyydesign-2127416232051613829-10.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "orange",
+        "tone": "mid",
+        "mood": [
+          "warm",
+          "tactile",
+          "energetic"
+        ],
+        "moodZh": [
+          "暖",
+          "触感",
+          "有活力"
+        ],
+        "scenes": [
+          "家居",
+          "生活方式品牌"
+        ]
+      },
+      "notes": "紫铜阶，橙红到深褐，暖调强调色。"
+    },
+    "31": {
+      "name": "Sky Blue",
+      "source": "heyyashd-2127352084496589015-01.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "blue",
+        "tone": "light",
+        "mood": [
+          "airy",
+          "clean",
+          "friendly"
+        ],
+        "moodZh": [
+          "清爽",
+          "干净",
+          "亲和"
+        ],
+        "scenes": [
+          "SaaS 官网",
+          "效率工具"
+        ]
+      },
+      "notes": "天空蓝单色阶，浅底上做主色清晰。"
+    },
+    "32": {
+      "name": "Bubblegum Pink",
+      "source": "heyyashd-2127352084496589015-02.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "pink",
+        "tone": "light",
+        "mood": [
+          "playful",
+          "sweet",
+          "youthful"
+        ],
+        "moodZh": [
+          "俏皮",
+          "甜",
+          "年轻"
+        ],
+        "scenes": [
+          "消费类 App",
+          "活动页"
+        ]
+      },
+      "notes": "泡泡糖粉阶，明度高，适合轻松场景。"
+    },
+    "33": {
+      "name": "Warm Alabaster",
+      "source": "heyyashd-2127352084496589015-03.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "light",
+        "mood": [
+          "quiet",
+          "warm",
+          "editorial"
+        ],
+        "moodZh": [
+          "安静",
+          "微暖",
+          "纸感"
+        ],
+        "scenes": [
+          "内容站",
+          "阅读型产品"
+        ]
+      },
+      "notes": "暖白阶，做画布不显冷。"
+    },
+    "34": {
+      "name": "Electric Violet",
+      "source": "heyyashd-2127352084496589015-04.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "violet",
+        "tone": "light",
+        "mood": [
+          "vivid",
+          "digital",
+          "bold"
+        ],
+        "moodZh": [
+          "鲜艳",
+          "数码感",
+          "大胆"
+        ],
+        "scenes": [
+          "创作工具",
+          "营销页"
+        ]
+      },
+      "notes": "电紫阶，饱和度高位，适合做主色。"
+    },
+    "35": {
+      "name": "Electric Mint",
+      "source": "heyyashd-2127352084496589015-05.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "teal",
+        "tone": "light",
+        "mood": [
+          "fresh",
+          "technical",
+          "bright"
+        ],
+        "moodZh": [
+          "清爽",
+          "技术感",
+          "明亮"
+        ],
+        "scenes": [
+          "开发者工具",
+          "健康类 App"
+        ]
+      },
+      "notes": "电光薄荷阶，青绿清透。"
+    },
+    "36": {
+      "name": "Periwinkle",
+      "source": "heyyashd-2127352084496589015-06.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "violet",
+        "tone": "light",
+        "mood": [
+          "calm",
+          "dreamy",
+          "soft"
+        ],
+        "moodZh": [
+          "平静",
+          "梦幻",
+          "柔和"
+        ],
+        "scenes": [
+          "教育产品",
+          "笔记类工具"
+        ]
+      },
+      "notes": "长春花蓝阶，带紫调的浅蓝。"
+    },
+    "37": {
+      "name": "Soft Peach",
+      "source": "heyyashd-2127352084496589015-07.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "coral",
+        "tone": "light",
+        "mood": [
+          "gentle",
+          "warm",
+          "human"
+        ],
+        "moodZh": [
+          "柔和",
+          "暖",
+          "有人情味"
+        ],
+        "scenes": [
+          "健康类",
+          "母婴"
+        ]
+      },
+      "notes": "柔桃阶，低对比暖色，适合做表面色。"
+    },
+    "38": {
+      "name": "Soft Mint",
+      "source": "heyyashd-2127352084496589015-08.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "green",
+        "tone": "light",
+        "mood": [
+          "soothing",
+          "natural",
+          "calm"
+        ],
+        "moodZh": [
+          "舒缓",
+          "自然",
+          "平静"
+        ],
+        "scenes": [
+          "医疗健康",
+          "环保品牌"
+        ]
+      },
+      "notes": "柔薄荷阶，绿而不艳。"
+    },
+    "39": {
+      "name": "Butter Yellow",
+      "source": "heyyashd-2127352084496589015-09.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "yellow",
+        "tone": "light",
+        "mood": [
+          "sunny",
+          "soft",
+          "optimistic"
+        ],
+        "moodZh": [
+          "阳光",
+          "柔软",
+          "乐观"
+        ],
+        "scenes": [
+          "儿童产品",
+          "活动页"
+        ]
+      },
+      "notes": "奶油黄阶，明度高、彩度低。"
+    },
+    "40": {
+      "name": "Coral Peach",
+      "source": "heyyashd-2127352084496589015-10.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "coral",
+        "tone": "light",
+        "mood": [
+          "warm",
+          "appetizing",
+          "friendly"
+        ],
+        "moodZh": [
+          "暖",
+          "食欲",
+          "友好"
+        ],
+        "scenes": [
+          "餐饮",
+          "社交产品"
+        ]
+      },
+      "notes": "珊瑚桃阶，橙粉过渡，友好感强。"
+    },
+    "41": {
+      "name": "Ink",
+      "source": "seanaiux-2127383643807240392-01.jpg",
+      "preferredMode": "dark",
+      "tags": {
+        "hueFamily": "neutral",
+        "tone": "dark",
+        "mood": [
+          "quiet",
+          "editorial",
+          "precise"
+        ],
+        "moodZh": [
+          "安静",
+          "排版感",
+          "精确"
+        ],
+        "scenes": [
+          "文档站",
+          "极简后台"
+        ]
+      },
+      "notes": "墨色阶，蓝灰中性，深色界面的底。"
+    },
+    "42": {
+      "name": "Flamingo",
+      "source": "seanaiux-2127383643807240392-02.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "pink",
+        "tone": "mid",
+        "mood": [
+          "bold",
+          "energetic",
+          "fashion"
+        ],
+        "moodZh": [
+          "张扬",
+          "有活力",
+          "时尚"
+        ],
+        "scenes": [
+          "时尚电商",
+          "社交"
+        ]
+      },
+      "notes": "火烈鸟粉，中段饱和，强调色有力。"
+    },
+    "43": {
+      "name": "Clay",
+      "source": "seanaiux-2127383643807240392-03.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "earth",
+        "tone": "mid",
+        "mood": [
+          "earthy",
+          "warm",
+          "grounded"
+        ],
+        "moodZh": [
+          "陶土",
+          "暖",
+          "踏实"
+        ],
+        "scenes": [
+          "手作品牌",
+          "生活方式"
+        ]
+      },
+      "notes": "陶土阶，米棕过渡自然。"
+    },
+    "44": {
+      "name": "Plum",
+      "source": "seanaiux-2127383643807240392-04.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "violet",
+        "tone": "mid",
+        "mood": [
+          "moody",
+          "rich",
+          "creative"
+        ],
+        "moodZh": [
+          "沉郁",
+          "浓郁",
+          "创意"
+        ],
+        "scenes": [
+          "创意工具",
+          "音乐类"
+        ]
+      },
+      "notes": "李子紫阶，暗部偏深紫。"
+    },
+    "45": {
+      "name": "Glacier",
+      "source": "seanaiux-2127383643807240392-05.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "blue",
+        "tone": "light",
+        "mood": [
+          "cold",
+          "calm",
+          "clear"
+        ],
+        "moodZh": [
+          "冷",
+          "平静",
+          "清澈"
+        ],
+        "scenes": [
+          "数据分析",
+          "云服务"
+        ]
+      },
+      "notes": "冰川蓝阶，青蓝到深蓝。"
+    },
+    "46": {
+      "name": "Iris",
+      "source": "seanaiux-2127383643807240392-06.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "violet",
+        "tone": "mid",
+        "mood": [
+          "bright",
+          "digital",
+          "friendly"
+        ],
+        "moodZh": [
+          "明亮",
+          "数码感",
+          "友好"
+        ],
+        "scenes": [
+          "SaaS 官网",
+          "协作工具"
+        ]
+      },
+      "notes": "鸢尾紫阶，蓝紫过渡，友好不刺眼。"
+    },
+    "47": {
+      "name": "Moss",
+      "source": "seanaiux-2127383643807240392-07.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "green",
+        "tone": "mid",
+        "mood": [
+          "natural",
+          "grounded",
+          "calm"
+        ],
+        "moodZh": [
+          "自然",
+          "踏实",
+          "平静"
+        ],
+        "scenes": [
+          "环保品牌",
+          "户外"
+        ]
+      },
+      "notes": "苔绿阶，黄绿到深绿。"
+    },
+    "48": {
+      "name": "Lagoon",
+      "source": "seanaiux-2127383643807240392-08.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "teal",
+        "tone": "mid",
+        "mood": [
+          "fresh",
+          "calm",
+          "tropical"
+        ],
+        "moodZh": [
+          "清透",
+          "平静",
+          "热带"
+        ],
+        "scenes": [
+          "旅行",
+          "健康类"
+        ]
+      },
+      "notes": "泻湖青阶，青绿清透。"
+    },
+    "49": {
+      "name": "Ember",
+      "source": "seanaiux-2127383643807240392-09.jpg",
+      "preferredMode": "dark",
+      "tags": {
+        "hueFamily": "orange",
+        "tone": "mid",
+        "mood": [
+          "warm",
+          "urgent",
+          "dramatic"
+        ],
+        "moodZh": [
+          "炽热",
+          "紧迫",
+          "戏剧感"
+        ],
+        "scenes": [
+          "活动页",
+          "游戏"
+        ]
+      },
+      "notes": "余烬橙阶，橙红到暗红。"
+    },
+    "50": {
+      "name": "Saffron",
+      "source": "seanaiux-2127383643807240392-10.jpg",
+      "preferredMode": "light",
+      "tags": {
+        "hueFamily": "yellow",
+        "tone": "mid",
+        "mood": [
+          "warm",
+          "golden",
+          "optimistic"
+        ],
+        "moodZh": [
+          "暖",
+          "金黄",
+          "乐观"
+        ],
+        "scenes": [
+          "餐饮",
+          "电商促销"
+        ]
+      },
+      "notes": "藏红花黄阶，金黄到深褐。"
     }
   }
 }
