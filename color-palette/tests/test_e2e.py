@@ -1,8 +1,12 @@
 """S7 end-to-end: derived artifacts -> headless CLI -> five outputs -> DB.
 
-Uses temporary directories; never writes into the repository. Does not
-re-sample JPGs (that needs Pillow) - it validates that the derived artifacts
-are present, consistent with extract_palettes' contract, and consumable.
+Uses temporary directories; never writes into the repository. Validates that
+derived artifacts are present, consistent with extract_palettes' contract, and
+consumable by the headless CLI.
+
+Pillow dependency: test_extractor_check_reports_fresh runs `extract_palettes.py
+--check`, which re-samples all 20 JPGs via Pillow to verify artifacts are not
+stale. That single case needs Pillow; the rest of the suite is stdlib-only.
 """
 
 import json
@@ -140,6 +144,8 @@ class E2ETest(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for section in ("目录结构", "5 种产物", "版本假设", "已知限制", "issue #74"):
             self.assertIn(section, readme, section)
+        self.assertIn("NAMES", readme, "README must state names are hardcoded")
+        self.assertNotIn("标题从图中 OCR", readme, "README must not claim title OCR")
 
     def test_extractor_check_reports_fresh(self):
         # --check never writes; exit 0 means gate ok + artifacts up to date.

@@ -28,8 +28,8 @@ color-palette/
 所有色值都来自 `references/*.jpg` 的实测，不手写、不猜：
 
 1. 每张图左侧有 5 条色带，`extract_palettes.py` 取每条色带的中位数颜色。
-2. 标题从图中 OCR 文本解析为 20 个名称（Midnight Bloom … Aurora Night）。
-3. `palette-meta.json` 是人工判断层：每组打 `hueFamily/tone/mood/moodZh/scenes/notes`，并指定 `preferredMode`。meta 不存色值。
+2. 20 个名称（Midnight Bloom … Aurora Night）在 `extract_palettes.py` 的 `NAMES` 中按顺序硬编码，与图序一一对应；不做 OCR。
+3. `palette-meta.json` 是人工判断层：`tags` 下打 `hueFamily/tone/mood/moodZh/scenes`，顶层另有 `preferredMode` 与 `notes`。meta 不存色值。
 4. `derive(stops, mode)` 分别派生 light/dark 两套 semantic 角色；角色带 `source`（stop 或 generated）溯源。
 5. 所有下游（tokens.css、选色页、导出器）都从 `palettes.json` 读，不重新采样。
 
