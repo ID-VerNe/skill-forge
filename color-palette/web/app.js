@@ -133,16 +133,7 @@
     $('mode-label').textContent = state.mode;
     if (!state.active) { root.innerHTML = '<p class="hint">选一组配色后显示预览。</p>'; return; }
     const roles = effectiveRoles(byId.get(state.active));
-    Object.entries(roles).forEach(([k, v]) => root.style.setProperty('--' + k, v));
-    root.innerHTML = `
-      <strong>${esc(byId.get(state.active).name)}</strong>
-      <div class="prev-row">
-        <button class="prev-primary">Primary</button>
-        <button class="prev-accent">Accent</button>
-        <span class="prev-chip">chip</span>
-      </div>
-      <div class="prev-card">Surface card · <span class="prev-muted">muted secondary text</span></div>
-      <p class="prev-muted" style="font-size:11px">${modeKey()} · ${esc(byId.get(state.active).name)}</p>`;
+    window.Preview.render(root, roles, modeKey(), S.args.use);
   }
 
   function renderAll() {
@@ -259,6 +250,8 @@
     renderAll(); status(`已载入历史方案 ${row.name}`);
   });
 
+  window.Preview.bind($('preview-root'));
+  window.Preview.onSwitch(() => { renderPreview(); });
   $('use-label').textContent = S.args.use;
   $('name').value = state.name;
   $('mode').value = state.mode;

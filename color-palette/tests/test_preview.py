@@ -1,0 +1,53 @@
+"""S4 preview tests: static contract + node smoke render."""
+
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+NODE = shutil.which("node")
+
+
+class PreviewTest(unittest.TestCase):
+    def test_four_templates_and_switch_hook(self):
+        js = (ROOT / "web" / "preview.js").read_text(encoding="utf-8")
+        for name in ("landing", "dashboard", "docs", "mobile"):
+            self.assertIn(f"'{name}'", js)
+        self.assertIn("pv-stress", js)
+        self.assertIn("pv-metrics", js)
+        self.assertIn("onSwitch", js)
+        self.assertIn("window.Preview", js)
+        for css_class in ("pv-landing", "pv-dash", "pv-docs", "pv-phone"):
+            self.assertIn(css_class, js)
+
+    def test_index_wires_all_scripts(self):
+        html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        for name in ("preview.js", "app.js", "style.css", "preview-root"):
+            self.assertIn(name, html)
+
+    def test_app_delegates_preview_rendering(self):
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("window.Preview.render", app)
+        self.assertIn("window.Preview.bind", app)
+
+    def test_narrow_screen_fallback(self):
+        css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        self.assertIn("@media (max-width:1100px)", css)
+
+    def test_preview_js_http_route(self):
+        source = (ROOT / "scripts" / "palette_picker.py").read_text(encoding="utf-8")
+        self.assertIn('"/preview.js"', source)
+
+    @unittest.skipUnless(NODE, "node not installed")
+    def test_node_smoke_render(self):
+        proc = subprocess.run([NODE, str(ROOT / "tests" / "preview_smoke.js")],
+                              capture_output=True, text=True, timeout=20, cwd=ROOT / "tests")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("preview smoke OK", proc.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
