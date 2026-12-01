@@ -166,7 +166,7 @@ class PreviewTest(unittest.TestCase):
         self.assertIn("min-height:32px", css)
         self.assertIn("min-height:44px", css)
         self.assertIn("min-width:min(260px, 100%)", css)
-        self.assertIn(".pal-tags{display:block;font-size:12px", css)
+        self.assertIn(".pal-tags{display:block;font-size:var(--text-md)", css)
 
     def test_motion_base_and_reduced_motion(self):
         css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
@@ -186,6 +186,18 @@ class PreviewTest(unittest.TestCase):
         for scattered in ("border-radius:5px", "border-radius:6px", "border-radius:7px",
                           "border-radius:9px", "border-radius:10px"):
             self.assertNotIn(scattered, css)
+
+    def test_pane_elevation_and_typography_scale(self):
+        css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        self.assertIn("box-shadow:0 1px 2px rgba(20,20,15,.03)", css)
+        for token in ("--text-xs:10px", "--text-sm:11px", "--text-md:12px",
+                      "--text-lg:15px", "--text-xl:23px", "--fw-medium:500"):
+            self.assertIn(token, css)
+        for sub_10 in ("font-size:8.5px", "font-size:9px", "font-size:9.5px", "font-size:10.5px"):
+            self.assertNotIn(sub_10, css)
+        self.assertNotIn("letter-spacing:-.01em", css)
+        self.assertNotIn("font-weight:700", css)
+        self.assertIn("minmax(0,1fr)", css)
 
 
 if __name__ == "__main__":
