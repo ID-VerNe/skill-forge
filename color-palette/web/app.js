@@ -10,6 +10,7 @@
   const state = {
     hue: null, tone: null, search: '',
     candidates: [], active: null,
+    lastSwapRole: 'bg',
     locks: {}, slots: {},            // paletteId -> {role: true} / {role: sourceId}
     tweaks: {}, brands: {}, previewRoles: {}, previewMeta: {},
     mode: S.args.mode || 'auto',
@@ -159,7 +160,7 @@
       <table class="role-table"><tbody id="role-rows">${roleRowsHtml(p)}</tbody></table>
       <div class="section-title">借用其他配色角色（锁定并替换）</div>
       <div class="swap">
-        <select id="swap-role">${ROLES.map(r => `<option value="${r}">${r}</option>`).join('')}</select>
+        <select id="swap-role">${ROLES.map(r => `<option value="${r}" ${state.lastSwapRole === r ? 'selected' : ''}>${r}</option>`).join('')}</select>
         <select id="swap-source" ${sources ? '' : 'disabled'}>
           <option value="">${sources ? '选择来源配色' : '先加第二个候选'}</option>${sources}
         </select>
@@ -304,17 +305,28 @@
   }
 
   function addCandidate(id) {
+    let activeChanged = false;
     if (state.candidates.includes(id)) {
       state.candidates = state.candidates.filter(x => x !== id);
-      if (state.active === id) state.active = state.candidates[0] || null;
+      if (state.active === id) {
+        state.active = state.candidates[0] || null;
+        activeChanged = true;
+      }
     } else {
       if (state.candidates.length >= 3) { status('最多 3 个候选，先移出一个。', 'error'); return; }
       state.candidates.push(id);
-      state.active = id;
+      if (!state.active) {
+        state.active = id;
+        activeChanged = true;
+      } else {
+        const added = byId.get(id);
+        status(`已将 ${added ? added.name : id} 加入候选对比（点击候选卡片可切换当前预览）。`);
+      }
     }
     // Newly activated palette needs a preview round-trip, otherwise the gate
     // (and its banner) never gets evaluated until a slider is touched.
-    renderAll(); requestPreview();
+    renderAll();
+    if (activeChanged) requestPreview();
   }
 
   $('search').addEventListener('input', e => { state.search = e.target.value; renderCards(); });
@@ -350,6 +362,7 @@
     }
     if (e.target.closest('#swap-go')) {
       const role = $('swap-role').value, src = $('swap-source').value;
+      state.lastSwapRole = role;
       if (!src) { status('先选来源配色。', 'error'); return; }
       slotMap(state.active)[role] = src;
       lockSet(state.active)[role] = true;
@@ -363,6 +376,9 @@
       state.slots[state.active] = {};
       renderAll(); requestPreview(); status('已清除换槽与相应锁定。'); return;
     }
+  });
+  $('role-panel').addEventListener('change', e => {
+    if (e.target.id === 'swap-role') state.lastSwapRole = e.target.value;
   });
   $('role-panel').addEventListener('input', e => {
     if (!state.active || !['tweak-l', 'tweak-h'].includes(e.target.id)) return;
@@ -398,6 +414,24 @@
   $('mode').addEventListener('change', e => {
     state.mode = e.target.value; clearTimeout(previewTimer); renderAll(); requestPreview();
   });
+
+  const resetAllBtn = $('reset-all');
+  if (resetAllBtn) {
+    resetAllBtn.addEventListener('click', () => {
+      clearTimeout(previewTimer);
+      state.hue = null; state.tone = null; state.search = '';
+      state.candidates = []; state.active = null;
+      state.locks = {}; state.slots = {};
+      state.tweaks = {}; state.brands = {};
+      state.previewRoles = {}; state.previewMeta = {};
+      state.lastSwapRole = 'bg';
+      $('search').value = '';
+      const overrideBox = $('gate-override');
+      if (overrideBox) overrideBox.checked = false;
+      renderAll();
+      status('已重置全部选择与微调。');
+    });
+  }
 
   const gateFocusBtn = $('gate-focus-roles');
   if (gateFocusBtn) {
