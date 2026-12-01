@@ -210,8 +210,8 @@ class Handler(BaseHTTPRequestHandler):
             self._html(html.encode("utf-8"))
         elif path == "/style.css":
             self._static("style.css", "text/css; charset=utf-8")
-        elif path == "/app.js":
-            self._static("app.js", "application/javascript; charset=utf-8")
+        elif path in ("/app.js", "/preview.js"):
+            self._static(path.lstrip("/"), "application/javascript; charset=utf-8")
         elif path == "/api/state":
             self._json(server.state)
         elif path == "/api/history":
