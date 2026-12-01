@@ -168,6 +168,13 @@ class PreviewTest(unittest.TestCase):
         self.assertIn("min-width:min(260px, 100%)", css)
         self.assertIn(".pal-tags{display:block;font-size:12px", css)
 
+    def test_motion_base_and_reduced_motion(self):
+        css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        self.assertIn("transition:border-color 120ms ease", css)
+        self.assertIn("@keyframes pvFadeIn", css)
+        self.assertIn("transform:scale(.985)", css)
+        self.assertIn("@media (prefers-reduced-motion:reduce)", css)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -206,3 +206,16 @@ code{font-size:10.5px;color:var(--dim)}
   padding:5px 10px;font-size:12px;cursor:pointer}
 .gate-action:hover{background:#FFF8DF}
 .gate-banner label{display:flex;gap:5px;align-items:center;cursor:pointer}
+
+/* ---- Motion base & reduced-motion ---- */
+.pal-card,.candidate,.statusbar,.chip,.lock,.pv-tab,button.primary,button.secondary,.gate-action,.tweaks button,.candidate header button{
+  transition:border-color 120ms ease,background-color 120ms ease,color 120ms ease,box-shadow 120ms ease,opacity 120ms ease,transform 80ms ease;
+}
+.swatch{transition:background-color 120ms ease}
+button:not(:disabled):active,.pal-card:active{transform:scale(.985)}
+@keyframes pvFadeIn{from{opacity:.65}to{opacity:1}}
+.pv-canvas{animation:pvFadeIn 140ms ease}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:1ms !important;animation-duration:1ms !important}
+  button:not(:disabled):active,.pal-card:active{transform:none}
+}
