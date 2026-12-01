@@ -4,7 +4,9 @@ Chrome parks a preconnect socket without sending a request. With a
 single-threaded, timeout-less server the accept loop sat inside that read
 forever: the page could not fetch its own CSS and /api/health timed out after
 3066 ms (measured against the shipped build, issue #87). These tests pin down
-the three properties that prevent it from coming back.
+the properties that prevent it from coming back, plus the two races that
+threading introduced: two selections writing the same directory, and the store
+being closed while a handler still queries it.
 """
 
 import json
@@ -77,8 +79,8 @@ class ConcurrencyTest(unittest.TestCase):
 
     def test_server_is_threaded_and_bounds_reads(self):
         # Guards against reverting either half of the fix: threads alone leave
-        # a wedged worker alive forever, a timeout alone still serialises
-        # keep-alive connections behind each other.
+        # a wedged worker alive forever, a timeout alone still serves one
+        # connection at a time, so a stalled upload blocks every other request.
         #
         # Asserted structurally on purpose. A behavioural version would have to
         # install its own short timeout to stay fast, and that version passes on

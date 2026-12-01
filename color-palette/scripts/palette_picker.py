@@ -267,9 +267,12 @@ class PickerServer(ThreadingHTTPServer):
         process exit while an idle preconnect is still parked. That also means
         the store can be closed while a handler is mid-query, which turns a
         cancelled page load into ProgrammingError on stderr. Only parsed
-        requests are counted, so a parked preconnect never delays the exit; a
-        local SQLite read finishes in microseconds and the bound is only there
-        so a genuinely stuck handler cannot hold the process open.
+        requests are counted, so a parked preconnect never delays the exit.
+
+        ``timeout`` is an upper bound on the wait, not a promise: a handler that
+        takes longer is simply cut off when the process exits. Local queries
+        finish in microseconds, so the distinction only matters for a client
+        that reads its response very slowly.
         """
         return self._idle.wait(timeout)
 
@@ -438,34 +441,42 @@ class Handler(BaseHTTPRequestHandler):
 
         Threads made two selections genuinely concurrent, and both would run
         write_exports() over the same directory: a client could end up with
-        selection.json from one palette and tokens.css from another. Holding the
-        lock for the whole write keeps the five files from one selection, and
-        the loser is told to go away rather than queue up behind it.
+        selection.json from one palette and tokens.css from another. Only the
+        write is serialised -- reading the body and deriving the tokens are pure
+        work, and holding the lock across a slow upload would fail an innocent
+        click with "another selection is being written" while nothing is being
+        written.
         """
         if server.pending_shutdown:
             self._json({"error": "picker is shutting down"}, 503)
             return
+        palette, fields = self._fields(server)
+        if palette is None:
+            return
+        selection = make_selection(
+            palette, fields["mode"], fields["name"], server.state["args"]["use"],
+            fields["brandHex"], fields["tweaks"], fields["locks"],
+            fields["slotSources"], server.state["palettes"])
+        gate = px.evaluate_gate(selection)
+        if not gate["ok"] and not fields["override"]:
+            self._json({"error": "contrast gate failed", "gate": gate}, 409)
+            return
+        selection["gateOverride"] = fields["override"]
+        selection["gate"] = gate
+        contrast = {
+            m: {"fgOnBg": v["fgOnBg"], "override": fields["override"]}
+            for m, v in selection["contrast"].items()
+        }
+
         if not server.select_lock.acquire(blocking=False):
             self._json({"error": "another selection is being written"}, 503)
             return
         try:
-            palette, fields = self._fields(server)
-            if palette is None:
+            # Checked inside the lock: another select may have finished between
+            # the check above and this acquire, and it must stay the only one.
+            if server.pending_shutdown:
+                self._json({"error": "picker is shutting down"}, 503)
                 return
-            selection = make_selection(
-                palette, fields["mode"], fields["name"], server.state["args"]["use"],
-                fields["brandHex"], fields["tweaks"], fields["locks"],
-                fields["slotSources"], server.state["palettes"])
-            gate = px.evaluate_gate(selection)
-            if not gate["ok"] and not fields["override"]:
-                self._json({"error": "contrast gate failed", "gate": gate}, 409)
-                return
-            selection["gateOverride"] = fields["override"]
-            selection["gate"] = gate
-            contrast = {
-                m: {"fgOnBg": v["fgOnBg"], "override": fields["override"]}
-                for m, v in selection["contrast"].items()
-            }
             try:
                 outputs = px.write_exports(server.out_dir, selection, gate)
                 path = server.out_dir / "selection.json"
@@ -545,6 +556,9 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("--brand must be a HEX colour like #0055FF")
     palettes = load_palettes()
     store = Store(args.db)
+    # Skipping the close is safe -- SQLite has already committed and the process
+    # is about to exit -- while closing under a live handler is not.
+    drained = True
     try:
         if args.no_ui:
             result = headless(args, palettes, store)
@@ -575,7 +589,7 @@ def main(argv: list[str] | None = None) -> int:
         server.server_close()
         # Workers outlive the listening socket; let them finish before the store
         # is closed underneath them.
-        server.drain()
+        drained = server.drain()
 
         if not server.result:
             print("no selection received", file=sys.stderr)
@@ -583,7 +597,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(server.result, ensure_ascii=False))
         return 0
     finally:
-        store.close()
+        if drained:
+            store.close()
 
 
 if __name__ == "__main__":
