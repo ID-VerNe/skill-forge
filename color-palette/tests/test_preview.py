@@ -121,6 +121,23 @@ class PreviewTest(unittest.TestCase):
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="gate-focus-roles"', html)
 
+    def test_terminology_localized_to_chinese(self):
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        for hue in ("aurora", "blue", "coral", "earth", "green", "lime",
+                    "multi", "neutral", "orange", "pink", "red", "teal", "violet"):
+            self.assertIn(f"{hue}:", app)
+        for tone in ("dark", "light", "mid"):
+            self.assertIn(f"{tone}:", app)
+        self.assertIn("MODE_LABELS", app)
+        self.assertIn("USE_LABELS", app)
+        self.assertIn("借用其他配色角色", app)
+        self.assertIn("微调亮度与色相（保持饱和度）", app)
+        self.assertIn("品牌主色", app)
+        self.assertIn("< 2 肉眼几乎无差", app)
+        pv = (ROOT / "web" / "preview.js").read_text(encoding="utf-8")
+        self.assertIn("可读性检查", pv)
+        self.assertNotIn("Stress test", pv)
+
 
 if __name__ == "__main__":
     unittest.main()

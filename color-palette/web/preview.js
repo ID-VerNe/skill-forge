@@ -104,7 +104,7 @@
     const mutedBg = contrast(roles['fg-muted'], roles.bg);
     const onP = contrast(roles['on-primary'], roles.primary);
     return `<div class="pv-stress">
-      <div class="pv-stress-title">Stress test <span>正文 / 表格 / 状态 / 对比度</span></div>
+      <div class="pv-stress-title">可读性检查 <span>正文 / 表格 / 状态 / 对比度</span></div>
       <p class="pv-stress-body">正文示例 The quick brown fox jumps over the lazy dog.
         <span class="pv-muted">次要文字 muted secondary line</span></p>
       <table class="pv-table"><thead><tr><th>Row</th><th>Value</th><th>State</th></tr></thead>
