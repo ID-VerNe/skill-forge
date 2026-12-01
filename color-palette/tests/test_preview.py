@@ -178,6 +178,15 @@ class PreviewTest(unittest.TestCase):
         self.assertIn("transform:scale(.985)", css)
         self.assertIn("@media (prefers-reduced-motion:reduce)", css)
 
+    def test_radius_tokens_and_concentric_mini(self):
+        css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        for token in ("--r-sm:4px", "--r-md:8px", "--r-lg:12px", "--r-pill:999px"):
+            self.assertIn(token, css)
+        self.assertIn("border-radius:calc(var(--r-md) - 7px)", css)
+        for scattered in ("border-radius:5px", "border-radius:6px", "border-radius:7px",
+                          "border-radius:9px", "border-radius:10px"):
+            self.assertNotIn(scattered, css)
+
 
 if __name__ == "__main__":
     unittest.main()
