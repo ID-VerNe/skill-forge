@@ -80,10 +80,14 @@ python scripts/palette_picker.py --no-ui --palette midnight-bloom --brand '#0055
 ### 对比度不达标时
 
 ```bash
+# 1) 降到 AA 契约（只放松正文 7:1 -> 4.5:1，会记录 gateStandard=AA）
+python scripts/palette_picker.py --no-ui --palette <slug> --contrast-standard AA
+
+# 2) 明知不达标仍要生成（记录 runs.override=1）
 python scripts/palette_picker.py --no-ui --palette <slug> --allow-weak-contrast
 ```
 
-交互模式则在黄标横幅勾选「我了解对比度不达标」。两种路径都会在 SQLite `runs.override=1` 留痕。
+交互模式则在黄标横幅勾选「我了解对比度不达标」，或点「改为 AA 标准」按钮（仅当失败项能在 4.5:1 达标时出现）。三种路径都留痕：`AA` 记 `gateStandard`，override 记 `runs.override=1`。
 
 ## 5 种产物
 

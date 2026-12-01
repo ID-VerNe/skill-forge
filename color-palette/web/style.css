@@ -54,7 +54,7 @@ button.secondary:hover{border-color:var(--faint);color:var(--ink)}
 .pal-card.active{background:#F4F4EE}
 .pal-head{display:flex;justify-content:space-between;font-size:var(--text-md);margin-bottom:6px}
 .pal-head em{font-style:normal;color:var(--faint);font-size:var(--text-sm)}
-.mini{display:flex;height:14px;border-radius:calc(var(--r-md) - 7px);overflow:hidden}
+.mini{display:flex;height:14px;border-radius:calc(var(--r-md) - 8px);overflow:hidden}
 .mini i{flex:1}
 .pal-tags{display:block;font-size:var(--text-md);color:var(--dim);margin-top:6px}
 .candidate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
@@ -209,9 +209,16 @@ code{font-size:var(--text-xs);color:var(--dim)}
 .gate-tech{display:block;font-size:var(--text-sm);color:#8A6B16;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;margin-top:0;text-box:trim-both cap alphabetic}
 .gate-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .gate-action{border:1px solid #C9A93B;background:#FFFDF5;color:#5C4300;border-radius:var(--r-sm);
-  padding:5px 10px;font-size:var(--text-md);cursor:pointer}
+  padding:5px 10px;font-size:var(--text-md);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;min-height:32px}
 .gate-action:hover{background:#FFF8DF}
 .gate-banner label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.std-chip{border:1px solid var(--line);background:#fff;color:var(--dim);border-radius:var(--r-pill);
+  padding:5px 12px;font-size:var(--text-md);cursor:pointer;margin:0 0 10px;
+  display:inline-flex;align-items:center;min-height:32px}
+.std-chip:hover{border-color:var(--faint);color:var(--ink)}
+.std-chip[hidden]{display:none}
+.std-chip.aa{border-color:#C9A93B;background:#FFFDF5;color:#5C4300}
 
 /* ---- Motion base & reduced-motion ---- */
 .pal-card,.candidate,.statusbar,.chip,.lock,.pv-tab,.pv-btn,button.primary,button.secondary,.gate-action,.tweaks button,.swap button,.candidate header button{

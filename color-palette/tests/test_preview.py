@@ -68,7 +68,7 @@ class PreviewTest(unittest.TestCase):
         self.assertIn("refreshRoleTable(); renderPreview();", app)
         self.assertIn('id="role-rows"', app)
         # response path must NOT rebuild the whole panel (would kill slider DOM)
-        resp = app.split("state.previewMeta[state.active] = { mode: state.mode, data };", 1)[1]
+        resp = app.split("standard: state.standard, data", 1)[1]
         self.assertNotIn("renderCandidates()", resp.split("const note", 1)[0])
 
     def test_409_gate_writeback_is_identity_safe(self):
@@ -77,8 +77,9 @@ class PreviewTest(unittest.TestCase):
         # capture identity before await, and never assume the cached meta had data
         self.assertIn("const pid = state.active;", confirm)
         self.assertIn("const md = state.mode;", confirm)
-        # reuse cached payload only when it belongs to the same mode
-        self.assertIn("(prev && prev.mode === md ? prev.data : {})", confirm)
+        self.assertIn("const std = state.standard;", confirm)
+        # reuse cached payload only when it belongs to the same mode + standard
+        self.assertIn("(prev && prev.mode === md && prev.standard === std", confirm)
         self.assertIn("if (pid === state.active) renderGateBanner();", confirm)
         # tweakNote must tolerate a gate-only payload (no deltaE)
         self.assertIn("(d.deltaE || []).length", app)
@@ -178,11 +179,48 @@ class PreviewTest(unittest.TestCase):
         self.assertIn("transform:scale(.985)", css)
         self.assertIn("@media (prefers-reduced-motion:reduce)", css)
 
+    def test_gate_action_meets_desktop_touch_target(self):
+        css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        rule = css.split(".gate-action{border:1px solid #C9A93B", 1)[1].split("}", 1)[0]
+        self.assertIn("min-height:32px", rule)
+        self.assertIn("align-items:center", rule)
+        chip = css.split(".std-chip{", 1)[1].split("}", 1)[0]
+        self.assertIn("min-height:32px", chip)
+
+    def test_contrast_standard_switch_is_explicit(self):
+        html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="gate-standard"', html)
+        preview_section = html.split('id="preview-pane"', 1)[1]
+        self.assertIn('id="gate-standard"', preview_section)
+
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("standard: 'AAA',", app)
+        self.assertIn("const AA_BODY_MIN = 4.5;", app)
+        self.assertIn("function aaWouldPass(gate)", app)
+        self.assertIn("function renderStandardChip()", app)
+        # both write paths carry the contract, and reset restores the default
+        self.assertIn("standard: state.standard,",
+                      app.split("const body = {", 1)[1].split("};", 1)[0])
+        self.assertIn("standard: state.standard,",
+                      app.split("const payload = {", 1)[1].split("};", 1)[0])
+        self.assertIn("state.standard = 'AAA';", app)
+        self.assertIn("meta.standard === state.standard", app)
+
+        # The AA switch may only be offered for the one metric AA relaxes.
+        guard = app.split("function aaWouldPass(gate)", 1)[1].split("\n  }", 1)[0]
+        self.assertIn("f.metric === 'fgOnBg'", guard)
+        self.assertIn("f.actual >= AA_BODY_MIN", guard)
+        chip = app.split("function renderStandardChip()", 1)[1].split(
+            "function renderGateBanner()", 1)[0]
+        self.assertIn("4.5:1", chip)
+        self.assertIn("7:1", chip)
+
     def test_radius_tokens_and_concentric_mini(self):
         css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
         for token in ("--r-sm:4px", "--r-md:8px", "--r-lg:12px", "--r-pill:999px"):
             self.assertIn(token, css)
-        self.assertIn("border-radius:calc(var(--r-md) - 7px)", css)
+        self.assertIn("border-radius:calc(var(--r-md) - 8px)", css)
+        self.assertNotIn("calc(var(--r-md) - 7px)", css)
         for scattered in ("border-radius:5px", "border-radius:6px", "border-radius:7px",
                           "border-radius:9px", "border-radius:10px"):
             self.assertNotIn(scattered, css)

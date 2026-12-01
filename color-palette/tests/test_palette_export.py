@@ -52,6 +52,54 @@ class GateTest(unittest.TestCase):
         self.assertEqual(set(gate["measurements"]), {"light"})
 
 
+class ContrastStandardTest(unittest.TestCase):
+    """AA relaxes body text on canvas only, and never silently."""
+
+    def _borderline(self):
+        """A selection whose light fg sits between the AA and AAA body floors."""
+        sel = sample_selection("light")
+        light = sel["tokens"]["light"]
+        # #6B6B6B on white measures 5.33:1 -- passes AA (4.5), fails AAA (7.0).
+        light["fg"] = "#6B6B6B"
+        actual = ep.contrast(ep.hex_to_rgb01("#6B6B6B"),
+                             ep.hex_to_rgb01(light["bg"]))
+        self.assertGreaterEqual(actual, px.AA_BODY_CONTRAST)
+        self.assertLess(actual, ep.MIN_FG_CONTRAST)
+        return sel
+
+    def test_aaa_is_the_default_and_still_fails_the_borderline_case(self):
+        gate = px.evaluate_gate(self._borderline())
+        self.assertEqual(gate["standard"], "AAA")
+        self.assertFalse(gate["ok"])
+        fail = [f for f in gate["failures"] if f["metric"] == "fgOnBg"]
+        self.assertEqual(len(fail), 1)
+        self.assertEqual(fail[0]["min"], ep.MIN_FG_CONTRAST)
+
+    def test_aa_clears_the_borderline_case_and_reports_its_standard(self):
+        gate = px.evaluate_gate(self._borderline(), "AA")
+        self.assertEqual(gate["standard"], "AA")
+        self.assertTrue(gate["ok"], gate["failures"])
+
+    def test_aa_relaxes_nothing_but_the_body_metric(self):
+        self.assertEqual(
+            set(px.thresholds_for("AAA")), set(px.thresholds_for("AA")))
+        for metric, minimum in px.thresholds_for("AAA").items():
+            expected = (px.AA_BODY_CONTRAST if metric == "fgOnBg" else minimum)
+            self.assertEqual(px.thresholds_for("AA")[metric], expected, metric)
+        self.assertEqual(px.thresholds_for("AAA"), dict(ep.THRESHOLDS))
+
+    def test_aa_cannot_rescue_a_case_below_its_own_floor(self):
+        sel = sample_selection("light")
+        sel["tokens"]["light"]["fg"] = sel["tokens"]["light"]["bg"]  # 1:1
+        self.assertFalse(px.evaluate_gate(sel, "AA")["ok"])
+
+    def test_unknown_standard_raises_instead_of_falling_back(self):
+        for bad in ("aa", "AAA ", "", "WCAG", 4.5):
+            with self.assertRaises(ValueError):
+                px.normalize_standard(bad)
+        self.assertEqual(px.normalize_standard(None), "AAA")
+
+
 class ExportFormatTest(unittest.TestCase):
     def setUp(self):
         self.selection = sample_selection()
@@ -212,7 +260,8 @@ class GateHttpTest(unittest.TestCase):
             {"mode": "light", "metric": "fgOnBg", "actual": 2.0,
              "min": 7.0, "detail": "light fgOnBg 2.0:1 < 7.0:1"}]}
         orig = px.evaluate_gate
-        px.evaluate_gate = lambda _sel: dict(fail_gate)
+        # The gate is now standard-aware, so the stub must accept the second arg.
+        px.evaluate_gate = lambda _sel, _standard="AAA": dict(fail_gate)
         try:
             for override, expect in ((False, 409), (True, 200)):
                 with tempfile.TemporaryDirectory() as tmp:
@@ -239,6 +288,53 @@ class GateHttpTest(unittest.TestCase):
                             self.assertEqual(runs[0]["override"], 1)
         finally:
             px.evaluate_gate = orig
+
+    def test_contrast_standard_is_honoured_and_recorded(self):
+        """AA must reach the gate, the export and the DB record."""
+        from picker_store import Store
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "picker.db")
+            state = {"palettes": pp.load_palettes(),
+                     "args": {"use": "docs", "mode": "auto", "name": "t", "brand": None}}
+            out = Path(tmp) / "out"
+            server = pp.PickerServer(("127.0.0.1", 0), pp.Handler, state, store, out)
+            url = f"http://127.0.0.1:{server.server_port}"
+            with serving(server, store.close):
+                status, data = self._post(
+                    url + "/api/preview", {"paletteId": "01", "standard": "AA"})
+                self.assertEqual(status, 200, data)
+                self.assertEqual(data["gate"]["standard"], "AA")
+
+                status, data = self._post(
+                    url + "/api/select",
+                    {"paletteId": "01", "mode": "pair", "name": "aa", "standard": "AA"})
+                self.assertEqual(status, 200, data)
+                self.assertEqual(data["gate"]["standard"], "AA")
+                scheme_id = data["schemeId"]
+
+                stored = store.get_scheme(scheme_id)
+            selection = json.loads((out / "selection.json").read_text(encoding="utf-8"))
+            self.assertEqual(selection["gateStandard"], "AA")
+            self.assertEqual(selection["gate"]["standard"], "AA")
+            css = (out / "tokens.css").read_text(encoding="utf-8")
+            self.assertIn("contrast AA", css)
+            self.assertEqual(stored["payload"]["gateStandard"], "AA")
+            self.assertEqual(stored["payload"]["gate"]["standard"], "AA")
+
+    def test_unknown_standard_is_rejected_by_http(self):
+        from picker_store import Store
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "picker.db")
+            state = {"palettes": pp.load_palettes(),
+                     "args": {"use": "docs", "mode": "auto", "name": "t", "brand": None}}
+            server = pp.PickerServer(("127.0.0.1", 0), pp.Handler, state,
+                                     store, Path(tmp) / "out")
+            url = f"http://127.0.0.1:{server.server_port}"
+            with serving(server, store.close):
+                status, data = self._post(
+                    url + "/api/preview", {"paletteId": "01", "standard": "aa"})
+                self.assertEqual(status, 400, data)
+                self.assertIn("standard", data["error"])
 
     def test_preview_reports_gate(self):
         from picker_store import Store
