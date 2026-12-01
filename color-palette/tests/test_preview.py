@@ -138,6 +138,20 @@ class PreviewTest(unittest.TestCase):
         self.assertIn("可读性检查", pv)
         self.assertNotIn("Stress test", pv)
 
+    def test_p1_guidance_live_regions_and_focus_visible(self):
+        html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="status" aria-live="polite"', html)
+        self.assertIn('id="gate-banner" class="gate-banner" role="alert"', html)
+        for step in ("① 筛选", "② 比较", "③ 预览与导出"):
+            self.assertIn(step, html)
+        self.assertIn('id="confirm" class="primary" disabled>先选配色', html)
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("function updateConfirmButton()", app)
+        self.assertIn("updateConfirmButton();", app)
+        css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        self.assertIn("\n:focus-visible{", css)
+        self.assertIn("button.primary:disabled", css)
+
 
 if __name__ == "__main__":
     unittest.main()

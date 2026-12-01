@@ -289,10 +289,18 @@
     }, 120);
   }
 
+  function updateConfirmButton() {
+    const btn = $('confirm');
+    if (!btn) return;
+    const hasActive = !!state.active;
+    btn.disabled = !hasActive;
+    btn.textContent = hasActive ? '确认并生成' : '先选配色';
+  }
+
   function renderAll() {
     if (!['auto', 'pair', 'light', 'dark'].includes(state.mode)) state.mode = 'auto';
     ensureActive();
-    renderChips(); renderCards(); renderCandidates(); renderPreview(); renderGateBanner();
+    renderChips(); renderCards(); renderCandidates(); renderPreview(); renderGateBanner(); updateConfirmButton();
   }
 
   function addCandidate(id) {
@@ -454,7 +462,7 @@
       status(`已写入 5 格式 · ${data.outputs.join(' / ')} · scheme #${data.schemeId} · 服务即将退出`, 'ok');
     } catch (err) {
       status(`请求失败：${err.message}`, 'error');
-    } finally { btn.disabled = false; }
+    } finally { updateConfirmButton(); }
   });
 
   async function loadHistory() {

@@ -6,6 +6,7 @@
 body{margin:0;background:var(--page);color:var(--ink);
      font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 button,input,select{font:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .topbar{height:60px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line);
         display:flex;align-items:center;justify-content:space-between;gap:20px}
 .brand{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
@@ -19,6 +20,7 @@ button,input,select{font:inherit}
 button.primary{background:var(--accent);color:#fff;border:1px solid var(--accent);
         border-radius:8px;padding:8px 14px;cursor:pointer}
 button.primary:hover{opacity:.85}
+button.primary:disabled{background:#E4E4DC;border-color:#E4E4DC;color:var(--dim);cursor:not-allowed;opacity:1}
 .statusbar{padding:7px 20px;font-size:12px;color:var(--dim);background:#F0F0EA;
         border-bottom:1px solid var(--line)}
 .statusbar.ok{color:#1F7B4C}
