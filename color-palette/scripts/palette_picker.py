@@ -141,12 +141,43 @@ def resolve(palette: dict, mode: str, tweaks: dict | None,
     return tokens, contrast, delta_e, clamped
 
 
+def apply_slot_sources(tokens: dict, slot_sources: dict,
+                       lookup: dict) -> dict:
+    """Overlay roles borrowed from other palettes (S3 slot swapping).
+
+    Mirrors the browser's effectiveRoles(): only the named role is replaced,
+    with no cascade to paired roles. Contrast must be recomputed afterwards.
+    """
+    if not slot_sources:
+        return tokens
+    out = {m: dict(roles) for m, roles in tokens.items()}
+    for mode, roles in out.items():
+        for role, src_id in slot_sources.items():
+            src = lookup.get(src_id)
+            if not src or role not in roles:
+                continue
+            src_roles = ((src.get("tokens") or {}).get(mode) or {}).get("roles") or {}
+            if role in src_roles:
+                roles[role] = src_roles[role]
+    return out
+
+
 def make_selection(palette: dict, mode: str, name: str, use: str,
                    brand: str | None = None, tweaks: dict | None = None,
                    locks: list[str] | None = None,
-                   slot_sources: dict | None = None) -> dict[str, Any]:
-    """Build the contract shared by UI and headless modes."""
+                   slot_sources: dict | None = None,
+                   palettes: list[dict] | None = None) -> dict[str, Any]:
+    """Build the contract shared by UI and headless modes.
+
+    ``palettes`` is needed to resolve borrowed roles in ``slot_sources``; when
+    omitted the overlay is skipped (headless callers pass the full library).
+    """
     tokens, contrast, delta_e, clamped = resolve(palette, mode, tweaks, brand)
+    if slot_sources and palettes:
+        lookup = {p["id"]: p for p in palettes}
+        tokens = apply_slot_sources(tokens, slot_sources, lookup)
+        contrast = {m: ep.measured_contrast({"roles": r})
+                    for m, r in tokens.items()}
     return {
         "schemaVersion": 1,
         "name": name,
@@ -302,6 +333,11 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 self._json({"error": str(exc)}, 400)
                 return
+            if fields["slotSources"]:
+                lookup = {p["id"]: p for p in server.state["palettes"]}
+                tokens = apply_slot_sources(tokens, fields["slotSources"], lookup)
+                contrast = {m: ep.measured_contrast({"roles": r})
+                            for m, r in tokens.items()}
             sel_probe = {"tokens": tokens}
             gate = px.evaluate_gate(sel_probe)
             self._json({"roles": tokens, "contrast": contrast,
@@ -313,7 +349,7 @@ class Handler(BaseHTTPRequestHandler):
         selection = make_selection(
             palette, fields["mode"], fields["name"], server.state["args"]["use"],
             fields["brandHex"], fields["tweaks"], fields["locks"],
-            fields["slotSources"])
+            fields["slotSources"], server.state["palettes"])
         gate = px.evaluate_gate(selection)
         if not gate["ok"] and not fields["override"]:
             self._json({"error": "contrast gate failed", "gate": gate}, 409)
@@ -350,7 +386,8 @@ def headless(args: argparse.Namespace, palettes: list[dict], store: Store) -> di
     if palette is None:
         raise SystemExit(f"unknown palette: {args.palette}")
     mode = args.mode if args.mode != "auto" else palette["preferredMode"]
-    selection = make_selection(palette, mode, args.name, args.use, args.brand)
+    selection = make_selection(palette, mode, args.name, args.use,
+                               args.brand, palettes=palettes)
     gate = px.evaluate_gate(selection)
     override = bool(getattr(args, "allow_weak_contrast", False))
     if not gate["ok"] and not override:
