@@ -111,6 +111,16 @@ class PreviewTest(unittest.TestCase):
         self.assertIn(".pal-card:focus-visible", css)
         self.assertIn("margin:0", css.split(".pal-card{", 1)[1].split("}", 1)[0])
 
+    def test_gate_failures_use_human_readable_chinese_copy(self):
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        for metric in ("fgOnBg", "mutedOnBg", "onPrimary", "onAccent", "primaryOnBg"):
+            self.assertIn(f"{metric}:", app)
+        self.assertIn("function formatGateFailure(f)", app)
+        self.assertIn("gate-tech", app)
+        self.assertIn("gate-focus-roles", app)
+        html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="gate-focus-roles"', html)
+
 
 if __name__ == "__main__":
     unittest.main()
