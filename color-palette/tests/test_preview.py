@@ -196,6 +196,8 @@ class PreviewTest(unittest.TestCase):
         for sub_10 in ("font-size:8.5px", "font-size:9px", "font-size:9.5px", "font-size:10.5px"):
             self.assertNotIn(sub_10, css)
         self.assertNotIn("letter-spacing:-.01em", css)
+        self.assertNotIn("font-weight:700", css)
+        self.assertIn("minmax(0,1fr)", css)
 
 
 if __name__ == "__main__":
