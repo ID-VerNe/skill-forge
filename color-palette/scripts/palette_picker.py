@@ -68,7 +68,8 @@ def normalize_body(body: dict, palette: dict, cli_args: dict) -> dict:
 
     # S5: tweaks are exactly the two exposed sliders. Anything else
     # (role keys, chroma, NaN) is rejected rather than silently ignored.
-    tweaks = body.get("tweaks") or {}
+    tweaks = body.get("tweaks")
+    tweaks = {} if tweaks is None else tweaks
     if not isinstance(tweaks, dict) or not all(
             k in ("lightness", "hue") and not isinstance(v, bool)
             and isinstance(v, (int, float)) and math.isfinite(v)

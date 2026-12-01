@@ -46,7 +46,23 @@ class PreviewTest(unittest.TestCase):
         app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
         clear = app.split("closest('#brand-clear')", 1)[1].split("});", 1)[0]
         self.assertIn("delete state.brands", clear)
+        self.assertIn("delete state.previewMeta", clear)
+        self.assertIn("delete state.previewRoles", clear)
         self.assertIn("renderAll()", clear)
+
+    def test_preview_response_syncs_role_table(self):
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("function refreshRoleTable()", app)
+        self.assertIn("refreshRoleTable(); renderPreview();", app)
+        self.assertIn('id="role-rows"', app)
+        # response path must NOT rebuild the whole panel (would kill slider DOM)
+        resp = app.split("state.previewMeta[state.active] = { mode: state.mode, data };", 1)[1]
+        self.assertNotIn("renderCandidates()", resp.split("const note", 1)[0])
+
+    def test_tweak_note_checks_state_mode(self):
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        note = app.split("function tweakNote()", 1)[1].split("}", 1)[0]
+        self.assertIn("meta.mode !== state.mode", note)
 
     def test_preview_js_http_route(self):
         source = (ROOT / "scripts" / "palette_picker.py").read_text(encoding="utf-8")

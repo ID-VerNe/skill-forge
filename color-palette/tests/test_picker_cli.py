@@ -126,6 +126,14 @@ class BodyValidationTest(unittest.TestCase):
         with self.assertRaises(pp.BadRequest):
             self.normalise(tweaks={"hue": False})
 
+    def test_rejects_falsy_non_dict_tweaks(self):
+        for bad in (0, [], "x"):
+            with self.assertRaises(pp.BadRequest):
+                self.normalise(tweaks=bad)
+
+    def test_absent_tweaks_defaults_to_empty(self):
+        self.assertEqual(self.normalise()["tweaks"], {})
+
     def test_rejects_role_keyed_and_chroma_tweaks(self):
         with self.assertRaises(pp.BadRequest):
             self.normalise(tweaks={"bg": 3})

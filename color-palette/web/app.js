@@ -84,6 +84,27 @@
     }).join('') || '<p class="hint">没有匹配的配色，清掉筛选条件试试。</p>';
   }
 
+  function roleRowsHtml(p) {
+    const roles = effectiveRoles(p);
+    const slots = slotMap(p.id);
+    const locks = lockSet(p.id);
+    return ROLES.map(role => {
+      const sourceId = slots[role];
+      const from = sourceId && sourceId !== p.id
+        ? `<span class="overridden">← ${esc(byId.get(sourceId).name)}</span>` : '';
+      return `<tr><td>${role}</td>
+        <td><span class="swatch" style="background:${roles[role]}"></span><code>${roles[role]}</code> ${from}</td>
+        <td><button class="lock ${locks[role] ? 'on' : ''}" data-lock="${role}">${locks[role] ? '已锁' : '锁定'}</button></td></tr>`;
+    }).join('');
+  }
+
+  // Refresh only the role table rows so slider/color inputs keep DOM identity.
+  function refreshRoleTable() {
+    const box = $('role-rows');
+    const p = state.active && byId.get(state.active);
+    if (box && p) box.innerHTML = roleRowsHtml(p);
+  }
+
   function renderCandidates() {
     $('candidate-count').textContent = `${state.candidates.length}/3`;
     if (!state.candidates.length) {
@@ -102,23 +123,12 @@
       }).join('') + '</div>';
 
     const p = byId.get(state.active);
-    const roles = effectiveRoles(p);
-    const slots = slotMap(p.id);
-    const locks = lockSet(p.id);
-    const rows = ROLES.map(role => {
-      const sourceId = slots[role];
-      const from = sourceId && sourceId !== p.id
-        ? `<span class="overridden">← ${esc(byId.get(sourceId).name)}</span>` : '';
-      return `<tr><td>${role}</td>
-        <td><span class="swatch" style="background:${roles[role]}"></span><code>${roles[role]}</code> ${from}</td>
-        <td><button class="lock ${locks[role] ? 'on' : ''}" data-lock="${role}">${locks[role] ? '已锁' : '锁定'}</button></td></tr>`;
-    }).join('');
     const sources = state.candidates.filter(id => id !== state.active)
       .map(id => `<option value="${id}">${esc(byId.get(id).name)}</option>`).join('');
 
     $('role-panel').innerHTML = `
       <div class="section-title">${esc(p.name)} · ${modeKey()} 角色</div>
-      <table class="role-table"><tbody>${rows}</tbody></table>
+      <table class="role-table"><tbody id="role-rows">${roleRowsHtml(p)}</tbody></table>
       <div class="section-title">锁槽换槽</div>
       <div class="swap">
         <select id="swap-role">${ROLES.map(r => `<option value="${r}">${r}</option>`).join('')}</select>
@@ -154,7 +164,7 @@
 
   function tweakNote() {
     const meta = state.active && state.previewMeta[state.active];
-    if (!meta || meta.mode !== modeKey()) return '未应用微调。';
+    if (!meta || meta.mode !== state.mode) return '未应用微调。';
     const d = meta.data;
     const de = d.deltaE.length
       ? ' ΔEok ' + d.deltaE.join(' / ') : '';
@@ -182,7 +192,7 @@
         if (token !== state.active + '|' + state.mode) return;  // stale response
         state.previewRoles[state.active] = data.roles;
         state.previewMeta[state.active] = { mode: state.mode, data };
-        renderPreview();
+        refreshRoleTable(); renderPreview();
         const note = $('tweak-note');
         if (note) note.textContent = tweakNote();
       } catch (err) { status(`预览失败：${err.message}`, 'error'); }
@@ -278,6 +288,7 @@
     if (e.target.closest('#brand-clear')) {
       delete state.brands[state.active];
       delete state.previewMeta[state.active];
+      delete state.previewRoles[state.active];
       renderAll(); requestPreview(); status('已清除品牌色。');
     }
   });
