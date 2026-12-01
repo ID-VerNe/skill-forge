@@ -134,15 +134,24 @@ class E2ETest(unittest.TestCase):
         blocker = (
             "import sys\n"
             "class _Block:\n"
-            "    def find_module(self, name, path=None):\n"
-            "        if name == 'PIL' or name.startswith('PIL.'): return self\n"
-            "    def load_module(self, name): raise ImportError('PIL blocked')\n"
+            "    def find_spec(self, fullname, path=None, target=None):\n"
+            "        if fullname == 'PIL' or fullname.startswith('PIL.'):\n"
+            "            raise ImportError('PIL blocked')\n"
             "sys.meta_path.insert(0, _Block())\n"
         )
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "sitecustomize.py").write_text(blocker, encoding="utf-8")
             env = dict(os.environ)
             env["PYTHONPATH"] = d
+            # Self-check: the blocker must actually prevent importing PIL,
+            # otherwise this test is a false positive.
+            self_check = "import PIL; print('PIL_LEAKED')"
+            r0 = subprocess.run([sys.executable, "-c", self_check],
+                                capture_output=True, text=True, timeout=20, env=env)
+            self.assertNotIn("PIL_LEAKED", r0.stdout,
+                             "PIL blocker is ineffective; test is invalid")
+            self.assertNotEqual(r0.returncode, 0, "PIL blocker did not block")
+
             code = ("import sys; sys.path.insert(0, r'%s'); "
                     "import palette_picker, palette_export, colour_ops; "
                     "print('OK')" % SCRIPTS)
