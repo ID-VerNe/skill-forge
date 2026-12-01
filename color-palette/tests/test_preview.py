@@ -42,6 +42,12 @@ class PreviewTest(unittest.TestCase):
         self.assertIn("stale response", app)
         self.assertIn("previewMeta", app)
 
+    def test_brand_clear_rerenders_color_input(self):
+        app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        clear = app.split("closest('#brand-clear')", 1)[1].split("});", 1)[0]
+        self.assertIn("delete state.brands", clear)
+        self.assertIn("renderAll()", clear)
+
     def test_preview_js_http_route(self):
         source = (ROOT / "scripts" / "palette_picker.py").read_text(encoding="utf-8")
         self.assertIn('"/preview.js"', source)

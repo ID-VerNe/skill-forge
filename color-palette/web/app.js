@@ -277,7 +277,8 @@
     }
     if (e.target.closest('#brand-clear')) {
       delete state.brands[state.active];
-      requestPreview(); status('已清除品牌色。');
+      delete state.previewMeta[state.active];
+      renderAll(); requestPreview(); status('已清除品牌色。');
     }
   });
 

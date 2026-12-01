@@ -70,8 +70,9 @@ def normalize_body(body: dict, palette: dict, cli_args: dict) -> dict:
     # (role keys, chroma, NaN) is rejected rather than silently ignored.
     tweaks = body.get("tweaks") or {}
     if not isinstance(tweaks, dict) or not all(
-            k in ("lightness", "hue") and isinstance(v, (int, float))
-            and math.isfinite(v) for k, v in tweaks.items()):
+            k in ("lightness", "hue") and not isinstance(v, bool)
+            and isinstance(v, (int, float)) and math.isfinite(v)
+            for k, v in tweaks.items()):
         raise BadRequest("tweaks only accept finite numbers for lightness and hue")
     if abs(tweaks.get("lightness", 0)) > colour_ops.MAX_L_DELTA:
         raise BadRequest(f"lightness must be within +/-{colour_ops.MAX_L_DELTA}")
@@ -155,6 +156,7 @@ def make_selection(palette: dict, mode: str, name: str, use: str,
         "tweaks": tweaks or {},
         "brand": {"hex": brand, "applied": bool(brand)} if brand else None,
         "deltaE": delta_e,
+        "deltaEMethod": "oklab-euclidean",
         "gamutClamped": clamped,
         "tokens": tokens,
         "contrast": contrast,
@@ -291,10 +293,15 @@ class Handler(BaseHTTPRequestHandler):
         if palette is None:
             return
         if endpoint == "/api/preview":
-            tokens, contrast, delta_e, clamped = resolve(
-                palette, fields["mode"], fields["tweaks"], fields["brandHex"])
+            try:
+                tokens, contrast, delta_e, clamped = resolve(
+                    palette, fields["mode"], fields["tweaks"], fields["brandHex"])
+            except ValueError as exc:
+                self._json({"error": str(exc)}, 400)
+                return
             self._json({"roles": tokens, "contrast": contrast,
-                        "deltaE": delta_e, "gamutClamped": clamped})
+                        "deltaE": delta_e, "deltaEMethod": "oklab-euclidean",
+                        "gamutClamped": clamped})
             return
 
         selection = make_selection(

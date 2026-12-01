@@ -116,6 +116,15 @@ class BodyValidationTest(unittest.TestCase):
     def test_rejects_non_finite_tweaks(self):
         with self.assertRaises(pp.BadRequest):
             self.normalise(tweaks={"lightness": float("nan")})
+        with self.assertRaises(pp.BadRequest):
+            self.normalise(tweaks={"hue": float("inf")})
+
+    def test_rejects_bool_tweaks(self):
+        # bool subclasses int in Python; True must not be treated as +1.
+        with self.assertRaises(pp.BadRequest):
+            self.normalise(tweaks={"lightness": True})
+        with self.assertRaises(pp.BadRequest):
+            self.normalise(tweaks={"hue": False})
 
     def test_rejects_role_keyed_and_chroma_tweaks(self):
         with self.assertRaises(pp.BadRequest):
@@ -291,6 +300,7 @@ class TweakApiTest(unittest.TestCase):
                     preview = json.loads(r.read())
                 self.assertEqual(set(preview["roles"]), {"light", "dark"})
                 self.assertEqual(len(preview["deltaE"]), 5)
+                self.assertEqual(preview["deltaEMethod"], "oklab-euclidean")
                 self.assertIsInstance(preview["gamutClamped"], bool)
                 base = by_id = next(p for p in state["palettes"] if p["id"] == "07")
                 self.assertNotEqual(preview["roles"]["light"]["primary"],
@@ -309,6 +319,7 @@ class TweakApiTest(unittest.TestCase):
                 self.assertEqual(selection["tweaks"], {"lightness": 8, "hue": 12})
                 self.assertEqual(selection["brand"]["hex"], "#0055FF")
                 self.assertEqual(selection["deltaE"], preview["deltaE"])
+                self.assertEqual(selection["deltaEMethod"], "oklab-euclidean")
                 self.assertEqual(selection["tokens"], preview["roles"])
             finally:
                 server.server_close()
