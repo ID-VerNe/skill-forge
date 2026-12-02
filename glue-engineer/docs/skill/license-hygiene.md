@@ -21,7 +21,7 @@
 许可判断
   ├─ 许可允许复制（MIT / Apache-2.0 / BSD）且复制成本低
   │    → copy / port：保留上游版权头 + NOTICE + 修改声明
-  ├─ GPL / AGPL（目标不是同等 copyleft）/ 无 license / 商业许可（合同未授权）
+  ├─ GPL / AGPL（目标非同等 copyleft，定义见「兼容性判定」）/ 无 license / 商业许可（合同未授权）
   │    → clean-room 重写（reference_only）；完全不可用则 avoid
   └─ 不确定
        → 按不可复制处理（reference_only），不要赌
@@ -31,7 +31,11 @@
 
 ### 兼容性判定
 
-兼容性不是凭印象。先查 `polyglot/deep/license.py` 的 SPDX 矩阵（对已录入库也可用 `python -m polyglot cap-match`）；矩阵没有记录时按「不确定 → `reference_only`」。至少记住这几条：
+兼容性不是凭印象。兼容判定以 `polyglot/deep/license.py` 的 SPDX 矩阵与下方组合表为准；`python -m polyglot cap-match` 只展示注册表登记的许可证字段，可作辅助信号，不代替兼容判定。矩阵没有记录时按「不确定 → `reference_only`」。
+
+**「同等 copyleft」定义**：仅当 `source_license` 与 `target_license` 为同一 SPDX 标识，或上游许可证文本明确允许按目标版本升级 / 合并（如 `GPL-2.0-or-later → GPL-3.0`）时成立。`GPL-2.0-only ↔ GPL-3.0`、`AGPL-3.0 ↔ GPL-3.0` 均不属同等，按不兼容。
+
+至少记住这几条：
 
 | 上游 → 目标 | 判定 |
 |---|---|
@@ -41,7 +45,7 @@
 | Apache-2.0 → GPL-2.0-only | 不兼容（目标为 GPL-3.0 才兼容） |
 | 任何许可 → 无 license / 合同未授权 | 不兼容 |
 
-矩阵是**类别级粗判**：它会把 `strong_copyleft → strong_copyleft` 统一判 `copy`，不区分 GPL 代际；也会把 `Apache-2.0 → GPL-2.0-only` 按 `permissive → strong` 判 `copy`，但这两个具体组合实际不兼容。**表中的具体组合优先于矩阵；矩阵与具体规则冲突时按更严格者处理。** 不确定的 SPDX 组合一律 `reference_only`。
+矩阵是**类别级粗判**：它会把 `strong_copyleft → strong_copyleft` 统一判 `copy`，不区分 GPL 代际；也会把 `Apache-2.0 → GPL-2.0-only` 按 `permissive → strong` 判 `copy`，但这两个具体组合实际不兼容。**表中的具体组合优先于矩阵。** 结论冲突时按保守顺序取一：`avoid > reference_only > port > wrap > copy`（依次为禁止复用 / 仅参考 / 适配移植 / 依赖引入 / 直接复制；越靠左越保守）；矩阵、组合表、不确定默认值三方结论中取最保守者。不确定的 SPDX 组合一律 `reference_only`。
 
 矩阵是启发式工程判据，不是法律意见；高风险场景找法务复核。判定时把 `source_license` 与 `target_license` 一起写进 trace。
 
@@ -164,10 +168,10 @@ clean-room 不解决专利问题。编解码、协议实现、硬件接口等可
 
 ### 逐条打勾
 
-- [ ] 判定已记录：依赖 / copy / port / clean-room / avoid，附 SPDX 与理由
+- [ ] 判定已记录：依赖 / copy / port / clean-room / avoid，附理由；trace 中 `source_license` / `target_license` 均已填 SPDX
 - [ ] 依赖路径：包管理器清单有对应条目；LICENSE / NOTICE 保留；没有把上游源码 vendoring 进树
 - [ ] copy / port 路径：上游版权头保留；NOTICE 已更新；修改声明写清改了什么
-- [ ] clean-room 路径：trace 存在；阅读清单 / 规格 / 实现人 / reviewer 齐全
+- [ ] clean-room 路径：trace 存在；decision 理由 / comparison 结果 / 阅读清单 / 规格 / 实现人 / reviewer 齐全
 - [ ] 新增文件没有上游独有常量名、错误字符串、注释原句
 - [ ] 没有整段结构雷同：同样的函数拆分、同样的变量命名序列、同样的文件布局
 - [ ] 没有误粘贴的上游版权头或作者信息

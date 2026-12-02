@@ -28,6 +28,8 @@ class LicenseHygieneDocsTests(unittest.TestCase):
         self.assertIn("1b 可复制分支", skill)
         self.assertIn("绑死架构信号", skill)
         self.assertIn("polyglot/deep/license.py", skill)
+        self.assertIn("类别级粗判", skill)
+        self.assertIn("avoid > reference_only > port > wrap > copy", skill)
         for trigger in ("无 license", "商业许可", "与目标不兼容"):
             self.assertIn(trigger, skill)
 
@@ -49,7 +51,10 @@ class LicenseHygieneDocsTests(unittest.TestCase):
         ):
             self.assertIn(heading, checklist)
         for phrase in ("依赖 ≠ 复制", "inspired by", "ported from", "8-gram", "trace",
-                       "GPL-3.0 → GPL-3.0", "GPL-2.0-only", "四条均不成立"):
+                       "GPL-3.0 → GPL-3.0", "GPL-2.0-only", "四条均不成立",
+                       "同等 copyleft", "AGPL-3.0 → GPL-3.0",
+                       "avoid > reference_only > port > wrap > copy",
+                       "source_license", "target_license"):
             self.assertIn(phrase, checklist)
 
     def test_docs_indexes_point_at_the_checklist(self):

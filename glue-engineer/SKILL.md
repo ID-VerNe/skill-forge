@@ -91,7 +91,7 @@ description: >-
 ### 三条硬规则
 
 1. **能依赖就不复制**：包管理器能引入的一律先走依赖；只有没有可用发行物、必须打补丁，或引入会绑死架构时，才考虑复制 / 重写。
-2. **不兼容就 clean-room，不 copy**：GPL / AGPL（与目标不兼容）、无 license、商业许可（合同未明确授权源码复制）不得进入本项目源码树；兼容性先查 `polyglot/deep/license.py` 的 SPDX 矩阵，矩阵无记录按「不确定 → `reference_only`」，不要凭印象放行。clean-room 的合规依据来自独立实现 + 过程留痕，不是「假装没看过」。
+2. **不兼容就 clean-room，不 copy**：GPL / AGPL（与目标不兼容）、无 license、商业许可（合同未明确授权源码复制）不得进入本项目源码树；兼容性先查 `polyglot/deep/license.py` 的 SPDX 矩阵，矩阵无记录按「不确定 → `reference_only`」，不要凭印象放行。**矩阵是类别级粗判**（例如 `strong→strong` 不区分 GPL 代际），具体组合以 `docs/skill/license-hygiene.md` 的「兼容性判定」表为准，冲突按 `avoid > reference_only > port > wrap > copy` 取保守者。clean-room 的合规依据来自独立实现 + 过程留痕，不是「假装没看过」。
 3. **评审 fail-closed**：license 卫生不是建议项。发现逐字片段、上游版权头或结构照搬，直接 request changes。
 
 「绑死架构」用 checklist 的四条信号判定；四条均不成立时优先走依赖，不得以「感觉会绑死」为由拒绝依赖。
@@ -158,7 +158,7 @@ python -m polyglot cap-list                              # 查看已录入的库
 python -m polyglot cap-match python <lib_a> python <lib_b>  # 匹配能力+许可证
 ```
 
-矩阵只回答「能不能复用」；走依赖还是 clean-room 重写，按上面的 `License hygiene` 节判断。
+矩阵只做类别级粗判；具体组合与冲突以 `License hygiene` 节的「兼容性判定」表为准（保守顺序 `avoid > reference_only > port > wrap > copy`），再决定走依赖还是 clean-room。
 
 ### 规则 4：输出方案时必须标注数据来源
 

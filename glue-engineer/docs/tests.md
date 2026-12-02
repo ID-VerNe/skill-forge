@@ -61,7 +61,7 @@ Verify that directory scans recurse into source files, skip binary files and loc
 Verify that a missing path or a scan set with no readable files produces a readable error and exit code 2.
 
 ### License hygiene docs stay linked
-Verify that `SKILL.md`, the docs index, and the glossary all point at `docs/skill/license-hygiene.md`, and the checklist keeps its four required sections.
+Verify that `SKILL.md`, the docs index, and the glossary all point at `docs/skill/license-hygiene.md`, and the checklist keeps its required sections, compatibility rules, and trace fields.
 
 ## Dependencies
 
