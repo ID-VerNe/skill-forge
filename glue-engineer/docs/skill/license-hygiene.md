@@ -37,8 +37,11 @@
 |---|---|
 | GPL-3.0 → GPL-3.0 | 兼容；可依赖或复制，优先依赖 |
 | GPL-2.0-only ↔ GPL-3.0（跨 copyleft 代际） | 不兼容 |
+| AGPL-3.0 → GPL-3.0 | 不兼容（目标同为 AGPL-3.0 才按兼容） |
 | Apache-2.0 → GPL-2.0-only | 不兼容（目标为 GPL-3.0 才兼容） |
 | 任何许可 → 无 license / 合同未授权 | 不兼容 |
+
+矩阵是**类别级粗判**：它会把 `strong_copyleft → strong_copyleft` 统一判 `copy`，不区分 GPL 代际；也会把 `Apache-2.0 → GPL-2.0-only` 按 `permissive → strong` 判 `copy`，但这两个具体组合实际不兼容。**表中的具体组合优先于矩阵；矩阵与具体规则冲突时按更严格者处理。** 不确定的 SPDX 组合一律 `reference_only`。
 
 矩阵是启发式工程判据，不是法律意见；高风险场景找法务复核。判定时把 `source_license` 与 `target_license` 一起写进 trace。
 
