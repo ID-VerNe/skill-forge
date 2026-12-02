@@ -84,13 +84,13 @@ description: >-
 | 层 | 场景 | 做法 |
 |---|---|---|
 | 1 依赖优先 | 上游有包管理器可引入的发行物（Maven / Gradle / crates.io / npm / vcpkg / NuGet） | 走 `wrap`：作为依赖引入，保留 LICENSE / NOTICE。**依赖 ≠ 复制代码**，不算污染；不要把源码 vendoring 进仓库 |
-| 2 clean-room 重写 | GPL / AGPL / 无 license / 商业许可，或引入会绑死架构（即使 MIT / Apache-2.0） | 走 `reference_only` / `avoid`：只读架构、协议、公开文档、API 形状；独立实现，不搬源码文件、注释原句、独有命名、文件布局；留读清单与对照记录，注释 / commit 写 `inspired by <url>`，不写 `ported from` / `based on` |
+| 2 clean-room 重写 | 与目标不兼容的 GPL / AGPL、无 license、商业许可，或引入会绑死架构（即使 MIT / Apache-2.0） | 走 `reference_only` / `avoid`：只读架构、协议、公开文档、API 形状；独立实现，不搬源码文件、注释原句、独有命名、文件布局；留读清单与对照记录，注释 / commit 写 `inspired by <url>`，不写 `ported from` / `based on` |
 | 3 评审检查点 | 所有新增代码 | 查上游独有常量名 / 错误串 / 注释原句、整段结构雷同、误贴版权头；8-gram 命中未解释 → 打回重写，不接受「就这一段没关系」 |
 
 ### 三条硬规则
 
 1. **能依赖就不复制**：包管理器能引入的一律先走依赖；只有没有可用发行物、必须打补丁，或引入会绑死架构时，才考虑复制 / 重写。
-2. **不兼容就 clean-room，不 copy**：GPL / AGPL / 无 license / 商业许可的代码不得进入本项目源码树；clean-room 的合法性来自独立实现 + 过程留痕，不是「假装没看过」。
+2. **不兼容就 clean-room，不 copy**：与目标不兼容的 GPL / AGPL、无 license、商业许可代码不得进入本项目源码树；clean-room 的合法性来自独立实现 + 过程留痕，不是「假装没看过」。
 3. **评审 fail-closed**：license 卫生不是建议项。发现逐字片段、上游版权头或结构照搬，直接 request changes。
 
 边界：copyright 保护**表达**，不保护**思想**；功能、协议、API 形状可以独立实现。商标与专利另行评估，clean-room 不自动解决专利问题。

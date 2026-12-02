@@ -19,7 +19,7 @@
   └─ license 是否允许复制？
        ├─ 宽松许可（MIT / Apache-2.0 / BSD）且复制成本低
        │    → copy / port：保留上游版权头 + NOTICE + 修改声明
-       ├─ GPL / AGPL / 无 license / 商业许可
+       ├─ GPL / AGPL（目标不是同等 copyleft）/ 无 license / 商业许可
        │    → clean-room 重写（reference_only）；完全不可用则 avoid
        └─ 不确定
             → 按不可复制处理（reference_only），不要赌
