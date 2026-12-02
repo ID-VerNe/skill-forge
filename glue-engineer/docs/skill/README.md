@@ -1,6 +1,6 @@
 # 文档路由 — Glue Engineer Skill
 
-本文档是 glue-engineer skill 的路由层,索引 8 个 docs/skill/ 文档,按需渐进加载对应文件。
+本文档是 glue-engineer skill 的路由层,索引 7 个 docs/skill/ 文档,按需渐进加载对应文件。
 
 > **这是 glue-engineer skill 的路由层。** 不要一次性读完全部文档——按需求渐进加载:每当你需要某个模式的具体流程/命令时,只读对应的文档文件。
 >
@@ -8,13 +8,14 @@
 
 ## 文件索引
 
-按触发场景索引全部 6 个 docs/skill/ 文档,命中即读对应文件。
+按触发场景索引全部 7 个 docs/skill/ 文档,命中即读对应文件。
 
 | 文件 | 何时读(触发场景) |
 |------|------------------|
 | [`docs/skill/decision-tree.md`](decision-tree.md) | 拿到一个任务、不确定走哪个模式时。含决策树 + 模式对比 |
 | [`docs/skill/search-mode.md`](search-mode.md) | 进入 SEARCH 模式(设计/构建/评估系统)后,执行完整流程时 |
 | [`docs/skill/deep-mode.md`](deep-mode.md) | 用户确认进入 DEEP 模式(候选库源码级分析)时 |
+| [`docs/skill/license-hygiene.md`](license-hygiene.md) | 参考/移植/复用上游实现,判断走依赖还是 clean-room 时 |
 | [`docs/skill/cli-reference.md`](cli-reference.md) | 需要查具体命令(scout/discover/cross-search/cap-match/bridge/mvp-scope/audit/analyze)时 |
 | [`docs/skill/troubleshooting.md`](troubleshooting.md) | 跑命令报错、缓存失效、深度分析产物异常时 |
 | [`docs/skill/arch-overview.md`](arch-overview.md) | 纯参考,了解代码结构、桥接策略矩阵、生成代码示例时 |

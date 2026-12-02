@@ -353,6 +353,8 @@ The `polyglot/deep/license.py` module provides deterministic license checks (no 
 - `reference_only` — Study design only, don't copy
 - `avoid` — License conflict, do not reuse
 
+> License hygiene: 复制/移植/重写前先走 `SKILL.md` 的三层策略（依赖优先 → clean-room → review 检查点）；机检脚本 `scripts/license_ngram_check.py`。详见 [`docs/skill/license-hygiene.md`](docs/skill/license-hygiene.md)。
+
 ---
 
 ## Troubleshooting

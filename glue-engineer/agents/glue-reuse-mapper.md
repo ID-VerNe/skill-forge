@@ -31,6 +31,7 @@ Identify what can be copied, ported, wrapped, or only referenced from a reposito
 - **Write permission is ONLY for `.glue/deep/`**.
 - Never recommend direct copying unless license compatibility is clear.
 - GPL-3.0 / AGPL-3.0 licensed code should generally be `reference_only` or `avoid` unless the target is also GPL-3.0.
+- **License hygiene is mandatory** (`docs/skill/license-hygiene.md`): prefer package-manager dependencies (`wrap`) over vendoring source; when the mode is `reference_only`, describe a clean-room approach and a read list, never paste upstream source snippets, comment sentences, unique identifiers, or file layout into the reuse map.
 
 ## For Every Reuse Candidate, Include
 

@@ -35,6 +35,34 @@ Verify that `license.py` correctly classifies SPDX identifiers into the right re
 ### MVP scoping produces P0/P1/P2
 Verify that `mvp-scope` assigns priority levels to features and produces a sorted output.
 
+## Issue 84
+
+License hygiene 策略与 8-gram 机检的离线回归测试，位于 `test_license_ngram.py` 和 `test_license_hygiene_docs.py`。
+
+### Identical files produce an overlap hit
+Verify that a verbatim copy of an upstream file is reported as a hit, exits 1, and reports the full run length.
+
+### Below-threshold similarity is clean
+Verify that fewer than `n` shared tokens are not reported and the checker exits 0.
+
+### Renamed identifiers do not produce false hits
+Verify that structurally similar but independently renamed and reordered code does not trigger an 8-gram hit.
+
+### Unicode comments are tokenized
+Verify that copied Chinese comment text is detected, while unrelated Chinese prose is not.
+
+### JSON contract and exit codes
+Verify that `--json` emits `schema_version`, `status`, counts, and match records; exit codes are 0/1/2 as documented.
+
+### Directory recursion skips binaries
+Verify that directory scans recurse into source files, skip binary files and lockfiles, and honor `--ext`.
+
+### Invalid paths fail with exit 2
+Verify that a missing path or a scan set with no readable files produces a readable error and exit code 2.
+
+### License hygiene docs stay linked
+Verify that `SKILL.md`, the docs index, and the glossary all point at `docs/skill/license-hygiene.md`, and the checklist keeps its four required sections.
+
 ## Dependencies
 
 tests 模块依赖的 polyglot 子模块。
@@ -42,3 +70,5 @@ tests 模块依赖的 polyglot 子模块。
 - [[backends]] — Tests call scout/audit commands
 - [[deep]] — Tests call deep-init/validate commands
 - [[glue]] — Tests call mvp-scope command
+- [[scripts]] — Tests execute `scripts/license_ngram_check.py`
+- [[skill]] — Docs test reads the license-hygiene checklist

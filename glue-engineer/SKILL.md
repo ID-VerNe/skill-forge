@@ -17,6 +17,7 @@ description: >-
 | 拿到任务、不确定走哪个模式 | [`docs/skill/decision-tree.md`](docs/skill/decision-tree.md) — 决策树 + 三模式对比 |
 | 进入 SEARCH 模式（设计/构建/评估系统） | [`docs/skill/search-mode.md`](docs/skill/search-mode.md) |
 | 用户确认进入 DEEP 模式（源码级分析） | [`docs/skill/deep-mode.md`](docs/skill/deep-mode.md) |
+| 参考/移植/复用上游实现，判断走依赖还是 clean-room | [`docs/skill/license-hygiene.md`](docs/skill/license-hygiene.md) — 三层策略 + 评审检查点 |
 | 查具体命令 / scout vs discover 语义 | [`docs/skill/cli-reference.md`](docs/skill/cli-reference.md) |
 | 跑命令报错、产物异常 | [`docs/skill/troubleshooting.md`](docs/skill/troubleshooting.md) |
 | 了解代码结构/桥接矩阵/产物结构（纯参考） | [`docs/skill/architecture.md`](docs/skill/architecture.md) |
@@ -73,6 +74,35 @@ description: >-
 | Deep Mode 跳过候选库 | 必须把 Search Mode 输出的所有候选库传给 deep-init |
 | 先 `cd` 到 glue-engineer 目录再运行 polyglot | 不需要!从任意 CWD 都可以,所有 `.glue/` 输出自动放在 CWD 下 |
 
+## License hygiene（强制）
+
+> 拿到「参考 / 移植 / 复用某个上游实现」的任务，先读 [`docs/skill/license-hygiene.md`](docs/skill/license-hygiene.md)，再动代码。
+> 默认不是「看到好代码就 copy」，而是「先判断能不能当依赖，不能才 clean-room 重写」。
+
+### 三层处理
+
+| 层 | 场景 | 做法 |
+|---|---|---|
+| 1 依赖优先 | 上游有包管理器可引入的发行物（Maven / Gradle / crates.io / npm / vcpkg / NuGet） | 走 `wrap`：作为依赖引入，保留 LICENSE / NOTICE。**依赖 ≠ 复制代码**，不算污染；不要把源码 vendoring 进仓库 |
+| 2 clean-room 重写 | GPL / AGPL / 无 license / 商业许可，或引入会绑死架构（即使 MIT / Apache-2.0） | 走 `reference_only` / `avoid`：只读架构、协议、公开文档、API 形状；独立实现，不搬源码文件、注释原句、独有命名、文件布局；留读清单与对照记录，注释 / commit 写 `inspired by <url>`，不写 `ported from` / `based on` |
+| 3 评审检查点 | 所有新增代码 | 查上游独有常量名 / 错误串 / 注释原句、整段结构雷同、误贴版权头；8-gram 命中未解释 → 打回重写，不接受「就这一段没关系」 |
+
+### 三条硬规则
+
+1. **能依赖就不复制**：包管理器能引入的一律先走依赖；只有没有可用发行物、必须打补丁，或引入会绑死架构时，才考虑复制 / 重写。
+2. **不兼容就 clean-room，不 copy**：GPL / AGPL / 无 license / 商业许可的代码不得进入本项目源码树；clean-room 的合法性来自独立实现 + 过程留痕，不是「假装没看过」。
+3. **评审 fail-closed**：license 卫生不是建议项。发现逐字片段、上游版权头或结构照搬，直接 request changes。
+
+边界：copyright 保护**表达**，不保护**思想**；功能、协议、API 形状可以独立实现。商标与专利另行评估，clean-room 不自动解决专利问题。
+
+机检（辅助信号，不是判决）：
+
+```bash
+python scripts/license_ngram_check.py --new <待检目录> --upstream <上游目录> --n 8
+```
+
+退出码 `0` = 无命中，`1` = 有命中，`2` = 参数 / IO 错误。命中项必须在 review 中逐条解释或重写。
+
 ## 触发词
 
 | 你想干什么 | 怎么说 |
@@ -124,6 +154,8 @@ python -m polyglot cross-search "<关键词>" --languages python,rust,javascript
 python -m polyglot cap-list                              # 查看已录入的库
 python -m polyglot cap-match python <lib_a> python <lib_b>  # 匹配能力+许可证
 ```
+
+矩阵只回答「能不能复用」；走依赖还是 clean-room 重写，按上面的 `License hygiene` 节判断。
 
 ### 规则 4：输出方案时必须标注数据来源
 
