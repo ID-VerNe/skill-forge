@@ -83,15 +83,18 @@ description: >-
 
 | 层 | 场景 | 做法 |
 |---|---|---|
-| 1 依赖优先 | 上游有包管理器可引入的发行物（Maven / Gradle / crates.io / npm / vcpkg / NuGet） | 走 `wrap`：作为依赖引入，保留 LICENSE / NOTICE。**依赖 ≠ 复制代码**，不算污染；不要把源码 vendoring 进仓库 |
-| 2 clean-room 重写 | 与目标不兼容的 GPL / AGPL、无 license、商业许可，或引入会绑死架构（即使 MIT / Apache-2.0） | 走 `reference_only` / `avoid`：只读架构、协议、公开文档、API 形状；独立实现，不搬源码文件、注释原句、独有命名、文件布局；留读清单与对照记录，注释 / commit 写 `inspired by <url>`，不写 `ported from` / `based on` |
+| 1 依赖优先 | 上游有包管理器可引入的发行物（Maven / Gradle / crates.io / npm / vcpkg / NuGet），且未被「绑死架构信号」命中 | 走 `wrap`：作为依赖引入，保留 LICENSE / NOTICE。**依赖 ≠ 复制代码**，不算污染；不要把源码 vendoring 进仓库 |
+| 1b 可复制分支 | 没有发行物，但许可允许复制（MIT / Apache-2.0 / BSD）且复制成本低 | 走 `copy` / `port`：保留上游版权头 + LICENSE / NOTICE + 修改声明；仍先确认依赖是否可行 |
+| 2 clean-room 重写 | GPL / AGPL（与目标不兼容）、无 license、商业许可（合同未授权），或引入会绑死架构（即使 MIT / Apache-2.0） | 走 `reference_only` / `avoid`：只读架构、协议、公开文档、API 形状；独立实现，不搬源码文件、注释原句、独有命名、文件布局；留读清单与对照记录，注释 / commit 写 `inspired by <url>`，不写 `ported from` / `based on`。触发判据见 checklist 的「兼容性判定」「绑死架构信号」 |
 | 3 评审检查点 | 所有新增代码 | 查上游独有常量名 / 错误串 / 注释原句、整段结构雷同、误贴版权头；8-gram 命中未解释 → 打回重写，不接受「就这一段没关系」 |
 
 ### 三条硬规则
 
 1. **能依赖就不复制**：包管理器能引入的一律先走依赖；只有没有可用发行物、必须打补丁，或引入会绑死架构时，才考虑复制 / 重写。
-2. **不兼容就 clean-room，不 copy**：与目标不兼容的 GPL / AGPL、无 license、商业许可代码不得进入本项目源码树；clean-room 的合法性来自独立实现 + 过程留痕，不是「假装没看过」。
+2. **不兼容就 clean-room，不 copy**：GPL / AGPL（与目标不兼容）、无 license、商业许可（合同未明确授权源码复制）不得进入本项目源码树；兼容性先查 `polyglot/deep/license.py` 的 SPDX 矩阵，矩阵无记录按「不确定 → `reference_only`」，不要凭印象放行。clean-room 的合规依据来自独立实现 + 过程留痕，不是「假装没看过」。
 3. **评审 fail-closed**：license 卫生不是建议项。发现逐字片段、上游版权头或结构照搬，直接 request changes。
+
+「绑死架构」用 checklist 的四条信号判定；四条均不成立时优先走依赖，不得以「感觉会绑死」为由拒绝依赖。
 
 边界：copyright 保护**表达**，不保护**思想**；功能、协议、API 形状可以独立实现。商标与专利另行评估，clean-room 不自动解决专利问题。
 

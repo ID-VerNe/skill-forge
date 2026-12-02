@@ -19,18 +19,25 @@ class LicenseHygieneDocsTests(unittest.TestCase):
     def test_skill_md_routes_to_license_hygiene(self):
         skill = _read("SKILL.md")
 
-        self.assertIn("## License hygiene（强制）", skill)
+        self.assertIn("## License hygiene", skill)
         self.assertIn("docs/skill/license-hygiene.md", skill)
         self.assertIn("能依赖就不复制", skill)
         self.assertIn("clean-room", skill)
         self.assertIn("8-gram", skill)
         self.assertIn("request changes", skill)
+        self.assertIn("1b 可复制分支", skill)
+        self.assertIn("绑死架构信号", skill)
+        self.assertIn("polyglot/deep/license.py", skill)
+        for trigger in ("无 license", "商业许可", "与目标不兼容"):
+            self.assertIn(trigger, skill)
 
     def test_checklist_keeps_required_sections(self):
         checklist = _read(os.path.join("docs", "skill", "license-hygiene.md"))
 
         for heading in (
             "## 决策流程",
+            "### 兼容性判定",
+            "### 绑死架构信号",
             "## Layer 1：能当依赖，就用依赖",
             "## Layer 2：clean-room 重写",
             "### 读什么",
@@ -41,7 +48,8 @@ class LicenseHygieneDocsTests(unittest.TestCase):
             "## 边界",
         ):
             self.assertIn(heading, checklist)
-        for phrase in ("依赖 ≠ 复制", "inspired by", "ported from", "8-gram", "trace"):
+        for phrase in ("依赖 ≠ 复制", "inspired by", "ported from", "8-gram", "trace",
+                       "GPL-3.0 → GPL-3.0", "GPL-2.0-only", "四条均不成立"):
             self.assertIn(phrase, checklist)
 
     def test_docs_indexes_point_at_the_checklist(self):
