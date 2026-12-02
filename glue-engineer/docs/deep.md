@@ -46,6 +46,8 @@ Reference: [[polyglot/deep/comparer.py]]
 
 `license.py` provides deterministic license checks without LLM calls. Uses a pre-defined compatibility matrix mapping SPDX identifiers to reuse modes (copy/port/wrap/reference_only/avoid).
 
+The matrix only answers "can this be reused"; whether to use a package-manager dependency or a clean-room rewrite is decided by the three-layer policy in `docs/skill/license-hygiene.md`.
+
 Reference: [[polyglot/deep/license.py]]
 
 ## Dependencies
