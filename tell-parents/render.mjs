@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { isoSVG } from './lib/iso.mjs';
 import { baseCSS } from './lib/theme.mjs';
 import { clientJS } from './lib/client.mjs';
-import { packPanels, cutlistSVG } from './lib/cutlist.mjs';
+import { packPanels, cutlistSVG, cutlistConclusion } from './lib/cutlist.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -197,6 +197,7 @@ function assemblyPage(design, scene) {
 
 function cutlistPage(design) {
   const packed = packPanels(design.panels || []);
+  const concl = cutlistConclusion(packed);
   const rows = (design.panels || [])
     .map(
       (p) =>
@@ -205,8 +206,7 @@ function cutlistPage(design) {
     )
     .join('');
   const body =
-    '<div class="conclusion">' + packed.sheets.length + ' 张 1220×2440 板，利用率约 ' + Math.round(packed.util * 100) + '%，按这个图下料。<small>' +
-    '锯缝已按 ' + packed.GAP + 'mm 预留，边缘留 ' + packed.M + 'mm 修边；张数与利用率由本页排版自动算出，买板按整数张买。</small></div>' +
+    '<div class="conclusion">' + esc(concl.text) + '<small>' + esc(concl.note) + '</small></div>' +
     '<div class="card" style="padding:18px"><h2 style="margin:0 0 12px;font-size:17px">下料图</h2><div class="sheets">' +
     cutlistSVG(packed, { width: 320 }) + '</div>' +
     '<p style="margin:4px 2px 0;font-size:13.5px;color:var(--ink3)">图上编号对应下方零件表；↻ 表示这块料转 90° 下料。左右滑动看每张板。</p></div>' +
