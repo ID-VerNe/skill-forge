@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tell-parents 渲染器：读 design.json + 模型，生成四张页面。
+// tell-parents 渲染器：读 design.json + 模型，按内容生成可选页面与 pages/manifest.json。
 // 用法：node render.mjs --project projects/camper --out pages [--check]
 
 import fs from 'node:fs';
@@ -27,6 +27,10 @@ function readJSON(p) {
   return JSON.parse(fs.readFileSync(p, 'utf8'));
 }
 
+// 本次渲染实际生成的页面清单：main 里按内容规则计算，页内 nav chips 与 manifest 共用同一份，
+// 缺页不会出现在导航里（#111）。
+let navPages = [];
+
 async function loadScene(design) {
   const index = readJSON(path.join(ROOT, 'models/index.json'));
   const entry = index.models.find((m) => m.id === design.scene.id);
@@ -36,13 +40,8 @@ async function loadScene(design) {
 }
 
 function pageShell({ title, design, body, extraCSS = '', scene = null, active = '' }) {
-  const nav = [
-    ['overview.html', '总览'],
-    ['assembly.html', '装配'],
-    ['cutlist.html', '下料'],
-    ['diff.html', '变更'],
-  ]
-    .map(([href, label]) => '<a class="chip' + (active === href ? ' chip--ver' : '') + '" href="' + href + '">' + label + '</a>')
+  const nav = navPages
+    .map((p) => '<a class="chip' + (active === p.file ? ' chip--ver' : '') + '" href="' + p.file + '">' + p.label + '</a>')
     .join('');
 
   const sceneScript = scene
@@ -325,12 +324,36 @@ function checkPage(p) {
   fs.mkdirSync(outDir, { recursive: true });
   const design = readJSON(path.join(projectDir, 'design.json'));
   const { scene } = await loadScene(design);
+
+  // 页面集合由内容决定，而不是固定四页（#111）：
+  // 总览恒有；steps 非空才出装配；panels 非空才出下料；design-v1.json 存在才出变更。
+  const hasSteps = Array.isArray(design.steps) && design.steps.length > 0;
+  const hasPanels = Array.isArray(design.panels) && design.panels.length > 0;
+  const v1p = path.join(projectDir, 'design-v1.json');
+  const hasV1 = fs.existsSync(v1p);
+
+  navPages = [
+    { file: 'overview.html', label: '总览' },
+    ...(hasSteps ? [{ file: 'assembly.html', label: '装配' }] : []),
+    ...(hasPanels ? [{ file: 'cutlist.html', label: '下料' }] : []),
+    ...(hasV1 ? [{ file: 'diff.html', label: '变更' }] : []),
+  ];
+
   const pages = [];
   pages.push(writePage('overview.html', overviewPage(design, scene)));
-  pages.push(writePage('assembly.html', assemblyPage(design, scene)));
-  if (design.panels && design.panels.length) pages.push(writePage('cutlist.html', cutlistPage(design)));
-  const v1p = path.join(projectDir, 'design-v1.json');
-  if (fs.existsSync(v1p)) pages.push(writePage('diff.html', diffPage(design, readJSON(v1p))));
+  if (hasSteps) pages.push(writePage('assembly.html', assemblyPage(design, scene)));
+  if (hasPanels) pages.push(writePage('cutlist.html', cutlistPage(design)));
+  if (hasV1) pages.push(writePage('diff.html', diffPage(design, readJSON(v1p))));
+
+  const manifest = {
+    title: design.project + ' · ' + design.subtitle,
+    version: design.version,
+    updated: design.updated,
+    pages: navPages,
+  };
+  fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  console.log('✓ manifest.json · ' + navPages.length + ' 页');
+
   if (doCheck) pages.forEach(checkPage);
   if (args.includes('--open') && pages.length) {
     const first = pages[0];
