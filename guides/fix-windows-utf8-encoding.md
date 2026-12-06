@@ -135,9 +135,9 @@ echo '研究' | node -e "process.stdin.on('data', d => console.log(d.toString().
 
 | 项 | Claude Code | OpenCode（Windows） |
 |---|---|---|
-| 环境变量注入 | `settings.json` 的 `env` 块，spawn 子进程时自动带上 | **无等价机制**。opencode.json 只有 `shell` / `model` / `agents` 等字段，没有 `env` |
-| shell 工具 | 通常是 Git Bash | Windows 默认 `pwsh`，非交互模式：`BASH_ENV`、`.bashrc`、`$PROFILE` **都不加载** |
-| 编码症状 | 中文关键词匹配失败 | 其实是三个不同的坑叠在一起（见下） |
+| 环境变量注入 | `settings.json` 的 `env` 块，spawn 子进程时自动带上 | config 里**没有 `env` 字段**，但可用 `ctx.shell.hook("create.before")` 插件钩子改写 `event.env`（见坑 4） |
+| shell 工具 | 通常是 Git Bash | Windows 默认 `pwsh`，非交互模式：`BASH_ENV`、`.bashrc`、`$PROFILE` **都不加载**（换 Git Bash 后仍不读 `.bashrc`，仍需 `BASH_ENV`，见坑 4） |
+| 编码症状 | 中文关键词匹配失败 | 其实是四个不同的坑叠在一起（见下） |
 
 ### 实测会踩的三个坑（互相独立，别混淆）
 
@@ -223,6 +223,130 @@ git status --short        # 中文文件名直接显示（配坑 1）
 
 ---
 
+## 坑 4：换 Git Bash 之后 **仍然** 乱码（2026-11-24 补充）
+
+### 症状
+
+上一节把 shell 换成 Git Bash 后，bash 自己的输出（`echo 中文`、`git log`）是好的，但**凡是调用 Windows 原生程序就乱码**：
+
+```bash
+cmd //c "echo 中文"                          # → ����
+powershell -NoProfile -Command "echo 中文"   # → ���Ĳ���
+```
+
+### 根因
+
+`chcp.com` 在 OpenCode 的 bash 里查到的是 **936**，不是 65001。原因：
+
+> **OpenCode 用 `bash -c "<命令>"` 启动 shell。这是"非交互、非登录"shell，bash 只读 `$BASH_ENV`，压根不读 `~/.bashrc`。**
+
+所以之前写进 `~/.bashrc` 的那句 `chcp.com 65001` **从来没执行过**，坑 2 的修复在 OpenCode 环境下等于没做。
+
+实测对照（同一个 Git Bash，三种启动方式）：
+
+```bash
+bash -c 'chcp.com'    # → Active code page: 936    非交互，不读 .bashrc
+bash -l -c 'chcp.com' # → Active code page: 65001  登录式，读 profile
+bash -i -c 'chcp.com' # → Active code page: 65001  交互式，读 .bashrc
+```
+
+完整链路：控制台停在 936 → `cmd.exe` / `powershell.exe` 按 936 输出 **GBK 字节**（`中文` → `d6d0 cec4`）→ OpenCode 按 UTF-8 解码 → `����`。
+
+> 注意这和坑 1（`core.quotepath` 的八进制转义）是两回事，别混。也和在 bash 里混用 `cmd //c` 的引号无关——那是 MSYS 路径/参数转换，属于另一个坑。
+
+### 修复：OpenCode `shell` 插件钩子注入 `BASH_ENV`
+
+OpenCode v2.3.0 提供 `ctx.shell.hook("create.before", …)`，可在命令执行前改写 `command / cwd / timeout / shell / env`：
+
+```ts
+interface ShellCreateBefore {
+  command: string
+  cwd: string
+  timeout: number
+  shell: string
+  env: Record<string, string | undefined>
+}
+```
+
+**文件 1：`~/.config/opencode/plugins/shell-utf8.js`**
+
+放在 `plugins/` 目录下会被**自动发现**，不必写进 `opencode.json` 的 `plugins` 数组（同级已存在的 `magpie-models.js` 就是这么加载的）。
+
+```js
+// Keep the shell tool on UTF-8 so Windows child processes do not emit mojibake.
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
+
+// Resolved from this file, so the setup keeps working on any machine or user.
+const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "shell-utf8.sh")
+
+export default {
+  id: "shell.utf8",
+
+  setup: async (ctx) => {
+    if (!ctx?.shell?.hook) return
+
+    await ctx.shell.hook("create.before", (event) => {
+      // Only for bash; other shells do not read BASH_ENV.
+      if (!/\bbash(\.exe)?\b/i.test(event.shell ?? "")) return
+      event.env ??= {}
+      event.env.BASH_ENV = SCRIPT
+    })
+  },
+}
+```
+
+**文件 2：`~/.config/opencode/shell-utf8.sh`**
+
+```bash
+chcp.com 65001 >/dev/null 2>&1
+
+export LANG=en_US.UTF-8
+export LC_ALL=en_US.UTF-8
+export PYTHONIOENCODING=utf-8
+```
+
+路径用 `import.meta.url` 相对解析，**不要硬编码 `C:\Users\<name>\...`**——换机器、换用户名、改 `XDG_CONFIG_HOME` 都不用改代码。
+
+### 为什么选 `BASH_ENV` 而不是别的
+
+| 方案 | 结果 | 原因 |
+|---|---|---|
+| 把 `chcp 65001` 写进 `~/.bashrc` | **无效** | `bash -c` 非交互，不读 `.bashrc`（这正是坑 4 的根因） |
+| 在 `opencode.json` 加 `env` 字段 | **不存在该字段** | v2 的 `opencode.json` 只有 `shell` / `model` / `agents` / `plugins` 等，没有 `env` 块 |
+| 用 `policies` 或 config 注入环境变量 | 不适用 | 没有 shell spawn 级的环境注入点 |
+| `ctx.shell.hook("create.before")` 注入 `BASH_ENV` | **有效** | ✅ 只对非交互 shell 生效，不污染用户手动开的 Git Bash 窗口 |
+| 插件里直接改 `event.command` 加前缀 | 可行但脏 | 每个命令都被包装，引号/转义容易出事，且污染命令历史与日志 |
+| `setx` 全局写 `BASH_ENV` | 不推荐 | 影响所有 bash（含交互式），每次开窗口都多跑一次 `chcp` |
+
+### 验证（2026-11-24 实测通过）
+
+```bash
+echo "BASH_ENV=${BASH_ENV:-<unset>}"
+# → BASH_ENV=C:\Users\VerNe\.config\opencode\shell-utf8.sh
+
+chcp.com
+# → Active code page: 65001
+
+cmd //c "echo 中文cmd"                          # → 中文cmd
+powershell -NoProfile -Command "Write-Output 中文ps"  # → 中文ps
+```
+
+修复前后字节对照（`node spawnSync` 直接抓 stdout）：
+
+```text
+[no BASH_ENV] hex: d6d0cec4636d640d0a   →  ����cmd      GBK 字节被当 UTF-8 解码
+[BASH_ENV]    hex: e4b8ade69687636d640d0a →  中文cmd   正确 UTF-8
+```
+
+配置热加载，无需 `opencode service restart`。
+
+### 一句话总结
+
+> **`.bashrc` 是给"人"用的，`BASH_ENV` 是给"`bash -c`"用的。** OpenCode / Claude Code / CI 这类程序化调用的都是非交互 shell，改编码必须走 `BASH_ENV`（或宿主的原生 env 注入），写 `.bashrc` 只会得到"我明明改了啊"的错觉。
+
+---
+
 ## 原理：为什么这三个变量就够了
 
 Windows 上的编码问题链路：
@@ -246,11 +370,20 @@ settings.json env 注入
 
 `settings.json` 里的 `env` 块是 **Claude Code 原生支持的环境变量注入机制**，每次 spawn 子进程都会带上，**不依赖 .bashrc / .bash_profile / BASH_ENV 等任何 shell 初始化流程**。这是最可靠的一层。`BASH_ENV` 和 `.bashrc` 只是冗余保险，确保无论子进程以什么方式启动，UTF-8 都能生效。
 
+> OpenCode 没有 `env` 块，对应的"最可靠一层"是 `ctx.shell.hook("create.before")` 插件钩子，见坑 4。
+
 ---
 
 ## 注意事项
 
-1. **需要重启 Claude Code 会话** 才能生效（settings.json 只在启动时读取）。
+1. **需要重启 Claude Code 会话** 才能生效（settings.json 只在启动时读取）。OpenCode 的插件与 shell 配置则是热加载，无需重启。
 2. 如果使用代理/转发器，确保代理端也正确处理 UTF-8 编码。
 3. 这三个变量只影响 **子进程的文本编码**，不影响 Claude Code 本身与 API 的通信。
 4. 如果遇到 `LC_ALL: cannot change locale` 警告，可忽略或在系统中安装 `en_US.UTF-8` locale。Windows Git Bash 通常不报此警告。
+5. **改编码类的修复，验证时一定要抓字节，不要只看终端里"看着对不对"**。`xxd` / `spawnSync` 的 hex 输出能立刻区分"真的修好了"和"显示层碰巧对上了"：
+
+   ```bash
+   cmd //c "echo 中文" | xxd | head -1
+   # 修好：e4b8 ade6 9687   （UTF-8）
+   # 没修：d6d0 cec4         （GBK）
+   ```

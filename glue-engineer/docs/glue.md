@@ -49,9 +49,25 @@ Reference: [[polyglot/glue/glue_schema.py]]
 
 ### Verification
 
-`verifier.py` validates glue plans against the schema and checks for consistency.
+`verifier.py` validates schema/file integrity, mapping consistency, and Python syntax. It explicitly reports runtime behavior as `not_run`; a passing structural report is not evidence that generated bridge calls execute correctly.
 
 Reference: [[polyglot/glue/verifier.py]]
+
+### Reviewed mapping generation
+
+Bridge generation consumes reviewed mappings only. Empty mappings require explicit scaffold mode.
+
+`polyglot bridge --mappings <file.json>` accepts a top-level `mappings` array and sends only entries marked `review_status: "reviewed"` to the schema and generator. The currently functional vertical slice is Python-to-Python identity parameter mapping; the remaining generators are identified as scaffold through `GeneratorMetadata.implementation_status` and supported-language metadata.
+
+Reference: [[polyglot/commands/glue.py]]
+
+### Capability registry scope
+
+The capability registry is a limited, manually curated starter dataset, not a complete or live package index.
+
+`get_registry()` returns a fresh registry per call with independent copies of the built-in entries. `cap-match` scores are heuristic signals based on recorded fields; license scores do not constitute legal advice or a compliance determination.
+
+`cap-list --format json` includes a `curated_starter` status, scope, notice, and an `entries` array so machine-readable consumers receive the same boundary warning as Markdown users.
 
 ## Dependencies
 
