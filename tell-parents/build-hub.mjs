@@ -1,32 +1,102 @@
-// 生成一个可直接发布的单文件入口：顶部切换四张页面，页面内容以 srcdoc 内嵌。
-// 用法：node build-hub.mjs [--out pages/hub.html]
+// 生成一个可直接发布的单文件入口：顶部切换实际存在的页面，页面内容以 srcdoc 内嵌。
+// 优先读 render 产出的 manifest.json 决定标题、tab 顺序与内嵌列表；
+// 没有 manifest 时回退扫描 pages/*.html + 固定中文标签表；缺页跳过，不抛 ENOENT、不生成死链。
+// 用法：node build-hub.mjs [--pages pages] [--out pages/hub.html]
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'pages/hub.html';
-const order = [
-  ['overview', '总览'],
-  ['assembly', '装配'],
-  ['cutlist', '下料'],
-  ['diff', '变更'],
-];
 
-const pages = {};
-for (const [name] of order) {
-  let html = fs.readFileSync(path.join(ROOT, 'pages', name + '.html'), 'utf8');
-  // 内嵌时隐藏页内跨页导航，切换交给顶部
-  html = html.replace('</head>', '<style>.meta a{display:none!important}.cta{display:none!important}</style></head>');
-  pages[name] = Buffer.from(html, 'utf8').toString('base64');
+function arg(name, fallback) {
+  const i = process.argv.indexOf('--' + name);
+  return i >= 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : fallback;
+}
+const pagesDir = path.resolve(ROOT, arg('pages', 'pages'));
+const out = path.resolve(ROOT, arg('out', 'pages/hub.html'));
+
+const LABELS = { overview: '总览', assembly: '装配', cutlist: '下料', diff: '变更' };
+const FALLBACK_ORDER = ['overview', 'assembly', 'cutlist', 'diff'];
+
+const esc = (s) =>
+  String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+function loadManifest() {
+  const mp = path.join(pagesDir, 'manifest.json');
+  if (!fs.existsSync(mp)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(mp, 'utf8'));
+  } catch {
+    return null; // manifest 损坏时走扫描回退
+  }
 }
 
-const tabs = order.map(([name, label], i) => `<button class="tab${i === 0 ? ' on' : ''}" data-page="${name}">${label}</button>`).join('');
+// 无 manifest 时的回退：扫描目录里的 html，按固定顺序排，标签用固定中文表。
+function scanPages() {
+  const files = fs.readdirSync(pagesDir).filter((f) => f.endsWith('.html') && f !== 'hub.html');
+  const byStem = new Map(files.map((f) => [f.replace(/\.html$/, ''), f]));
+  const list = [];
+  for (const stem of FALLBACK_ORDER) {
+    if (byStem.has(stem)) list.push({ file: byStem.get(stem), label: LABELS[stem] || stem });
+  }
+  for (const f of files) {
+    const stem = f.replace(/\.html$/, '');
+    if (!FALLBACK_ORDER.includes(stem)) list.push({ file: f, label: LABELS[stem] || stem });
+  }
+  return list;
+}
 
+// 目录不存在时给可读中文报错，而不是抛原始 ENOENT 栈（#110 评审 N2）。
+if (!fs.existsSync(pagesDir) || !fs.statSync(pagesDir).isDirectory()) {
+  throw new Error('pages 目录不存在或不是目录: ' + pagesDir);
+}
+
+const manifest = loadManifest();
+let title = '';
+let pageList;
+if (manifest && Array.isArray(manifest.pages) && manifest.pages.length) {
+  title = manifest.title || '';
+  pageList = manifest.pages.map((p) => ({ file: p.file, label: p.label || p.file }));
+} else {
+  pageList = scanPages();
+}
+
+// 标题兜底：无 manifest 时从首页 HTML 抽 <title>，再不行用通用名。
+if (!title) {
+  const first = pageList.find((p) => p.file === 'overview.html') || pageList[0];
+  if (first) {
+    const html = fs.readFileSync(path.join(pagesDir, first.file), 'utf8');
+    const m = html.match(/<title>([\s\S]*?)<\/title>/i);
+    if (m) title = m[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').trim();
+  }
+  title = title || '图解页';
+}
+
+// 内嵌页面：磁盘上不存在的条目直接跳过，不 readFileSync、不造死链。
+const pages = {};
+const tabs = [];
+for (const entry of pageList) {
+  const fp = path.join(pagesDir, entry.file);
+  if (!fs.existsSync(fp)) continue;
+  let html = fs.readFileSync(fp, 'utf8');
+  // 内嵌时隐藏页内跨页导航，切换交给顶部
+  html = html.replace('</head>', '<style>.meta a{display:none!important}.cta{display:none!important}</style></head>');
+  const key = entry.file.replace(/\.html$/, '');
+  pages[key] = Buffer.from(html, 'utf8').toString('base64');
+  tabs.push(`<button class="tab${tabs.length === 0 ? ' on' : ''}" data-page="${key}">${esc(entry.label)}</button>`);
+}
+
+if (!tabs.length) throw new Error('pages 目录下没有可打包的 HTML 页面: ' + pagesDir);
+
+const tabButtons = tabs.join('');
 const hub = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>露营车改造 · 图解页</title>
+<title>${esc(title)}</title>
 <style>
 :root{--paper:#f3efe6;--ink:#1a1d23;--ink2:#5b6472;--line:#e0d9cb;--accent:#1d4ed8;
 --sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--mono:"SFMono-Regular",Consolas,monospace}
@@ -48,7 +118,7 @@ body.immersive .frame{height:100vh}
 </style></head><body>
 <div class="bar">
   <span class="brand">tell-parents</span>
-  <div class="tabs">${tabs}</div>
+  <div class="tabs">${tabButtons}</div>
   <button class="act" id="print">打印</button>
   <button class="act" id="full">全屏</button>
 </div>
@@ -103,10 +173,10 @@ exitBtn.addEventListener('click',leaveFull);
 document.addEventListener('fullscreenchange',syncFull);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&immersive()&&!document.fullscreenElement)leaveFull();});
 syncFull();
-var start=(location.hash||'#overview').slice(1);
-show(PAGES[start]?start:'overview');
+var start=(location.hash||'').slice(1);
+show(PAGES[start]?start:Object.keys(PAGES)[0]);
 </script></body></html>`;
 
-fs.mkdirSync(path.dirname(path.resolve(ROOT, out)), { recursive: true });
-fs.writeFileSync(path.resolve(ROOT, out), hub);
-console.log('✓ ' + out + ' · ' + Math.round(hub.length / 1024) + ' KB');
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(out, hub);
+console.log('✓ ' + path.relative(ROOT, out) + ' · ' + tabs.length + ' 页 · ' + Math.round(hub.length / 1024) + ' KB');
