@@ -23,6 +23,11 @@ const doCheck = args.includes('--check');
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// 标题分段拼接：空段省略，分隔符不留下悬空的 "· "（#110 评审 N1）。
+function joinTitle(...parts) {
+  return parts.map((p) => (p == null ? '' : String(p).trim())).filter(Boolean).join(' · ');
+}
+
 function readJSON(p) {
   return JSON.parse(fs.readFileSync(p, 'utf8'));
 }
@@ -181,7 +186,7 @@ function overviewPage(design, scene) {
     '<div class="layout">' + stageHTML(scene, design, 'overview') +
     '<aside class="side card">' + statsHTML(design) + legendHTML(scene) + checksHTML(design) + '</aside></div>' +
     basisHTML(design) + ctaHTML();
-  return pageShell({ title: design.project + ' · ' + design.subtitle, design, body, extraCSS, scene: { ...scene, mode: 'overview' }, active: 'overview.html' });
+  return pageShell({ title: joinTitle(design.project, design.subtitle), design, body, extraCSS, scene: { ...scene, mode: 'overview' }, active: 'overview.html' });
 }
 
 function assemblyPage(design, scene) {
@@ -191,7 +196,7 @@ function assemblyPage(design, scene) {
     '<div class="layout">' + stageHTML(sceneA, design, 'assembly') +
     '<aside class="side card">' + stepsHTML(design) + legendHTML(scene) + '</aside></div>' +
     basisHTML(design) + ctaHTML();
-  return pageShell({ title: design.project + ' · 装配顺序', design, body, extraCSS, scene: { ...sceneA, mode: 'assembly' }, active: 'assembly.html' });
+  return pageShell({ title: joinTitle(design.project, '装配顺序'), design, body, extraCSS, scene: { ...sceneA, mode: 'assembly' }, active: 'assembly.html' });
 }
 
 function cutlistPage(design) {
@@ -213,7 +218,7 @@ function cutlistPage(design) {
     '<table><thead><tr><th>编号</th><th>名称</th><th class="num">尺寸 mm</th><th class="num">数量</th><th>材料</th></tr></thead><tbody>' +
     rows + '</tbody></table></div>' +
     basisHTML(design) + ctaHTML();
-  return pageShell({ title: design.project + ' · 下料单', design, body, extraCSS, active: 'cutlist.html' });
+  return pageShell({ title: joinTitle(design.project, '下料单'), design, body, extraCSS, active: 'cutlist.html' });
 }
 
 function diffPage(design, oldDesign) {
@@ -266,7 +271,7 @@ function diffPage(design, oldDesign) {
     '<div class="card" style="padding:18px"><h2 style="margin:0 0 10px;font-size:17px">材料增减</h2><ul class="bomlist">' + bomList + '</ul></div>' +
     '</div>' + basisHTML(design) + ctaHTML();
   return pageShell({
-    title: design.project + ' · 变更',
+    title: joinTitle(design.project, '变更'),
     design,
     body,
     extraCSS: extraCSS + '.bomlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}.bomlist li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:9px}.bomlist b{font-size:16px}',
@@ -346,7 +351,7 @@ function checkPage(p) {
   if (hasV1) pages.push(writePage('diff.html', diffPage(design, readJSON(v1p))));
 
   const manifest = {
-    title: design.project + ' · ' + design.subtitle,
+    title: joinTitle(design.project, design.subtitle),
     version: design.version,
     updated: design.updated,
     pages: navPages,

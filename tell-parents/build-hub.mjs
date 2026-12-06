@@ -51,6 +51,11 @@ function scanPages() {
   return list;
 }
 
+// 目录不存在时给可读中文报错，而不是抛原始 ENOENT 栈（#110 评审 N2）。
+if (!fs.existsSync(pagesDir) || !fs.statSync(pagesDir).isDirectory()) {
+  throw new Error('pages 目录不存在或不是目录: ' + pagesDir);
+}
+
 const manifest = loadManifest();
 let title = '';
 let pageList;
@@ -67,7 +72,7 @@ if (!title) {
   if (first) {
     const html = fs.readFileSync(path.join(pagesDir, first.file), 'utf8');
     const m = html.match(/<title>([\s\S]*?)<\/title>/i);
-    if (m) title = m[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+    if (m) title = m[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').trim();
   }
   title = title || '图解页';
 }
