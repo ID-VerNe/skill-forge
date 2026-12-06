@@ -10,14 +10,28 @@ export function clientJS() {
   var hint = document.getElementById('hint');
   var stepBtns = Array.prototype.slice.call(document.querySelectorAll('[data-step]'));
   var stepLabel = document.getElementById('step-label');
+  var stepNote = document.getElementById('step-note');
   var currentStep = data.mode === 'assembly' ? 1 : 999;
   var targetStep = currentStep;
+  var settled = false;
 
   function setHint(t){ if (hint) hint.textContent = t; }
 
-  function fail(){
+  function setStatic(){
     stage.classList.remove('live');
-    setHint('3D 未加载，显示静态图');
+    stepBtns.forEach(function(b){ b.disabled = true; b.setAttribute('aria-disabled','true'); });
+    if (stepNote) stepNote.textContent = '3D 没起来时按编号顺序看零件';
+  }
+
+  function fail(){
+    setStatic();
+    setHint('3D 未加载，显示静态图，按编号顺序看零件');
+  }
+
+  function settleFail(){
+    if (settled) return;
+    settled = true;
+    fail();
   }
 
   function boot(THREE){
@@ -26,7 +40,7 @@ export function clientJS() {
     var renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    } catch (e) { fail(); return; }
+    } catch (e) { settleFail(); return; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(W, H, false);
     renderer.domElement.style.width = '100%';
@@ -148,7 +162,8 @@ export function clientJS() {
         m.material.depthWrite = node.step <= n;
       });
       if (stepLabel) {
-        stepLabel.textContent = n >= data.maxStep ? '装配完成：床架可以铺板了' : '第 ' + n + ' 步：' + (data.steps[n - 1] || '');
+        var doneText = data.doneText || '装配完成，可以进入下一步';
+        stepLabel.textContent = n >= data.maxStep ? doneText : '第 ' + n + ' 步：' + (data.steps[n - 1] || '');
       }
       stepBtns.forEach(function(b){ b.classList.toggle('on', Number(b.getAttribute('data-step')) === n); });
     }
@@ -202,13 +217,20 @@ export function clientJS() {
     if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
     else window.addEventListener('resize', resize);
 
+    stepBtns.forEach(function(b){ b.disabled = false; b.removeAttribute('aria-disabled'); });
+    if (stepNote) stepNote.textContent = '点数字看每一步：零件会按顺序合拢。';
     stage.classList.add('live');
     setHint(data.mode === 'assembly' ? '拖动旋转 · 滚轮缩放 · 点步骤拆装' : '拖动旋转 · 滚轮缩放');
   }
 
+  var bootTimer = setTimeout(function(){ settleFail(); }, 8000);
   import('https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.module.js')
-    .then(function(THREE){ try { boot(THREE); } catch (e) { console.error(e); fail(); } })
-    .catch(function(e){ console.warn('three.js 加载失败', e); fail(); });
+    .then(function(THREE){
+      if (settled) return;
+      try { boot(THREE); settled = true; clearTimeout(bootTimer); }
+      catch (e) { console.error(e); settleFail(); }
+    })
+    .catch(function(e){ console.warn('three.js 加载失败', e); settleFail(); });
 })();
 `;
 }

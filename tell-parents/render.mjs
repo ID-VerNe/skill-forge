@@ -54,6 +54,7 @@ function pageShell({ title, design, body, extraCSS = '', scene = null, active = 
         mode: scene.mode || 'overview',
         maxStep: Math.max(...scene.nodes.map((n) => n.step || 1)),
         steps: design.steps || [],
+        doneText: design.doneText || '',
       }).replace(/</g, '\\u003c') +
       ';</script><script>' + clientJS() + '</script>'
     : '';
@@ -146,16 +147,21 @@ function fullscreenJS() {
 function stageHTML(scene, design, mode) {
   return (
     '<div class="stage card" id="stage">' + isoSVG(scene.nodes, scene.anchors, { width: 1120, height: 640 }) +
-    '<div class="anchors" id="anchors"></div><div class="hint" id="hint">正在加载 3D…</div></div>'
+    '<div class="anchors" id="anchors"></div><div class="hint" id="hint">静态图：按编号顺序看零件</div></div>'
   );
 }
 
 function stepsHTML(design) {
+  const btns = design.steps
+    .map(
+      (s, i) =>
+        '<button class="stepbtn" data-step="' + (i + 1) + '" disabled aria-disabled="true">' + (i + 1) + '</button>'
+    )
+    .join('');
   return (
-    '<div class="steps"><h2>装配步骤</h2><div class="bar">' +
-    design.steps.map((s, i) => '<button class="stepbtn" data-step="' + (i + 1) + '">' + (i + 1) + '</button>').join('') +
-    '</div><div class="steplabel" id="step-label">第 1 步：' + esc(design.steps[0]) + '</div>' +
-    '<div class="stepnote">点数字看每一步：零件会按顺序合拢。</div></div>'
+    '<div class="steps"><h2>装配步骤</h2><div class="bar">' + btns +
+    '</div><div class="steplabel" id="step-label">静态图：按编号顺序装</div>' +
+    '<div class="stepnote" id="step-note">3D 没起来时按编号顺序看零件</div></div>'
   );
 }
 
@@ -165,6 +171,7 @@ const extraCSS = `
 .bar{display:flex;gap:6px;flex-wrap:wrap}
 .stepbtn{appearance:none;border:1px solid var(--line2);background:#fff;border-radius:10px;width:40px;height:40px;font-size:16px;font-family:var(--mono);cursor:pointer;color:var(--ink2)}
 .stepbtn:hover{border-color:var(--ink)}
+.stepbtn:disabled,.stepbtn[aria-disabled="true"]{cursor:not-allowed;opacity:.5}
 .stepbtn.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .steplabel{margin-top:10px;font-size:16px;font-weight:600;color:var(--ink);line-height:1.5}
 .stepnote{margin-top:6px;font-size:13px;color:var(--ink3);line-height:1.5}
