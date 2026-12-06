@@ -42,6 +42,8 @@ export function packPanels(panels, opts = {}) {
       rawW: pc.w,
       rawH: pc.h,
     });
+    // 红标板不预留自由空间：后续正常件不得排上来盖住“需拼板/拆件”标签。
+    s.free = [];
   }
 
   for (const pc of pieces) {
@@ -85,12 +87,14 @@ export function packPanels(panels, opts = {}) {
     if (!done) markOver(pc, '现有板面排不下（可用 ' + availW + '×' + availH + 'mm），需拼板/拆件');
   }
 
-  const placed = sheets.flatMap((s) => s.pieces).filter((p) => !p.over);
+  // 丢弃没有任何料件的空板（全超大件场景下首张预建板不会落料，避免渲染成空白 figure）。
+  const usedSheets = sheets.filter((s) => s.pieces.length > 0);
+  const placed = usedSheets.flatMap((s) => s.pieces).filter((p) => !p.over);
   const pieceArea = placed.reduce((sum, p) => sum + p.w * p.h, 0);
-  const sheetsUsed = Math.max(1, sheets.filter((s) => s.pieces.some((p) => !p.over)).length);
+  const sheetsUsed = Math.max(1, usedSheets.filter((s) => s.pieces.some((p) => !p.over)).length);
   const util = pieceArea / (sheetsUsed * SW * SH);
 
-  return { sheets, SW, SH, M, GAP, availW, availH, util, count: pieces.length, warnings };
+  return { sheets: usedSheets, SW, SH, M, GAP, availW, availH, util, count: pieces.length, warnings };
 }
 
 function esc(s) {

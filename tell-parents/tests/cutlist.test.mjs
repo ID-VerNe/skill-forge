@@ -153,3 +153,48 @@ test('3-poles e2e 回归：9 件全在板内，压布条走引线，编号不重
 
   assertLabelsNoOverlap(packed);
 });
+
+test('D1: 正常件不落到红标板上，红标标签不被遮挡', () => {
+  // 复现序列：1000×2000 → 1400×1500 → 900×700 → 500×500
+  const panels = [
+    { id: 'N1', name: '大板', w: 1000, h: 2000, qty: 1 },
+    { id: 'X1', name: '超大板', w: 1400, h: 1500, qty: 1 },
+    { id: 'N2', name: '中板', w: 900, h: 700, qty: 1 },
+    { id: 'N3', name: '中方', w: 500, h: 500, qty: 1 },
+  ];
+  const packed = packPanels(panels);
+  assert.equal(packed.warnings.length, 1);
+  assert.equal(packed.warnings[0].id, 'X1');
+
+  const overSheets = packed.sheets.filter((s) => s.pieces.some((p) => p.over));
+  const normalSheets = packed.sheets.filter((s) => !s.pieces.some((p) => p.over));
+  assert.equal(overSheets.length, 1);
+
+  // 红标板上只能有 over 件，正常件不得排上来盖住红标
+  for (const p of overSheets.flatMap((s) => s.pieces)) {
+    assert.equal(p.over, true, `${p.id} 不应落在红标板上`);
+  }
+  const normalOnOver = overSheets.flatMap((s) => s.pieces).filter((p) => !p.over);
+  assert.equal(normalOnOver.length, 0);
+
+  const normal = normalSheets.flatMap((s) => s.pieces);
+  assert.equal(normal.length, 3);
+  for (const p of allPieces(packed)) assert.ok(inBounds(p, packed), `${p.id} 越界`);
+
+  const svg = cutlistSVG(packed);
+  assert.ok(svg.includes('需拼板/拆件'));
+  assert.ok(svg.includes('X1 · 1400×1500mm'));
+});
+
+test('D2: 全超大件场景不渲染空白板', () => {
+  const packed = packPanels([
+    { id: 'X1', name: '超大板 A', w: 1400, h: 1500, qty: 1 },
+    { id: 'X2', name: '超大板 B', w: 1300, h: 1300, qty: 1 },
+  ]);
+  assert.equal(packed.warnings.length, 2);
+  assert.equal(packed.sheets.length, 2);
+
+  const svg = cutlistSVG(packed);
+  const figures = (svg.match(/<figure class="sheet">/g) || []).length;
+  assert.equal(figures, 2, '预建空板不应渲染成空白 figure');
+});
