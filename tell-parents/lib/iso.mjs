@@ -1,5 +1,12 @@
 // 等轴测 SVG 渲染：服务端生成，用于打印、WebGL 失败兜底和截图自检。
 // 世界坐标 mm，y 向上；x 向右前、z 向左前。
+//
+// 节点 schema（向后兼容）：
+// - 既有：type 'box' / 'cyl'，pos 中心、size 截面与长度，行为与历史一致。
+// - 新增 type 'line'：必填 from/to 两端点 [x,y,z]，可选 radius（绳径 mm，缺省 2），
+//   输出一条两端带圆头的直线段；深度取两端点中点。
+// - 既有 cyl/box 可选附加 dir:[dx,dy,dz]：轴线沿 dir（自动归一），静态图按投影
+//   斜线段 + 端头圆帽绘制；深度取节点中心 pos。
 
 const COS = Math.sqrt(3) / 2;
 const SIN = 0.5;
@@ -16,7 +23,44 @@ function shade(hex, f) {
   return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 }
 
+function midpoint(a, b) {
+  return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+}
+
+function normalize(v) {
+  const len = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0] / len, v[1] / len, v[2] / len];
+}
+
+// 线段类节点（line 或带 dir 的旋转体）的端点/半径描述；轴对齐旧节点返回 null。
+function nodeEndpoints(n) {
+  if (n.type === 'line') {
+    const r = n.radius ?? (n.size && n.size[0]) ?? 2;
+    return { a: n.from, b: n.to, mid: midpoint(n.from, n.to), r };
+  }
+  if (n.dir) {
+    const d = normalize(n.dir);
+    const len = (n.size && n.size[1]) || Math.hypot(n.dir[0], n.dir[1], n.dir[2]);
+    const half = [d[0] * len / 2, d[1] * len / 2, d[2] * len / 2];
+    const a = [n.pos[0] - half[0], n.pos[1] - half[1], n.pos[2] - half[2]];
+    const b = [n.pos[0] + half[0], n.pos[1] + half[1], n.pos[2] + half[2]];
+    const r = n.type === 'cyl'
+      ? n.size[0]
+      : Math.min(n.size[0] ?? 0, n.size[2] ?? 0) / 2;
+    return { a, b, mid: n.pos, r };
+  }
+  return null;
+}
+
 function bboxOf(node) {
+  const ep = nodeEndpoints(node);
+  if (ep) {
+    const pts = [ep.a, ep.b];
+    const x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0]));
+    const y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1]));
+    const z0 = Math.min(...pts.map((p) => p[2])), z1 = Math.max(...pts.map((p) => p[2]));
+    return { x0, x1, y0, y1, z0, z1 };
+  }
   const [sx, sy, sz] = node.size;
   const [x, y, z] = node.pos;
   if (node.type === 'cyl') {
@@ -34,11 +78,30 @@ function poly(points, fill, stroke) {
   );
 }
 
+// 线段类构件：投影成一条圆头粗线，两端加圆帽；线宽按投影物理直径计算并设下限。
+function segmentParts(ep, T, scale, minStroke, color) {
+  const A = T(project(ep.a));
+  const B = T(project(ep.b));
+  const w = Math.max(ep.r * 2 * scale, minStroke);
+  const cap = w / 2;
+  const fill = shade(color, 1);
+  const parts = [];
+  parts.push(
+    '<line x1="' + A[0].toFixed(1) + '" y1="' + A[1].toFixed(1) +
+    '" x2="' + B[0].toFixed(1) + '" y2="' + B[1].toFixed(1) +
+    '" stroke="' + fill + '" stroke-width="' + w.toFixed(2) + '" stroke-linecap="round"/>'
+  );
+  parts.push('<circle cx="' + A[0].toFixed(1) + '" cy="' + A[1].toFixed(1) + '" r="' + cap.toFixed(2) + '" fill="' + fill + '"/>');
+  parts.push('<circle cx="' + B[0].toFixed(1) + '" cy="' + B[1].toFixed(1) + '" r="' + cap.toFixed(2) + '" fill="' + fill + '"/>');
+  return parts;
+}
+
 export function isoSVG(nodes, anchors = [], opts = {}) {
   const width = opts.width || 1120;
   const height = opts.height || 660;
   const pad = opts.pad || 46;
   const stroke = opts.stroke || 'rgba(20,24,31,0.22)';
+  const minStroke = opts.minStroke ?? 1.5;
 
   // 投影包围盒
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -55,7 +118,8 @@ export function isoSVG(nodes, anchors = [], opts = {}) {
 
   const anchorPts = anchors.map((a) => {
     const node = nodes.find((n) => n.id === a.node);
-    const base = node ? node.pos : [0, 0, 0];
+    const ep = node ? nodeEndpoints(node) : null;
+    const base = node ? (ep ? ep.mid : node.pos) : [0, 0, 0];
     const pt = project([base[0] + a.offset[0], base[1] + a.offset[1], base[2] + a.offset[2]]);
     minX = Math.min(minX, pt[0]); maxX = Math.max(maxX, pt[0]);
     minY = Math.min(minY, pt[1]); maxY = Math.max(maxY, pt[1]);
@@ -87,20 +151,32 @@ export function isoSVG(nodes, anchors = [], opts = {}) {
     );
   }
 
-  // 远到近排序
+  // 远到近排序（线段类取中点深度）
   const ordered = nodes
-    .map((n, i) => ({ n, i, d: n.pos[0] + n.pos[1] + n.pos[2] }))
+    .map((n, i) => {
+      const ep = nodeEndpoints(n);
+      const d = ep ? ep.mid[0] + ep.mid[1] + ep.mid[2] : n.pos[0] + n.pos[1] + n.pos[2];
+      return { n, i, d };
+    })
     .sort((a, b) => a.d - b.d);
 
   for (const { n } of ordered) {
+    const ep = nodeEndpoints(n);
+    if (ep) {
+      segmentParts(ep, T, scale, minStroke, n.color || '#8a6a42').forEach((p) => parts.push(p));
+      continue;
+    }
     const b = bboxOf(n);
     if (n.type === 'cyl') {
       const r = n.size[0];
       const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
       const top = project([cx, b.y1, cz]);
       const t = T(top);
-      const rx = r * COS * Math.SQRT2 * scale;
-      const ry = r * SIN * Math.SQRT2 * scale;
+      let rx = r * COS * Math.SQRT2 * scale;
+      let ry = r * SIN * Math.SQRT2 * scale;
+      // 细杆可见性：投影半径低于下限钳制，避免细杆在大图里消失。
+      rx = Math.max(rx, minStroke / 2);
+      ry = Math.max(ry, minStroke / 2);
       const h = (b.y1 - b.y0) * scale;
       parts.push('<rect x="' + (t[0] - rx) + '" y="' + t[1] + '" width="' + rx * 2 + '" height="' + h + '" fill="' + shade(n.color, 0.82) + '" stroke="' + stroke + '"/>');
       parts.push('<ellipse cx="' + t[0] + '" cy="' + t[1] + '" rx="' + rx + '" ry="' + ry + '" fill="' + shade(n.color, 1.12) + '" stroke="' + stroke + '"/>');
