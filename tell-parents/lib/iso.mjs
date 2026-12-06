@@ -79,6 +79,8 @@ function poly(points, fill, stroke) {
 }
 
 // 线段类构件：投影成一条圆头粗线，两端加圆帽；线宽按投影物理直径计算并设下限。
+// vector-effect="non-scaling-stroke"：线宽按屏显 CSS px 给定，不随 viewBox 缩放稀释，
+// 窄视口（390 宽）下细杆/拉绳仍可读；轴对齐盒子的描边不走这条路径。
 function segmentParts(ep, T, scale, minStroke, color) {
   const A = T(project(ep.a));
   const B = T(project(ep.b));
@@ -89,7 +91,8 @@ function segmentParts(ep, T, scale, minStroke, color) {
   parts.push(
     '<line x1="' + A[0].toFixed(1) + '" y1="' + A[1].toFixed(1) +
     '" x2="' + B[0].toFixed(1) + '" y2="' + B[1].toFixed(1) +
-    '" stroke="' + fill + '" stroke-width="' + w.toFixed(2) + '" stroke-linecap="round"/>'
+    '" stroke="' + fill + '" stroke-width="' + w.toFixed(2) +
+    '" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
   );
   parts.push('<circle cx="' + A[0].toFixed(1) + '" cy="' + A[1].toFixed(1) + '" r="' + cap.toFixed(2) + '" fill="' + fill + '"/>');
   parts.push('<circle cx="' + B[0].toFixed(1) + '" cy="' + B[1].toFixed(1) + '" r="' + cap.toFixed(2) + '" fill="' + fill + '"/>');
@@ -101,6 +104,7 @@ export function isoSVG(nodes, anchors = [], opts = {}) {
   const height = opts.height || 660;
   const pad = opts.pad || 46;
   const stroke = opts.stroke || 'rgba(20,24,31,0.22)';
+  // 细构件线宽下限（屏显 CSS px；配合 non-scaling-stroke，窄视口不被 viewBox 缩放稀释）
   const minStroke = opts.minStroke ?? 1.5;
 
   // 投影包围盒
@@ -178,8 +182,12 @@ export function isoSVG(nodes, anchors = [], opts = {}) {
       rx = Math.max(rx, minStroke / 2);
       ry = Math.max(ry, minStroke / 2);
       const h = (b.y1 - b.y0) * scale;
-      parts.push('<rect x="' + (t[0] - rx) + '" y="' + t[1] + '" width="' + rx * 2 + '" height="' + h + '" fill="' + shade(n.color, 0.82) + '" stroke="' + stroke + '"/>');
-      parts.push('<ellipse cx="' + t[0] + '" cy="' + t[1] + '" rx="' + rx + '" ry="' + ry + '" fill="' + shade(n.color, 1.12) + '" stroke="' + stroke + '"/>');
+      parts.push('<rect x="' + (t[0] - rx) + '" y="' + t[1] + '" width="' + rx * 2 + '" height="' + h + '" fill="' + shade(n.color, 0.82) + '" stroke="' + stroke + '" vector-effect="non-scaling-stroke"/>');
+      // 杆芯非缩放线段：窄视口下杆身填充被 viewBox 缩放稀释时，芯线仍保持 ≥minStroke 屏显 px。
+      const tb = T(project([cx, b.y0, cz]));
+      const coreW = Math.max(2 * r * scale, minStroke);
+      parts.push('<line x1="' + t[0].toFixed(1) + '" y1="' + t[1].toFixed(1) + '" x2="' + tb[0].toFixed(1) + '" y2="' + tb[1].toFixed(1) + '" stroke="' + shade(n.color, 0.82) + '" stroke-width="' + coreW.toFixed(2) + '" stroke-linecap="round" vector-effect="non-scaling-stroke"/>');
+      parts.push('<ellipse cx="' + t[0] + '" cy="' + t[1] + '" rx="' + rx + '" ry="' + ry + '" fill="' + shade(n.color, 1.12) + '" stroke="' + stroke + '" vector-effect="non-scaling-stroke"/>');
       continue;
     }
     const top = T(project([b.x0, b.y1, b.z0]));
