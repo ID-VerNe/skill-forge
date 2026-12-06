@@ -199,7 +199,7 @@ function overviewPage(design, scene) {
 }
 
 function assemblyPage(design, scene) {
-  const fit = fitCamera(scene.nodes, scene.anchors);
+  const fit = fitCamera(scene.nodes, scene.anchors, { theta: scene.camera.theta ?? 38, phi: 55 });
   const sceneA = { ...scene, camera: { ...scene.camera, target: fit.target, distance: fit.distance, phi: 55 } };
   const body =
     '<div class="conclusion">' + esc(design.assemblyNote || '按编号顺序装，先立主体，再装横梁，最后装面层。') + '</div>' +
@@ -321,6 +321,7 @@ function checkPage(p) {
   ];
   const timeoutMs = 25000;
   const url = pathToFileURL(p).href;
+  let failures = 0;
 
   for (const v of variants) {
     const shot = base + v.suffix + '.png';
@@ -345,6 +346,7 @@ function checkPage(p) {
       if (r.status !== 0 || r.error) {
         const why = r.error ? r.error.message : 'exit=' + r.status;
         console.log('  ✗ 重试仍失败 ' + path.basename(shot) + '（' + why + '），已跳过');
+        failures++;
         continue;
       }
       const size = fs.statSync(shot).size;
@@ -353,6 +355,7 @@ function checkPage(p) {
       fs.rmSync(udd, { recursive: true, force: true });
     }
   }
+  return failures;
 }
 
 (async () => {
@@ -389,7 +392,13 @@ function checkPage(p) {
   fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   console.log('✓ manifest.json · ' + navPages.length + ' 页');
 
-  if (doCheck) pages.forEach(checkPage);
+  if (doCheck) {
+    const failures = pages.reduce((n, p) => n + checkPage(p), 0);
+    if (failures) {
+      process.exitCode = 1;
+      console.log('✗ ' + failures + ' 张截图失败');
+    }
+  }
   if (args.includes('--open') && pages.length) {
     const first = pages[0];
     if (process.platform === 'win32') spawnSync('cmd', ['/c', 'start', '', first], { stdio: 'ignore' });
