@@ -152,7 +152,7 @@ function stageHTML(scene, design, mode) {
 }
 
 function stepsHTML(design) {
-  const btns = design.steps
+  const btns = (design.steps || [])
     .map(
       (s, i) =>
         '<button class="stepbtn" data-step="' + (i + 1) + '" disabled aria-disabled="true">' + (i + 1) + '</button>'
@@ -195,7 +195,7 @@ function overviewPage(design, scene) {
 function assemblyPage(design, scene) {
   const sceneA = { ...scene, camera: { ...scene.camera, distance: 3500, phi: 55 } };
   const body =
-    '<div class="conclusion">' + esc(design.assemblyNote || '按编号顺序装，先立柱、再横梁、最后铺板。') + '</div>' +
+    '<div class="conclusion">' + esc(design.assemblyNote || '按编号顺序装，先立主体，再装横梁，最后装面层。') + '</div>' +
     '<div class="layout">' + stageHTML(sceneA, design, 'assembly') +
     '<aside class="side card">' + stepsHTML(design) + legendHTML(scene) + '</aside></div>' +
     basisHTML(design) + ctaHTML();
