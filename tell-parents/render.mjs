@@ -3,6 +3,7 @@
 // 用法：node render.mjs --project projects/camper --out pages [--check]
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -10,6 +11,7 @@ import { isoSVG } from './lib/iso.mjs';
 import { baseCSS } from './lib/theme.mjs';
 import { clientJS } from './lib/client.mjs';
 import { packPanels, cutlistSVG, cutlistConclusion } from './lib/cutlist.mjs';
+import { fitCamera } from './lib/fit.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -197,7 +199,8 @@ function overviewPage(design, scene) {
 }
 
 function assemblyPage(design, scene) {
-  const sceneA = { ...scene, camera: { ...scene.camera, distance: 3500, phi: 55 } };
+  const fit = fitCamera(scene.nodes, scene.anchors, { theta: scene.camera.theta ?? 38, phi: 55 });
+  const sceneA = { ...scene, camera: { ...scene.camera, target: fit.target, distance: fit.distance, phi: 55 } };
   const body =
     '<div class="conclusion">' + esc(design.assemblyNote || '按编号顺序装，先立主体，再装横梁，最后装面层。') + '</div>' +
     '<div class="layout">' + stageHTML(sceneA, design, 'assembly') +
@@ -310,26 +313,49 @@ function chromeBin() {
 
 function checkPage(p) {
   const chrome = chromeBin();
-  const udd = path.join(ROOT, 'shots', '.chrome-profile');
   const base = path.join(ROOT, 'shots', path.basename(p, '.html'));
   fs.mkdirSync(path.dirname(base), { recursive: true });
   const variants = [
     { suffix: '', w: 1440, h: 1000, s: 1 },
     { suffix: '-m', w: 780, h: 1688, s: 2 },
   ];
+  const timeoutMs = 25000;
+  const url = pathToFileURL(p).href;
+  let failures = 0;
+
   for (const v of variants) {
     const shot = base + v.suffix + '.png';
-    const r = spawnSync(chrome, [
-      '--headless=new', '--no-sandbox', '--disable-gpu', '--user-data-dir=' + udd, '--hide-scrollbars',
+    // 每次截图用独立临时 profile，避免复用固定目录被 SingletonLock 挂住；结束即清理。
+    const udd = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-check-'));
+    const args = [
+      '--headless=new', '--no-sandbox', '--disable-gpu',
+      '--no-first-run', '--no-default-browser-check',
+      '--user-data-dir=' + udd, '--hide-scrollbars',
       '--force-device-scale-factor=' + v.s,
       '--enable-unsafe-swiftshader', '--use-angle=swiftshader',
       '--window-size=' + v.w + ',' + v.h, '--virtual-time-budget=5000',
-      '--screenshot=' + shot, pathToFileURL(p).href,
-    ], { encoding: 'utf8' });
-    if (r.status !== 0) { console.log('  ✗ 截图失败 ' + path.basename(shot)); continue; }
-    const size = fs.statSync(shot).size;
-    console.log('  shot ' + path.relative(ROOT, shot) + ' · ' + Math.round(size / 1024) + ' KB');
+      '--screenshot=' + shot, url,
+    ];
+    try {
+      let r = spawnSync(chrome, args, { encoding: 'utf8', timeout: timeoutMs });
+      if (r.status !== 0 || r.error) {
+        const why = r.error ? r.error.message : 'exit=' + r.status;
+        console.log('  ✗ 首次截图失败 ' + path.basename(shot) + '（' + why + '），重试一次…');
+        r = spawnSync(chrome, args, { encoding: 'utf8', timeout: timeoutMs });
+      }
+      if (r.status !== 0 || r.error) {
+        const why = r.error ? r.error.message : 'exit=' + r.status;
+        console.log('  ✗ 重试仍失败 ' + path.basename(shot) + '（' + why + '），已跳过');
+        failures++;
+        continue;
+      }
+      const size = fs.statSync(shot).size;
+      console.log('  shot ' + path.relative(ROOT, shot) + ' · ' + Math.round(size / 1024) + ' KB');
+    } finally {
+      fs.rmSync(udd, { recursive: true, force: true });
+    }
   }
+  return failures;
 }
 
 (async () => {
@@ -366,7 +392,13 @@ function checkPage(p) {
   fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   console.log('✓ manifest.json · ' + navPages.length + ' 页');
 
-  if (doCheck) pages.forEach(checkPage);
+  if (doCheck) {
+    const failures = pages.reduce((n, p) => n + checkPage(p), 0);
+    if (failures) {
+      process.exitCode = 1;
+      console.log('✗ ' + failures + ' 张截图失败');
+    }
+  }
   if (args.includes('--open') && pages.length) {
     const first = pages[0];
     if (process.platform === 'win32') spawnSync('cmd', ['/c', 'start', '', first], { stdio: 'ignore' });
