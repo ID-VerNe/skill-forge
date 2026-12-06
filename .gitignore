@@ -61,3 +61,23 @@ glue-engineer/.glue/
 /.web2md/
 /outputs/
 /apple_ui_breakdown/
+
+# Gradle 构建缓存
+.gradle/
+
+# quidot-motion-choreography 抽帧图 — 渲染中间产物,不作为仓库内容
+/quidot-motion-choreography/jf_*.jpg
+
+# experiments/quidot-motion-test 生成产物 — 截图/合成输出,避免追踪器反复 diff 二进制
+/experiments/quidot-motion-test/shots/
+/experiments/quidot-motion-test/scripts/out/
+
+# .claude/worktrees — git worktree 工作目录(含浏览器缓存),不作为仓库内容
+/.claude/worktrees/
+
+# 浏览器缓存与临时验证目录
+**/chrome-profile/
+**/tmp-compose-verify/
+
+# 根目录生成的截图/表格图片
+/live_table.png
