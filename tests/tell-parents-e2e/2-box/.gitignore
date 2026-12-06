@@ -1,0 +1,7 @@
+# 生成物，不进版本库
+pages/
+shots/
+projects/*/shots/
+*.tmp
+node_modules/
+.DS_Store

@@ -1,0 +1,47 @@
+{
+  "project": "露营车改造",
+  "subtitle": "床架 · 第一版",
+  "version": "v1",
+  "updated": "2026-12-02",
+  "conclusion": "1.2 米宽的床架用 4040 型材够用，纵梁挠度 1.4mm，余量充足。",
+  "conclusionNote": "豆包按简支梁、均布 150kg 估算；本页只做展示",
+  "keyNumbers": [
+    { "value": "1.2", "unit": "m", "label": "床面宽度", "note": "两人睡偏挤" },
+    { "value": "450", "unit": "mm", "label": "床面高度", "note": "含 15mm 床板" },
+    { "value": "1.4", "unit": "mm", "label": "满载挠度", "note": "允许 2.0mm" }
+  ],
+  "checks": [
+    { "status": "pass", "name": "结构", "text": "挠度 1.4mm，余量 30%" },
+    { "status": "pass", "name": "电路", "text": "12V 总电流 16A，2.5mm² 线够用" },
+    { "status": "pass", "name": "重量", "text": "整车 78kg，预算 90kg" }
+  ],
+  "assumptions": [
+    "按两根 4040 纵梁简支、均布 150kg 估算，挠度限值取 L/900",
+    "床板按 15mm 桦木胶合板",
+    "所有数值由豆包计算并写入设计记录，本页只负责呈现"
+  ],
+  "steps": [
+    "四根立柱装角件，立起来",
+    "两根 1900 长梁锁到立柱上",
+    "两根 1120 短梁连接长梁",
+    "铺两块 600 宽床板，拼成 1200"
+  ],
+  "assemblyNote": "先立柱、再长梁、后短梁，最后铺板。",
+  "scene": { "id": "camper-bed", "params": { "length": 1900, "width": 1200, "height": 450, "panel": 15 } },
+  "params": [
+    { "key": "bed_width", "label": "床面宽度", "value": 1200, "unit": "mm" },
+    { "key": "panel", "label": "床板厚度", "value": 15, "unit": "mm" },
+    { "key": "bed_height", "label": "床面高度", "value": 450, "unit": "mm" },
+    { "key": "profile", "label": "型材", "value": "4040", "unit": "" }
+  ],
+  "bom": [
+    { "name": "4040 立柱", "spec": "450mm", "qty": 4, "unit": "根" },
+    { "name": "4040 长梁", "spec": "1900mm", "qty": 2, "unit": "根" },
+    { "name": "4040 短梁", "spec": "1120mm", "qty": 2, "unit": "根" },
+    { "name": "角件", "spec": "4040 直角/三通", "qty": 8, "unit": "套" },
+    { "name": "桦木胶合板", "spec": "15mm 1900×600", "qty": 2, "unit": "张" },
+    { "name": "抽屉滑轨", "spec": "500mm", "qty": 1, "unit": "对" },
+    { "name": "泡棉垫", "spec": "1900×1200×50", "qty": 1, "unit": "张" }
+  ],
+  "panels": []
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "camper-bed",
+      "name": "露营车床架",
+      "module": "scenes/camper-bed.js",
+      "tags": ["露营车", "床架", "铝型材", "4040", "拼板"],
+      "params": {
+        "length": { "default": 1900, "unit": "mm", "label": "床长" },
+        "width": { "default": 1400, "unit": "mm", "label": "床宽" },
+        "height": { "default": 450, "unit": "mm", "label": "床面高度" },
+        "panel": { "default": 18, "unit": "mm", "label": "床板厚度" }
+      },
+      "anchors": ["立柱", "长边横梁", "短边横梁", "床板"],
+      "thumb": ""
+    },
+    {
+      "id": "canopy-awning",
+      "name": "露营车天幕支架",
+      "module": "scenes/canopy.js",
+      "tags": ["露营车", "天幕", "遮阳棚", "拉绳", "地钉", "铝杆"],
+      "params": {
+        "length": { "default": 4000, "unit": "mm", "label": "沿车长度" },
+        "projection": { "default": 3000, "unit": "mm", "label": "伸出宽度" },
+        "outerH": { "default": 1950, "unit": "mm", "label": "外侧立杆高" },
+        "innerH": { "default": 2100, "unit": "mm", "label": "内侧横梁高" }
+      },
+      "anchors": ["车顶夹具短立柱", "内沿横梁", "外侧立杆", "外沿横梁", "天幕布", "拉绳与地钉"],
+      "thumb": ""
+    }
+  ]
+}

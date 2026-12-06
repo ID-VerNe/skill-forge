@@ -1,0 +1,45 @@
+{
+  "project": "露营装备",
+  "subtitle": "天幕两根杆 · 第一版（单坡凑合）",
+  "version": "v1",
+  "updated": "2026-12-02",
+  "conclusion": "现有两根杆只能搭单坡，借车/树压住另一侧；5 级风以内能用，6 级风绳吃紧。",
+  "conclusionNote": "豆包按风荷载 q=½ρv²、风绳 45° 分解估算；本页只做展示",
+  "keyNumbers": [
+    { "value": "2", "unit": "根", "label": "立杆数量", "note": "无杆可补" },
+    { "value": "6.6", "unit": "m²", "label": "可用遮蔽", "note": "单坡投影偏短" },
+    { "value": "8", "unit": "分钟", "label": "2 人搭建", "note": "需先找到借力点" }
+  ],
+  "checks": [
+    { "status": "warn", "name": "抗风", "text": "6 级风单绳拉力 200N，地钉余量 47%；7 级 312N，余量 18%，不建议" },
+    { "status": "warn", "name": "搭建", "text": "必须靠车体/树/登山杖压住另一侧，换个营地可能就搭不了" },
+    { "status": "pass", "name": "成本", "text": "不新增杆件，只补风绳地钉约 40–100 元" }
+  ],
+  "assumptions": [
+    "风荷载按 q=½ρv²，ρ=1.225kg/m³；5/6/7 级风取 9/12/15 m/s",
+    "单坡迎风投影 4.0m²，体型系数 C_D=1.2；自由风绳 3 根，夹角 45°",
+    "另一侧支点假设为车体/树干，不计入风绳锚固；所有数值由豆包计算，本页只呈现"
+  ],
+  "steps": [
+    "找到车体/树干作为低侧支点",
+    "两根高杆立在天幕另一侧，1.8m",
+    "低侧角点系到车体/树上，拉成单坡",
+    "自由侧打 3 根风绳和地钉，收紧"
+  ],
+  "assemblyNote": "先找借力点再立杆；低侧高度靠系点决定，通常只有 0.9m 左右。",
+  "scene": { "id": "tarp", "params": { "length": 3000, "width": 3000, "hRear": 1800, "hFront": 900, "poleCount": 2 } },
+  "params": [
+    { "key": "pole_count", "label": "立杆数量", "value": 2, "unit": "根" },
+    { "key": "setup", "label": "布置方式", "value": "两杆单坡（借车体）", "unit": "" },
+    { "key": "shelter", "label": "可用遮蔽", "value": 6.6, "unit": "m²" },
+    { "key": "wind_grade", "label": "抗风等级", "value": "5级", "unit": "" },
+    { "key": "tarp_size", "label": "天幕尺寸", "value": 3000, "unit": "mm" }
+  ],
+  "bom": [
+    { "name": "铝杆立杆", "spec": "φ25×2.0 · 1.8m", "qty": 2, "unit": "根" },
+    { "name": "风绳", "spec": "4mm×3m", "qty": 3, "unit": "根" },
+    { "name": "地钉", "spec": "20cm 钢钉", "qty": 4, "unit": "根" },
+    { "name": "天幕布", "spec": "3×3m 方形（已有）", "qty": 1, "unit": "张" }
+  ],
+  "panels": []
+}

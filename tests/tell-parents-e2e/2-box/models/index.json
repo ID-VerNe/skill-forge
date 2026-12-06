@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "camper-bed",
+      "name": "露营车床架",
+      "module": "scenes/camper-bed.js",
+      "tags": ["露营车", "床架", "铝型材", "4040", "拼板"],
+      "params": {
+        "length": { "default": 1900, "unit": "mm", "label": "床长" },
+        "width": { "default": 1400, "unit": "mm", "label": "床宽" },
+        "height": { "default": 450, "unit": "mm", "label": "床面高度" },
+        "panel": { "default": 18, "unit": "mm", "label": "床板厚度" }
+      },
+      "anchors": ["立柱", "长边横梁", "短边横梁", "床板"],
+      "thumb": ""
+    },
+    {
+      "id": "quickbox",
+      "name": "露营车承重快拆箱",
+      "module": "scenes/quickbox.js",
+      "tags": ["露营车", "收纳箱", "快拆", "胶合板", "角码", "蝶形螺母"],
+      "params": {
+        "length": { "default": 1060, "unit": "mm", "label": "箱外长" },
+        "width": { "default": 600, "unit": "mm", "label": "箱外宽" },
+        "height": { "default": 360, "unit": "mm", "label": "箱外高" },
+        "panel": { "default": 18, "unit": "mm", "label": "板材厚度" }
+      },
+      "anchors": ["底板", "长侧壁", "固定角码", "盖板", "蝶形螺母", "底部中撑条"],
+      "thumb": ""
+    }
+  ]
+}

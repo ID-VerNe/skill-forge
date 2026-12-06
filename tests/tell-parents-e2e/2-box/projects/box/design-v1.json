@@ -1,0 +1,50 @@
+{
+  "project": "露营车改造",
+  "subtitle": "承重快拆箱 · 板材怎么选（被否决的上一版）",
+  "version": "v1",
+  "updated": "2026-12-05",
+  "conclusion": "v1 方案：15mm 多层板、底板不加中撑；满载 60kg 时底板压下 1.39mm，余量只有 42%，多次拆装后螺丝孔容易松，已被 v2 取代。",
+  "conclusionNote": "豆包按简支梁均布载荷计算；本文件仅作变更页旧基准留存",
+  "keyNumbers": [
+    { "value": "1.39", "unit": "mm", "label": "满载压下去多少", "note": "限值 2.4mm，余量 42%" },
+    { "value": "24.9", "unit": "kg", "label": "箱体自重", "note": "比 v2 轻 4.4kg" },
+    { "value": "110", "unit": "元/张", "label": "板材成本", "note": "15mm 多层板" }
+  ],
+  "checks": [
+    { "status": "warn", "name": "承重", "text": "压下 1.39mm，余量 42%，偏紧" },
+    { "status": "pass", "name": "自重", "text": "箱体约 24.9kg，预算 35kg，余量 29%" },
+    { "status": "warn", "name": "快拆耐久", "text": "多层板握钉力一般，反复拧松拧紧后螺丝孔易松" }
+  ],
+  "assumptions": [
+    "同一只箱体外形 1060×600×360mm；载荷 40kg×1.5=60kg 均布",
+    "15mm 多层板 E=4000N/mm²、面密度 10.0kg/m²；底板无中撑，按跨度 600mm 简支梁计算",
+    "数值由豆包计算并写入设计记录，本页只负责呈现"
+  ],
+  "steps": [
+    "铺 15mm 多层板底板",
+    "四块侧壁围到底板上",
+    "四角装角码",
+    "盖盖板，手拧螺母锁紧"
+  ],
+  "scene": { "id": "quickbox", "params": { "length": 1060, "width": 600, "height": 360, "panel": 15 } },
+  "params": [
+    { "key": "board_thickness", "label": "板材厚度", "value": 15, "unit": "mm" },
+    { "key": "middle_support", "label": "底部中撑", "value": 0, "unit": "道" },
+    { "key": "floor_span", "label": "底板支撑跨度", "value": 600, "unit": "mm" },
+    { "key": "design_load", "label": "设计承重", "value": 60, "unit": "kg" }
+  ],
+  "bom": [
+    { "name": "多层板", "spec": "15mm 1060×600（底板/盖板）", "qty": 2, "unit": "块" },
+    { "name": "多层板", "spec": "15mm 1060×324（长侧壁）", "qty": 2, "unit": "块" },
+    { "name": "多层板", "spec": "15mm 564×324（短侧壁）", "qty": 2, "unit": "块" },
+    { "name": "固定角码", "spec": "钢 34×34 配螺栓", "qty": 4, "unit": "套" },
+    { "name": "蝶形螺母", "spec": "M6 手拧螺母+螺栓", "qty": 4, "unit": "套" }
+  ],
+  "panels": [
+    { "id": "P1", "name": "底板", "w": 1060, "h": 600, "qty": 1, "material": "15mm 多层板" },
+    { "id": "P2", "name": "盖板", "w": 1060, "h": 600, "qty": 1, "material": "15mm 多层板" },
+    { "id": "P3", "name": "长侧壁", "w": 1060, "h": 324, "qty": 2, "material": "15mm 多层板" },
+    { "id": "P4", "name": "短侧壁", "w": 564, "h": 324, "qty": 2, "material": "15mm 多层板" }
+  ],
+  "changeNote": "v1 被否决：15mm 多层板无中撑时挠度余量仅 42%，握钉力一般；v2 改为 18mm 桦木胶合板并加中撑。"
+}

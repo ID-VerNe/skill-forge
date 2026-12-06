@@ -1,0 +1,48 @@
+{
+  "project": "露营车改造",
+  "subtitle": "天幕支架 · 3×3 单坡两杆",
+  "version": "v1",
+  "updated": "2026-12-02",
+  "conclusion": "3×3 单坡天幕两根立杆，按 5 级风校核，拉绳两根、地钉两根。",
+  "conclusionNote": "豆包按 5 级风与简支梁估算；本页只做展示。",
+  "keyNumbers": [
+    { "value": "3.0×3.0", "unit": "m", "label": "天幕展开尺寸", "note": "沿车 3m，伸出 3m" },
+    { "value": "2.00", "unit": "m", "label": "立杆高度", "note": "单坡向外找坡" },
+    { "value": "2", "unit": "根", "label": "拉绳/地钉", "note": "仅外侧两角" }
+  ],
+  "checks": [
+    { "status": "pass", "name": "结构", "text": "3m 跨横梁弯应力 38MPa，余量约 65%" },
+    { "status": "warn", "name": "风载", "text": "按 5 级风（10.7m/s）校核，6 级以上不稳妥" },
+    { "status": "warn", "name": "锚固", "text": "两根地钉按草地估算，砂土未复核" }
+  ],
+  "assumptions": [
+    "5 级风 v=10.7m/s，风压 w=½ρv²，体型系数 1.3",
+    "横梁按简支梁、铝材 6063-T5，E=70000MPa",
+    "数值由豆包计算，本页只负责呈现"
+  ],
+  "steps": [
+    "车顶行李架固定内横梁",
+    "外侧两角立 2.0m 立杆",
+    "铺 3×3 天幕布并绑扎",
+    "两根拉绳落地、打两根地钉"
+  ],
+  "scene": { "id": "canopy-awning", "params": { "length": 3000, "projection": 3000, "outerH": 2000, "innerH": 2100 } },
+  "params": [
+    { "key": "canopy_length", "label": "天幕沿车长度", "value": 3000, "unit": "mm" },
+    { "key": "canopy_projection", "label": "天幕伸出宽度", "value": 3000, "unit": "mm" },
+    { "key": "pole_height", "label": "外侧立杆高度", "value": 2000, "unit": "mm" },
+    { "key": "rope_angle", "label": "拉绳与地面夹角", "value": 35, "unit": "°" },
+    { "key": "poles", "label": "立杆总数", "value": 2, "unit": "根" }
+  ],
+  "bom": [
+    { "name": "φ25×1.6 铝立杆", "spec": "2000mm", "qty": 2, "unit": "根" },
+    { "name": "4040 铝横梁", "spec": "3000mm", "qty": 2, "unit": "根" },
+    { "name": "φ25 端横杆", "spec": "3000mm", "qty": 1, "unit": "根" },
+    { "name": "涤纶拉绳", "spec": "φ4 × 4m", "qty": 2, "unit": "根" },
+    { "name": "镀锌地钉", "spec": "φ8×300mm", "qty": 2, "unit": "根" },
+    { "name": "棘轮绑带", "spec": "25mm 宽", "qty": 2, "unit": "条" },
+    { "name": "天幕布", "spec": "3000×3000", "qty": 1, "unit": "块" }
+  ],
+  "panels": [],
+  "changeNote": "上一版为 3×3 两杆方案，未做砂土锚固复核。"
+}

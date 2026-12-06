@@ -1,0 +1,58 @@
+{
+  "project": "露营车改造",
+  "subtitle": "床架 · 加宽到 1.4 米",
+  "version": "v2",
+  "updated": "2026-12-06",
+  "conclusion": "床加宽到 1.4 米后，纵梁跨中挠度 1.9mm，离 2.0mm 上限只剩 5% 余量：中间加一根 4040 加强梁，或把纵梁换成 4080。",
+  "conclusionNote": "豆包按简支梁、均布 150kg 估算；本页只做展示，不参与计算",
+  "keyNumbers": [
+    { "value": "1.4", "unit": "m", "label": "床面宽度", "note": "v1 是 1.2m" },
+    { "value": "450", "unit": "mm", "label": "床面高度", "note": "含 18mm 床板" },
+    { "value": "1.9", "unit": "mm", "label": "满载挠度", "note": "允许 2.0mm" }
+  ],
+  "checks": [
+    { "status": "warn", "name": "结构", "text": "挠度 1.9mm，余量只有 5%，建议加中梁" },
+    { "status": "pass", "name": "电路", "text": "12V 总电流 18A，2.5mm² 线够用" },
+    { "status": "pass", "name": "重量", "text": "整车 84kg，预算 90kg，余 6kg" }
+  ],
+  "assumptions": [
+    "按两根 4040 纵梁简支、均布 150kg 估算，挠度限值取 L/900",
+    "床板按 18mm 桦木胶合板，拼缝落在中间加强梁上",
+    "所有数值由豆包计算并写入设计记录，本页只负责呈现"
+  ],
+  "steps": [
+    "四根立柱装角件，立起来",
+    "两根 1900 长梁锁到立柱上",
+    "两根 1320 短梁连接长梁",
+    "铺两块 700 宽床板，拼成 1400"
+  ],
+  "assemblyNote": "先立柱、再长梁、后短梁，最后铺板；每一步都用角件锁紧再上下一步。",
+  "scene": { "id": "camper-bed", "params": { "length": 1900, "width": 1400, "height": 450, "panel": 18 } },
+  "params": [
+    { "key": "bed_width", "label": "床面宽度", "value": 1400, "unit": "mm" },
+    { "key": "panel", "label": "床板厚度", "value": 18, "unit": "mm" },
+    { "key": "bed_height", "label": "床面高度", "value": 450, "unit": "mm" },
+    { "key": "profile", "label": "型材", "value": "4040", "unit": "" }
+  ],
+  "bom": [
+    { "name": "4040 立柱", "spec": "450mm", "qty": 4, "unit": "根" },
+    { "name": "4040 长梁", "spec": "1900mm", "qty": 2, "unit": "根" },
+    { "name": "4040 短梁", "spec": "1320mm", "qty": 2, "unit": "根" },
+    { "name": "角件", "spec": "4040 直角/三通", "qty": 8, "unit": "套" },
+    { "name": "桦木胶合板", "spec": "18mm 1900×700", "qty": 2, "unit": "张" },
+    { "name": "桦木胶合板", "spec": "18mm 1400×300", "qty": 2, "unit": "张" },
+    { "name": "桦木胶合板", "spec": "18mm 500×600", "qty": 2, "unit": "张" },
+    { "name": "抽屉滑轨", "spec": "500mm", "qty": 2, "unit": "对" },
+    { "name": "泡棉垫", "spec": "1900×1400×50", "qty": 1, "unit": "张" }
+  ],
+  "panels": [
+    { "id": "P1", "name": "床板左", "w": 1900, "h": 700, "qty": 1, "material": "18mm 桦木" },
+    { "id": "P2", "name": "床板右", "w": 1900, "h": 700, "qty": 1, "material": "18mm 桦木" },
+    { "id": "P3", "name": "床头挡板", "w": 1400, "h": 300, "qty": 1, "material": "18mm 桦木" },
+    { "id": "P4", "name": "床尾挡板", "w": 1400, "h": 300, "qty": 1, "material": "18mm 桦木" },
+    { "id": "P5", "name": "抽屉底板", "w": 500, "h": 600, "qty": 2, "material": "18mm 桦木" },
+    { "id": "P6", "name": "抽屉侧板", "w": 500, "h": 150, "qty": 4, "material": "18mm 桦木" },
+    { "id": "P7", "name": "床下隔板", "w": 900, "h": 500, "qty": 2, "material": "18mm 桦木" }
+  ],
+  "changeNote": "床加宽 200mm、板从 15 改 18mm，多了一个 500 深抽屉；整车重量 78kg → 84kg。"
+}

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "camper-bed",
+      "name": "露营车床架",
+      "module": "scenes/camper-bed.js",
+      "tags": ["露营车", "床架", "铝型材", "4040", "拼板"],
+      "params": {
+        "length": { "default": 1900, "unit": "mm", "label": "床长" },
+        "width": { "default": 1400, "unit": "mm", "label": "床宽" },
+        "height": { "default": 450, "unit": "mm", "label": "床面高度" },
+        "panel": { "default": 18, "unit": "mm", "label": "床板厚度" }
+      },
+      "anchors": ["立柱", "长边横梁", "短边横梁", "床板"],
+      "thumb": ""
+    },
+    {
+      "id": "tarp",
+      "name": "天幕撑杆",
+      "module": "scenes/tarp.js",
+      "tags": ["露营", "天幕", "风绳", "地钉", "单坡", "四杆"],
+      "params": {
+        "length": { "default": 3000, "unit": "mm", "label": "天幕长" },
+        "width": { "default": 3000, "unit": "mm", "label": "天幕宽" },
+        "hRear": { "default": 1800, "unit": "mm", "label": "后侧杆高" },
+        "hFront": { "default": 1500, "unit": "mm", "label": "前侧杆高" },
+        "poleCount": { "default": 4, "unit": "根", "label": "立杆数量" }
+      },
+      "anchors": ["铝杆立杆", "天幕布", "风绳", "地钉", "压布条"],
+      "thumb": ""
+    }
+  ]
+}
