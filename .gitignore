@@ -35,6 +35,9 @@ Thumbs.db
 # Glue Engineer — polyglot CLI output artifacts
 glue-engineer/.glue/
 
+# Glue Engineer — lat.md 是指向 docs/ 的 junction 别名，不是仓库内容
+/glue-engineer/lat.md/
+
 # ip-as-logo-skill — junction 到 ~/.claude/skills,不作为仓库内容
 /ip-as-logo-skill/
 
