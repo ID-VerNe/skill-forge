@@ -123,7 +123,11 @@ def _clean_env() -> dict:
     return env
 
 
-def _parse(raw: str) -> tuple[int, dict, str]:
+def _parse(raw: str | bytes) -> tuple[int, dict, str]:
+    # Windows 上子进程输出是 UTF-8 字节，text=True 会按 GBK 解码崩掉；
+    # 统一按字节找标记，再显式按 UTF-8 解码。
+    if isinstance(raw, bytes):
+        raw = raw.decode("utf-8", "replace")
     pos = raw.rfind(MARKER)
     if pos == -1:
         return 0, {}, raw
@@ -159,12 +163,13 @@ class Router:
         cmd = (_direct_cmd(target, ep.domain, fmt) if ep.alias is None
                else _ssh_cmd(target, ep.domain, ep.alias, fmt))
         try:
-            p = subprocess.run(cmd, capture_output=True, text=True,
-                               env=_clean_env(), timeout=90)
+            # 不用 text=True：Windows 默认按 GBK 解码子进程输出，
+            # UTF-8 正文会抛 UnicodeDecodeError（reader 线程崩，stdout 变 None）。
+            p = subprocess.run(cmd, capture_output=True, env=_clean_env(), timeout=90)
         except subprocess.TimeoutExpired:
             return 0, {}, "timeout"
         if p.returncode != 0 and not p.stdout:
-            return 0, {}, (p.stderr or "transport failed").strip()[:200]
+            return 0, {}, (p.stderr or b"transport failed").decode("utf-8", "replace").strip()[:200]
         return _parse(p.stdout)
 
     def fetch(self, target: str, fmt: str = "md") -> tuple[int, dict, str, str]:
