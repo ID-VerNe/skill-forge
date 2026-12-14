@@ -2,6 +2,10 @@
 
 从 50 组精选配色参考图（4 个来源、4 种卡片版式）出发，检索、派生、微调，生成可直接消费的 5 种 token 产物。零 pip 依赖（数据层采样需 Pillow，运行期只用 stdlib）。
 
+两条主路径：
+- **检索选色**：从 50 组里挑、锁槽换槽、L/H 微调，本地页面点选后出 5 格式产物；
+- **双色生成**：给一个主色 + 强调色，自动生成 8 组完整候选（light + dark 成对），出一个可点选的静态 demo，由用户自己挑。
+
 ## 目录结构
 
 ```
@@ -20,6 +24,7 @@ color-palette/
 │   ├── extract_palettes.py      # JPG → 色阶采样 → tokens → 门禁 → 看板
 │   ├── colour_ops.py            # OKLCH L/H 微调 / 品牌色重算 / ΔEok / 色域钳制
 │   ├── palette_picker.py        # CLI + 本地 HTTP 服务（选色入口）
+│   ├── palette_forge.py         # 双色生成器：主色 + 强调色 → 候选 + 静态 demo
 │   ├── palette_export.py        # 5 格式导出 + 对比度门禁
 │   └── picker_store.py          # SQLite 方案历史 + 运行记录
 ├── web/                         # 交互页：三栏 UI + 四模板预览 + 压力栏
@@ -94,6 +99,55 @@ python scripts/palette_picker.py --no-ui --palette steel-sky --mode pair \
 python scripts/palette_picker.py --no-ui --palette midnight-bloom --brand '#0055FF'
 ```
 
+### 双色生成候选
+
+品牌色已定时不用翻 50 组，直接生成候选：
+
+```bash
+# 什么都不说：默认主色 #0055FF，强调色自动派生
+python scripts/palette_forge.py --out ./demo --name "官网主题"
+
+# 只说主色：强调色自动派生
+python scripts/palette_forge.py --primary '#E11D48' --out ./demo
+
+# 两个都给
+python scripts/palette_forge.py --primary '#0055FF' --accent '#FF6B35' --out ./demo
+```
+
+打开 `./demo/demo.html`（file:// 双击即可，无外链无 fetch）：8 张候选并排展示同一套 dashboard，可全局切换亮/暗，点选任意一组后在底部看 token 明细、复制 `tokens.css`、下载 `selection.json`。
+
+拍板后想继续改，用上一轮的产物接着跑，不必重新报色值：
+
+```bash
+python scripts/palette_forge.py --from ./demo/candidates.json --pick 03 --out ./demo-r2
+```
+
+`--pick` 取该候选实际使用的主色与强调色作为新一轮输入，`candidates.json` 里记 `derivedFrom`；也可以再叠 `--primary/--accent` 手动覆盖其中一个。
+
+| 产物 | 说明 |
+|---|---|
+| `candidates.json` | 输入色 + 每组候选的 tokens / 对比度 / 门禁 / 预渲染 CSS |
+| `demo.html` | 单文件静态页，数据与样式全部内联 |
+
+候选按六个配色公式组织（每个候选带一个派生出的第三色 `support`，用于图表第三系列与辅助标签）：
+
+| 公式 | 色相关系 | 性格 |
+|---|---|---|
+| 单色 `mono` | 同色相，只调明度与饱和度 | 最稳、最统一 |
+| 邻近色 `analogous` | 色相相邻 | 协调自然、层次丰富 |
+| 互补色 `complement` | 色环对侧 | 冲击力最强，需控饱和与明度 |
+| 三角色 `triad` | 色环上等边三角 | 三色互相冲撞，靠配比压住 |
+| 分裂互补 `split` | 互补色两侧取一 | 对比鲜明又不刺眼 |
+| 矩形 `tetrad` | 两组对比色 | 层次最丰富，最需克制 |
+
+生成规则：
+
+- **品牌色是锚点**：`--primary` / `--accent` 原样等于输入值，不套明度模板；另派生 `--primary-ink` / `--accent-ink`（文字/链接在画布上的可读变体）和 `--on-primary` / `--on-accent`（黑或白）；
+- 中性色带独立生成、不借品牌色阶，避免暗色 surface-2 过饱和；
+- 每组同时出 light + dark，全部过 AAA 门禁；状态色按明暗各一套并按背景实测校准到 ≥4.5:1；
+- 候选间按关键角色的最大 ΔEok 去重（<0.03 视为重复，记入 `skipped`），不凑数；
+- 缺省 `--accent` 时从主色派生（色相 +145°），产物标 `accentDerived: true`。
+
 ### 对比度不达标时
 
 ```bash
@@ -165,3 +219,4 @@ python scripts/extract_palettes.py --check
 ```
 
 端到端测试在 `tests/test_e2e.py`，用临时目录跑 headless CLI → 校验 5 文件与 DB，不污染仓库。
+双色生成器的测试在 `tests/test_palette_forge.py`（含门禁、状态色、去重与 demo 自包含的反向用例）。
