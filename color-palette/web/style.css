@@ -220,6 +220,20 @@ code{font-size:var(--text-xs);color:var(--dim)}
 .std-chip[hidden]{display:none}
 .std-chip.aa{border-color:#C9A93B;background:#FFFDF5;color:#5C4300}
 
+/* ---- Forge mode in left pane ---- */
+.source-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.source-tab{border:1px solid var(--line);background:#fff;color:var(--dim);border-radius:var(--r-md);
+  padding:6px 10px;min-height:32px;font-size:var(--text-md);cursor:pointer}
+.source-tab.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:var(--fw-medium)}
+.forge-panel{display:flex;flex-direction:column;gap:10px}
+.forge-panel[hidden],#library-panel[hidden]{display:none}
+.forge-row{display:flex;flex-direction:column;gap:5px;font-size:var(--text-sm);color:var(--dim)}
+.forge-inputs{display:flex;gap:8px;align-items:center}
+.forge-inputs input[type=color]{width:36px;height:30px;padding:0;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;cursor:pointer}
+.forge-inputs input[type=text],.forge-row select{flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r-md);background:#fff;color:var(--ink);font-size:var(--text-md)}
+.forge-check{display:flex;align-items:center;gap:6px;font-size:var(--text-sm);color:var(--dim);cursor:pointer}
+.forge-run{width:100%;margin-bottom:4px}
+
 /* ---- Motion base & reduced-motion ---- */
 .pal-card,.candidate,.statusbar,.chip,.lock,.pv-tab,.pv-btn,button.primary,button.secondary,.gate-action,.tweaks button,.swap button,.candidate header button{
   transition:border-color 120ms ease,background-color 120ms ease,color 120ms ease,box-shadow 120ms ease,opacity 120ms ease,transform 80ms ease;
