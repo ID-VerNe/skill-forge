@@ -15,16 +15,17 @@
   let supportMode = 'formula';
   window.__forgeLogoState = { logoStyle: logoStyle, supportMode: supportMode };
 
-  function effectiveTokens(cand) {
-    const base = Object.assign({}, cand.tokens[mode]);
+  function effectiveTokens(cand, targetMode) {
+    const m = targetMode || mode;
+    const base = Object.assign({}, cand.tokens[m]);
     if (DATA.logo) {
       base.logo = DATA.logo;
       if (logoStyle === 'deep') {
-        base['logo-bg'] = mode === 'light' ? base['primary-deep'] : base.surface;
+        base['logo-bg'] = m === 'light' ? base['primary-deep'] : base.surface;
       } else if (logoStyle === 'raw') {
         base['logo-bg'] = 'transparent';
       } else {
-        base['logo-bg'] = mode === 'light' ? base['logo-bg'] : 'transparent';
+        base['logo-bg'] = m === 'light' ? base['logo-bg'] : 'transparent';
       }
       if (supportMode === 'three') {
         base.support = DATA.logo;
@@ -32,6 +33,35 @@
       }
     }
     return base;
+  }
+
+  function patchCssBlock(block, roles) {
+    return ['logo-bg', 'support', 'support-deep'].reduce(function (text, key) {
+      if (!roles[key]) return text;
+      return text.replace(
+        new RegExp('(--' + key + ':\\s*)[^;]+(;)'),
+        '$1' + roles[key] + '$2'
+      );
+    }, block);
+  }
+
+  function buildTokensCss(cand) {
+    if (!DATA.logo) return cand.tokensCss;
+    const marker = '[data-mode="dark"] {';
+    const idx = cand.tokensCss.indexOf(marker);
+    if (idx === -1) return cand.tokensCss;
+    const lightPart = patchCssBlock(cand.tokensCss.slice(0, idx), effectiveTokens(cand, 'light'));
+    const darkPart = patchCssBlock(cand.tokensCss.slice(idx), effectiveTokens(cand, 'dark'));
+    return lightPart + darkPart;
+  }
+
+  function buildSelectionJson(cand) {
+    if (!DATA.logo) return cand.selectionJson;
+    const doc = JSON.parse(cand.selectionJson);
+    doc.tokens.light = effectiveTokens(cand, 'light');
+    doc.tokens.dark = effectiveTokens(cand, 'dark');
+    doc.logoOptions = { logoStyle: logoStyle, supportMode: supportMode };
+    return JSON.stringify(doc, null, 2) + '\n';
   }
 
   function variables(cand) {
@@ -234,7 +264,7 @@
 
   const accentMoodBox = document.getElementById('accent-mood');
   if (accentMoodBox && DATA.accentPresets) {
-    window.__forgeAccentMood = DATA.accentMood || 'vivid';
+    window.__forgeAccentMood = DATA.accentMood || 'clash';
     accentMoodBox.addEventListener('click', function (e) {
       const btn = e.target.closest('[data-mood]');
       if (!btn) return;
@@ -265,11 +295,11 @@
     applyMode();
   });
   document.getElementById('copy-css').addEventListener('click', function () {
-    copyText(DATA.candidates[selected].tokensCss);
+    copyText(buildTokensCss(DATA.candidates[selected]));
   });
   document.getElementById('download-json').addEventListener('click', function () {
     const cand = DATA.candidates[selected];
-    download('selection-' + cand.id + '.json', cand.selectionJson);
+    download('selection-' + cand.id + '.json', buildSelectionJson(cand));
   });
 
   if (DATA.interactive && typeof window.__initForgeConfirm === 'function') {

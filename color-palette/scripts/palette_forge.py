@@ -743,7 +743,7 @@ def build_parser() -> argparse.ArgumentParser:
                     help="品牌色策略：adaptive（默认，按亮暗微调）或 strict（锁定原值）")
     ap.add_argument("--accent-mood", dest="accent_mood",
                     default=DEFAULT_ACCENT_MOOD, choices=list(ACCENT_MOODS),
-                    help="缺省 --accent 时的派生活力：vivid（默认）/ soft / clash")
+                    help="缺省 --accent 时的派生活力：clash（默认）/ vivid / soft")
     ap.add_argument("--no-demo", action="store_true", help="只写 candidates.json")
     ap.add_argument("--no-open", action="store_true",
                     help="生成 demo.html 后不自动打开浏览器")
