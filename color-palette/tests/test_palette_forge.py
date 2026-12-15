@@ -496,6 +496,78 @@ class TestForgePickerIntegration(unittest.TestCase):
         self.assertIn('id="support-mode"', html_doc)
         self.assertIn("Logo #FFEF2C", html_doc)
 
+    def test_accent_mood_help_matches_default_clash(self):
+        help_text = pf.build_parser().format_help()
+        self.assertIn("clash（默认）", help_text)
+
+    def test_demo_js_exports_reflect_logo_and_support_toggles(self):
+        import shutil
+        import subprocess
+        if not shutil.which("node"):
+            self.skipTest("node unavailable")
+        payload = pf.generate("#25CDBD", "#FF6600", 4, "导出同步测试", logo="#FFEF2C")
+        cands = []
+        for cand in payload["candidates"]:
+            item = dict(cand)
+            item["tokensCss"] = pf.render_tokens_css(payload, cand)
+            item["selectionJson"] = pf.render_selection_json(payload, cand)
+            cands.append(item)
+        data_json = json.dumps({**payload, "candidates": cands}, ensure_ascii=False)
+        demo_js = (ROOT / "web" / "demo.js").read_text(encoding="utf-8")
+        script = r"""
+const vm = require('vm');
+const dataText = process.env.FORGE_DATA;
+const listeners = {};
+const elements = {};
+function makeEl(id) {
+  if (elements[id]) return elements[id];
+  const el = {
+    id, innerHTML: '', textContent: '', value: '', hidden: false,
+    dataset: {}, style: { setProperty() {} },
+    classList: { toggle() {}, add() {}, remove() {} },
+    setAttribute() {},
+    addEventListener(ev, fn) { (listeners[id + ':' + ev] = listeners[id + ':' + ev] || []).push(fn); },
+    querySelectorAll() { return []; },
+    querySelector() { return null; },
+    select() {}, click() {}, remove() {}
+  };
+  elements[id] = el;
+  return el;
+}
+elements['forge-data'] = { textContent: dataText };
+let copied = '';
+let downloaded = '';
+const sandbox = {
+  window: {},
+  location: { protocol: 'file:' },
+  navigator: { clipboard: { writeText(t) { copied = t; return Promise.resolve(); } } },
+  Blob: class { constructor(parts) { this.parts = parts; } },
+  URL: { createObjectURL(b) { downloaded = b.parts.join(''); return 'blob:1'; }, revokeObjectURL() {} },
+  setTimeout, clearTimeout,
+  document: {
+    getElementById: makeEl,
+    createElement() { return makeEl('_tmp_' + Math.random()); },
+    body: { appendChild() {} }
+  }
+};
+vm.runInNewContext(process.env.DEMO_JS, sandbox);
+listeners['logo-style:click'][0]({ target: { closest() { return { dataset: { logo: 'deep' } }; } } });
+listeners['support-mode:click'][0]({ target: { closest() { return { dataset: { sup: 'three' } }; } } });
+listeners['copy-css:click'][0]();
+listeners['download-json:click'][0]();
+process.stdout.write(JSON.stringify({ copied, downloaded }));
+"""
+        env = {**__import__("os").environ, "FORGE_DATA": data_json, "DEMO_JS": demo_js}
+        proc = subprocess.run(["node", "-e", script], capture_output=True, text=True, env=env, timeout=15)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        out = json.loads(proc.stdout)
+        sel = json.loads(out["downloaded"])
+        self.assertEqual(sel["logoOptions"], {"logoStyle": "deep", "supportMode": "three"})
+        self.assertEqual(sel["tokens"]["light"]["logo-bg"], sel["tokens"]["light"]["primary-deep"])
+        self.assertEqual(sel["tokens"]["light"]["support"], "#FFEF2C")
+        self.assertIn(f"--logo-bg: {sel['tokens']['light']['primary-deep']};", out["copied"])
+        self.assertIn("--support: #FFEF2C;", out["copied"])
+
 
 if __name__ == "__main__":
     unittest.main()
