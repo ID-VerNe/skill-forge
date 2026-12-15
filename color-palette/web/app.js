@@ -3,12 +3,22 @@
   'use strict';
   const S = window.__PICKER_STATE__;
   const byId = new Map(S.palettes.map(p => [p.id, p]));
+  const forgeById = new Map();
+  const getPalette = id => byId.get(id) || forgeById.get(id);
   const ROLES = ['bg', 'surface', 'surface-2', 'fg', 'fg-muted', 'border',
     'primary', 'on-primary', 'accent', 'on-accent', 'ring'];
   const $ = id => document.getElementById(id);
 
   const state = {
     hue: null, tone: null, search: '',
+    sourceMode: S.args.primary ? 'forge' : 'library',
+    forge: {
+      primary: S.args.primary || S.args.brand || '#0055FF',
+      accent: S.args.accent || '#FF6B35',
+      accentAuto: S.args.primary ? !S.args.accent : true,
+      brandPolicy: S.args.brandPolicy || 'adaptive',
+      candidates: []
+    },
     candidates: [], active: null,
     lastSwapRole: 'bg',
     locks: {}, slots: {},            // paletteId -> {role: true} / {role: sourceId}
@@ -27,24 +37,29 @@
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function ensureActive() {
-    if (!state.active || !byId.has(state.active))
-      state.active = state.candidates.find(id => byId.has(id)) || null;
+    if (!state.active || !getPalette(state.active))
+      state.active = state.candidates.find(id => getPalette(id)) || null;
   }
 
   function modeKey() {
     if (state.mode === 'pair') return 'light';
-    if (state.mode === 'auto') return byId.get(state.active)?.preferredMode || 'light';
+    if (state.mode === 'auto') return getPalette(state.active)?.preferredMode || 'light';
     return state.mode;
   }
 
   function effectiveRoles(p) {
     if (!p) return {};
-    const cached = state.previewRoles[p.id] && state.previewRoles[p.id][modeKey()];
-    const roles = Object.assign({}, cached || p.tokens[modeKey()].roles);
+    const mk = modeKey();
+    const cached = state.previewRoles[p.id] && state.previewRoles[p.id][mk];
+    const base = cached || (p.tokens[mk] && (p.tokens[mk].roles || p.tokens[mk])) || {};
+    const roles = Object.assign({}, base);
     const slots = slotMap(p.id);
     for (const role of Object.keys(slots)) {
-      const src = byId.get(slots[role]);
-      if (src) roles[role] = src.tokens[modeKey()].roles[role];
+      const src = getPalette(slots[role]);
+      if (src) {
+        const srcRoles = src.tokens[mk] && (src.tokens[mk].roles || src.tokens[mk]);
+        if (srcRoles && srcRoles[role]) roles[role] = srcRoles[role];
+      }
     }
     return roles;
   }
@@ -117,14 +132,52 @@
     }
   }
 
+  function renderForgeCards() {
+    const list = $('forge-card-list');
+    if (!list) return;
+    if (!state.forge.candidates.length) {
+      list.innerHTML = '<p class="hint">点击「生成候选」即可产出双色候选。</p>';
+      return;
+    }
+    list.innerHTML = state.forge.candidates.map(c => {
+      const selected = state.candidates.includes(c.id);
+      const ratio = c.contrast && c.contrast.light ? c.contrast.light.fgOnBg.toFixed(1) : '—';
+      return `<button type="button" class="pal-card ${selected ? 'selected' : ''} ${state.active === c.id ? 'active' : ''}"
+        data-id="${esc(c.id)}" aria-pressed="${selected ? 'true' : 'false'}" aria-label="${esc(c.name)}">
+        <span class="pal-head"><strong>${esc(c.name)}</strong><em>${esc(c.id)} · ${ratio}:1</em></span>
+        <span class="mini">${(c.stops || []).map(s => `<i style="background:${s.hex}"></i>`).join('')}</span>
+        <span class="pal-tags">${esc(c.blurb || '')}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function renderSourceMode() {
+    const libPanel = $('library-panel');
+    const forgePanel = $('forge-panel');
+    if (!libPanel || !forgePanel) return;
+    const isForge = state.sourceMode === 'forge';
+    libPanel.hidden = isForge;
+    forgePanel.hidden = !isForge;
+    document.querySelectorAll('.source-tab').forEach(btn => {
+      const on = btn.dataset.source === state.sourceMode;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+    if (isForge) {
+      $('visible-count').textContent = `${state.forge.candidates.length} 组`;
+      renderForgeCards();
+    }
+  }
+
   function roleRowsHtml(p) {
     const roles = effectiveRoles(p);
     const slots = slotMap(p.id);
     const locks = lockSet(p.id);
     return ROLES.map(role => {
       const sourceId = slots[role];
-      const from = sourceId && sourceId !== p.id
-        ? `<span class="overridden">← ${esc(byId.get(sourceId).name)}</span>` : '';
+      const srcPal = sourceId && getPalette(sourceId);
+      const from = sourceId && sourceId !== p.id && srcPal
+        ? `<span class="overridden">← ${esc(srcPal.name)}</span>` : '';
       return `<tr><td>${role}</td>
         <td><span class="swatch" style="background:${roles[role]}"></span><code>${roles[role]}</code> ${from}</td>
         <td><button class="lock ${locks[role] ? 'on' : ''}" data-lock="${role}">${locks[role] ? '已锁' : '锁定'}</button></td></tr>`;
@@ -134,7 +187,7 @@
   // Refresh only the role table rows so slider/color inputs keep DOM identity.
   function refreshRoleTable() {
     const box = $('role-rows');
-    const p = state.active && byId.get(state.active);
+    const p = state.active && getPalette(state.active);
     if (box && p) box.innerHTML = roleRowsHtml(p);
   }
 
@@ -147,7 +200,7 @@
     }
     $('candidate-strip').innerHTML = '<div class="candidate-grid">' +
       state.candidates.map(id => {
-        const p = byId.get(id);
+        const p = getPalette(id);
         return `<div class="candidate ${state.active === id ? 'active' : ''}">
           <header data-activate="${id}"><strong>${esc(p.name)}</strong>
             <button data-remove="${id}" title="移出候选">×</button></header>
@@ -155,9 +208,9 @@
         </div>`;
       }).join('') + '</div>';
 
-    const p = byId.get(state.active);
+    const p = getPalette(state.active);
     const sources = state.candidates.filter(id => id !== state.active)
-      .map(id => `<option value="${id}">${esc(byId.get(id).name)}</option>`).join('');
+      .map(id => `<option value="${id}">${esc(getPalette(id).name)}</option>`).join('');
 
     const modeZh = modeKey() === 'dark' ? '暗色' : '亮色';
     $('role-panel').innerHTML = `
@@ -181,7 +234,7 @@
           value="${(state.tweaks[p.id] || {}).hue || 0}">
           <b id="tweak-h-v">${(state.tweaks[p.id] || {}).hue || 0}°</b></label>
         <label>品牌主色 <input type="color" id="brand-hex"
-          value="${state.brands[p.id] || '#0055FF'}">
+          value="${state.brands[p.id] || (p.id.startsWith('forge-') ? state.forge.primary : '#0055FF')}">
           <button id="brand-apply">应用</button>
           <button id="brand-clear">清除</button></label>
         <p class="hint">应用品牌主色后将按品牌色重算整套色阶。</p>
@@ -193,7 +246,7 @@
     const root = $('preview-root');
     $('mode-label').textContent = labelOf(MODE_LABELS, state.mode);
     if (!state.active) { root.innerHTML = '<p class="hint">选一组配色后显示预览。</p>'; return; }
-    const roles = effectiveRoles(byId.get(state.active));
+    const roles = effectiveRoles(getPalette(state.active));
     window.Preview.render(root, roles, modeKey(), S.args.use);
   }
 
@@ -313,6 +366,13 @@
         brandHex: state.brands[state.active] || null,
         slotSources: slotMap(state.active)
       };
+      if (state.active.startsWith('forge-')) {
+        body.forge = {
+          primary: state.forge.primary,
+          accent: state.forge.accentAuto ? null : state.forge.accent,
+          brandPolicy: state.forge.brandPolicy
+        };
+      }
       try {
         const resp = await fetch('/api/preview', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -343,7 +403,42 @@
   function renderAll() {
     if (!['auto', 'pair', 'light', 'dark'].includes(state.mode)) state.mode = 'auto';
     ensureActive();
-    renderChips(); renderCards(); renderCandidates(); renderPreview(); renderGateBanner(); updateConfirmButton();
+    renderChips(); renderCards(); renderSourceMode(); renderCandidates(); renderPreview(); renderGateBanner(); updateConfirmButton();
+  }
+
+  async function requestForge() {
+    try {
+      const resp = await fetch('/api/forge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          primary: state.forge.primary,
+          accent: state.forge.accentAuto ? null : state.forge.accent,
+          brandPolicy: state.forge.brandPolicy,
+          standard: state.standard
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok) { status(`生成失败：${data.error}`, 'error'); return; }
+      forgeById.clear();
+      state.forge.candidates = (data.candidates || []).map(c => {
+        const item = Object.assign({}, c, { id: c.slug });
+        forgeById.set(item.id, item);
+        return item;
+      });
+      if (state.forge.accentAuto && data.accent) {
+        state.forge.accent = data.accent;
+        const accPicker = $('forge-accent');
+        const accHex = $('forge-accent-hex');
+        if (accPicker) accPicker.value = data.accent;
+        if (accHex) accHex.value = data.accent;
+      }
+      renderAll();
+      if (state.active && state.active.startsWith('forge-')) requestPreview();
+      status(`已生成 ${state.forge.candidates.length} 组双色候选（主色 ${data.primary}，强调色 ${data.accent}）。`, 'ok');
+    } catch (err) {
+      status(`生成失败：${err.message}`, 'error');
+    }
   }
 
   function addCandidate(id) {
@@ -361,7 +456,7 @@
         state.active = id;
         activeChanged = true;
       } else {
-        const added = byId.get(id);
+        const added = getPalette(id);
         status(`已将 ${added ? added.name : id} 加入候选对比（点击候选卡片可切换当前预览）。`);
       }
     }
@@ -385,6 +480,71 @@
   $('card-list').addEventListener('click', e => {
     const card = e.target.closest('[data-id]'); if (card) addCandidate(card.dataset.id);
   });
+  const forgeCardList = $('forge-card-list');
+  if (forgeCardList) {
+    forgeCardList.addEventListener('click', e => {
+      const card = e.target.closest('[data-id]'); if (card) addCandidate(card.dataset.id);
+    });
+  }
+  document.querySelectorAll('.source-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.sourceMode = btn.dataset.source;
+      renderAll();
+      if (state.sourceMode === 'forge' && !state.forge.candidates.length) requestForge();
+    });
+  });
+  const forgePrimary = $('forge-primary');
+  const forgePrimaryHex = $('forge-primary-hex');
+  const forgeAccent = $('forge-accent');
+  const forgeAccentHex = $('forge-accent-hex');
+  const forgeAccentAuto = $('forge-accent-auto');
+  const forgePolicy = $('forge-policy');
+  const forgeRun = $('forge-run');
+  if (forgePrimary && forgePrimaryHex) {
+    forgePrimary.addEventListener('input', e => {
+      state.forge.primary = e.target.value.toUpperCase();
+      forgePrimaryHex.value = state.forge.primary;
+      Object.keys(state.brands).forEach(k => { if (k.startsWith('forge-')) delete state.brands[k]; });
+      requestForge();
+    });
+    forgePrimaryHex.addEventListener('change', e => {
+      if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
+        state.forge.primary = e.target.value.toUpperCase();
+        forgePrimary.value = state.forge.primary;
+        Object.keys(state.brands).forEach(k => { if (k.startsWith('forge-')) delete state.brands[k]; });
+        requestForge();
+      }
+    });
+  }
+  if (forgeAccent && forgeAccentHex && forgeAccentAuto) {
+    forgeAccentAuto.addEventListener('change', e => {
+      state.forge.accentAuto = e.target.checked;
+      forgeAccent.disabled = e.target.checked;
+      forgeAccentHex.disabled = e.target.checked;
+      requestForge();
+    });
+    forgeAccent.addEventListener('input', e => {
+      state.forge.accent = e.target.value.toUpperCase();
+      forgeAccentHex.value = state.forge.accent;
+      requestForge();
+    });
+    forgeAccentHex.addEventListener('change', e => {
+      if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
+        state.forge.accent = e.target.value.toUpperCase();
+        forgeAccent.value = state.forge.accent;
+        requestForge();
+      }
+    });
+  }
+  if (forgePolicy) {
+    forgePolicy.addEventListener('change', e => {
+      state.forge.brandPolicy = e.target.value;
+      requestForge();
+    });
+  }
+  if (forgeRun) {
+    forgeRun.addEventListener('click', () => requestForge());
+  }
   $('candidate-strip').addEventListener('click', e => {
     const rm = e.target.closest('[data-remove]');
     if (rm) { e.stopPropagation(); addCandidate(rm.dataset.remove); return; }
@@ -409,7 +569,7 @@
       slotMap(state.active)[role] = src;
       lockSet(state.active)[role] = true;
       renderAll(); requestPreview();
-      status(`已用 ${byId.get(src).name} 的 ${role} 替换并锁定。`, 'ok'); return;
+      status(`已用 ${getPalette(src).name} 的 ${role} 替换并锁定。`, 'ok'); return;
     }
     if (e.target.closest('#swap-clear')) {
       const cleared = Object.keys(slotMap(state.active));
@@ -462,6 +622,19 @@
     resetAllBtn.addEventListener('click', () => {
       clearTimeout(previewTimer);
       state.hue = null; state.tone = null; state.search = '';
+      state.sourceMode = 'library';
+      state.forge.primary = S.args.brand || '#0055FF';
+      state.forge.accent = '#FF6B35';
+      state.forge.accentAuto = true;
+      state.forge.brandPolicy = 'adaptive';
+      state.forge.candidates = [];
+      forgeById.clear();
+      if ($('forge-primary')) $('forge-primary').value = state.forge.primary;
+      if ($('forge-primary-hex')) $('forge-primary-hex').value = state.forge.primary;
+      if ($('forge-accent')) { $('forge-accent').value = state.forge.accent; $('forge-accent').disabled = true; }
+      if ($('forge-accent-hex')) { $('forge-accent-hex').value = state.forge.accent; $('forge-accent-hex').disabled = true; }
+      if ($('forge-accent-auto')) $('forge-accent-auto').checked = true;
+      if ($('forge-policy')) $('forge-policy').value = 'adaptive';
       state.candidates = []; state.active = null;
       state.locks = {}; state.slots = {};
       state.tweaks = {}; state.brands = {};
@@ -532,6 +705,13 @@
       brandHex: state.brands[state.active] || null,
       override: override
     };
+    if (state.active.startsWith('forge-')) {
+      payload.forge = {
+        primary: state.forge.primary,
+        accent: state.forge.accentAuto ? null : state.forge.accent,
+        brandPolicy: state.forge.brandPolicy
+      };
+    }
     const btn = $('confirm');
     // Capture identity before awaiting: the user may switch palettes meanwhile.
     const pid = state.active;
@@ -579,8 +759,66 @@
     if (!e.target.value) return;
     const data = await (await fetch('/api/history')).json();
     const row = data.schemes.find(s => String(s.id) === e.target.value);
-    if (!row || !byId.has(row.palette_id)) { status('历史方案引用的配色不存在。', 'error'); return; }
+    if (!row) { status('历史方案不存在。', 'error'); return; }
+    if (String(row.palette_id).startsWith('forge-')) {
+      try {
+        const detail = await (await fetch('/api/history/' + encodeURIComponent(row.id))).json();
+        const scheme = detail.scheme;
+        const p = scheme && scheme.payload;
+        if (!p || !p.tokens) { status('历史双色方案数据不完整。', 'error'); return; }
+        const gen = p.generator || {};
+        if (gen.primary) {
+          state.forge.primary = gen.primary;
+          if ($('forge-primary')) $('forge-primary').value = gen.primary;
+          if ($('forge-primary-hex')) $('forge-primary-hex').value = gen.primary;
+        }
+        state.forge.accentAuto = !!gen.accentDerived;
+        if ($('forge-accent-auto')) $('forge-accent-auto').checked = state.forge.accentAuto;
+        if ($('forge-accent')) $('forge-accent').disabled = state.forge.accentAuto;
+        if ($('forge-accent-hex')) $('forge-accent-hex').disabled = state.forge.accentAuto;
+        if (gen.accent) {
+          state.forge.accent = gen.accent;
+          if ($('forge-accent')) $('forge-accent').value = gen.accent;
+          if ($('forge-accent-hex')) $('forge-accent-hex').value = gen.accent;
+        }
+        state.forge.brandPolicy = gen.brandPolicy || 'adaptive';
+        if ($('forge-policy')) $('forge-policy').value = state.forge.brandPolicy;
+        const light = p.tokens.light || p.tokens.dark || {};
+        const cand = {
+          id: row.palette_id,
+          slug: row.palette_id,
+          name: (p.palette && p.palette.name) || row.name,
+          preferredMode: row.mode === 'dark' ? 'dark' : 'light',
+          tokens: p.tokens,
+          contrast: p.contrast || {},
+          stops: [
+            { step: 'bg', hex: light.bg || '#FFFFFF' },
+            { step: 'surface-2', hex: light['surface-2'] || '#EEEEEE' },
+            { step: 'primary', hex: light.primary || '#0055FF' },
+            { step: 'accent', hex: light.accent || '#FF6B35' },
+            { step: 'support', hex: light.support || '#0055FF' }
+          ]
+        };
+        forgeById.set(cand.id, cand);
+        state.sourceMode = 'forge';
+        const mode = ['auto', 'pair', 'light', 'dark'].includes(row.mode) ? row.mode : 'auto';
+        state.candidates = [row.palette_id];
+        state.active = row.palette_id;
+        state.mode = mode;
+        $('mode').value = mode;
+        state.name = row.name;
+        $('name').value = row.name;
+        state.locks = {}; state.slots = {};
+        state.tweaks = { [row.palette_id]: scheme.tweaks || {} };
+        renderAll(); requestPreview(); status(`已载入历史方案 ${row.name}`);
+      } catch (err) {
+        status(`载入历史方案失败：${err.message}`, 'error');
+      }
+      return;
+    }
+    if (!byId.has(row.palette_id)) { status('历史方案引用的配色不存在。', 'error'); return; }
     const mode = ['auto', 'pair', 'light', 'dark'].includes(row.mode) ? row.mode : 'auto';
+    state.sourceMode = 'library';
     state.candidates = [row.palette_id];
     state.active = row.palette_id;
     state.mode = mode;
@@ -596,6 +834,19 @@
   $('use-label').textContent = labelOf(USE_LABELS, S.args.use);
   $('name').value = state.name;
   $('mode').value = state.mode;
+  if ($('forge-primary')) $('forge-primary').value = state.forge.primary;
+  if ($('forge-primary-hex')) $('forge-primary-hex').value = state.forge.primary;
+  if ($('forge-accent')) {
+    $('forge-accent').value = state.forge.accent;
+    $('forge-accent').disabled = state.forge.accentAuto;
+  }
+  if ($('forge-accent-hex')) {
+    $('forge-accent-hex').value = state.forge.accent;
+    $('forge-accent-hex').disabled = state.forge.accentAuto;
+  }
+  if ($('forge-accent-auto')) $('forge-accent-auto').checked = state.forge.accentAuto;
+  if ($('forge-policy')) $('forge-policy').value = state.forge.brandPolicy;
   loadHistory();
   renderAll();
+  if (S.args.primary) requestForge();
 })();

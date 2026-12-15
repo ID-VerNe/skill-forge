@@ -41,10 +41,10 @@ python <skill-dir>/scripts/palette_picker.py --no-ui \
 
 ```bash
 python <skill-dir>/scripts/palette_forge.py [--primary '#0055FF'] [--accent '#FF6B35'] \
-  --out ./demo --count 8 [--name 方案名]
+  [--brand-policy adaptive|strict] --out ./demo --count 8 [--name 方案名]
 ```
 
-- 三个输入都可不给：`--primary` 缺省用默认主色 `#0055FF`，`--accent` 缺省从主色派生（hue +145°），产物里分别标 `primaryDefaulted` / `accentDerived`。
+- 三个输入都可不给：`--primary` 缺省用默认主色 `#0055FF`，`--accent` 缺省从主色派生（无彩色主色固定冷蓝，有彩色旋转 +145° 并约束明度/彩度），产物里分别标 `primaryDefaulted` / `accentDerived`。
 - 用户拍板后想继续改，用上一轮的产物接着跑，不用重新给色：
 
 ```bash
@@ -52,10 +52,12 @@ python <skill-dir>/scripts/palette_forge.py --from ./demo/candidates.json --pick
   --out ./demo-round2
 ```
 
+- `--from/--pick` 优先读取 `brand-primary` / `brand-accent`（保留原始品牌锚点），避免自适应微调后的色值在多轮迭代中漂移。
 - 输出 `candidates.json` + `demo.html`；demo 是单文件静态页，双击即可比较、点选、复制 `tokens.css`、下载 `selection.json`。
-- **品牌色是锚点**：`primary` / `accent` 原样等于输入值，不会被明度模板改写；只派生 `primary-ink` / `accent-ink` / `support-ink`（文字/链接用的可读变体）与 `on-primary` / `on-accent`（黑或白）。
-- 候选按六个配色公式组织：单色、邻近色、互补色、三角色、分裂互补、矩形；每个候选额外派生第三色 `support`（图表第三系列/辅助标签），色相位置由公式决定。
-- 每组候选同时含 light + dark，全部过 AAA 门禁；状态色按各自背景实测 ≥4.5:1（明暗两套，不是固定一套）。
+- **双模式自适应微调（默认 `--brand-policy adaptive`）**：原始输入色保留在 `brand-primary` / `brand-accent`，语义色 `primary` / `accent` 按亮暗画布自适应微调，保证在 `bg`/`surface` 上的对比度与观感平衡；传入 `--brand-policy strict` 可锁定 `primary` / `accent` 严格等于输入原值。同时派生 `primary-ink` / `accent-ink` / `support-ink`（在 `bg` 与 `surface` 上均 ≥4.5:1）与 `on-primary` / `on-accent`（黑或白）。
+- 候选按六个配色公式组织：单色、邻近色、互补色、三角色、分裂互补、矩形；每个候选额外派生第三色 `support`（图表第三系列/辅助标签），色相位置由公式决定且避开与 `primary`/`accent` 撞色。
+- 每组候选同时含 light + dark，全部过 AAA 门禁（含 `primaryOnBg`/`accentOnBg`/`supportOnBg` ≥3.0 与 `*-ink` 双背景 ≥4.5）；状态色按各自背景实测 ≥4.5:1（明暗两套，含 `--on-success..--on-info` 与 `--gradient-brand`）。
+- 交互选择器（`palette_picker.py`）左侧也支持切换到「双色生成」模式实时调参（`/api/forge`）并导出 5 格式产物。
 - **把 demo.html 路径交给用户，让他自己点选**——不要替用户挑；用户每轮只拍板一个方向，按 `--from/--pick` 继续迭代即可。
 
 ### 2. 产物：固定 5 种格式

@@ -122,7 +122,7 @@ python scripts/palette_forge.py --primary '#0055FF' --accent '#FF6B35' --out ./d
 python scripts/palette_forge.py --from ./demo/candidates.json --pick 03 --out ./demo-r2
 ```
 
-`--pick` 取该候选实际使用的主色与强调色作为新一轮输入，`candidates.json` 里记 `derivedFrom`；也可以再叠 `--primary/--accent` 手动覆盖其中一个。
+`--pick` 优先读取 `brand-primary` 与 `brand-accent`（保留原始品牌锚点，避免自适应微调后多轮漂移）作为新一轮输入，`candidates.json` 里记 `derivedFrom`；也可以再叠 `--primary/--accent` 或 `--brand-policy strict` 手动覆盖。
 
 | 产物 | 说明 |
 |---|---|
@@ -142,11 +142,12 @@ python scripts/palette_forge.py --from ./demo/candidates.json --pick 03 --out ./
 
 生成规则：
 
-- **品牌色是锚点**：`--primary` / `--accent` 原样等于输入值，不套明度模板；另派生 `--primary-ink` / `--accent-ink`（文字/链接在画布上的可读变体）和 `--on-primary` / `--on-accent`（黑或白）；
-- 中性色带独立生成、不借品牌色阶，避免暗色 surface-2 过饱和；
-- 每组同时出 light + dark，全部过 AAA 门禁；状态色按明暗各一套并按背景实测校准到 ≥4.5:1；
-- 候选间按关键角色的最大 ΔEok 去重（<0.03 视为重复，记入 `skipped`），不凑数；
-- 缺省 `--accent` 时从主色派生（色相 +145°），产物标 `accentDerived: true`。
+- **默认双模式自适应微调（`--brand-policy adaptive`）**：原始输入色保留在 `--brand-primary` / `--brand-accent`，语义色 `--primary` / `--accent` 按亮暗画布自适应微调以保证 ≥3.0 对比度与观感平衡；传入 `--brand-policy strict` 可锁定 `--primary` / `--accent` 严格等于输入原值；另派生 `--primary-ink` / `--accent-ink` / `--support-ink`（在 `bg` 与 `surface` 上均 ≥4.5:1）和 `--on-primary` / `--on-accent`（黑或白）；
+- 中性色带（`pure` / `gray`）带微弱主色底韵、独立生成，不借品牌色阶，避免暗色 surface-2 过饱和与 `*-deep` 塌缩；
+- 每组同时出 light + dark，全部过 AAA 门禁（含 `primaryOnBg`/`accentOnBg`/`supportOnBg` ≥3.0 与 `*-ink` 双背景 ≥4.5）；状态色按明暗各一套并按背景实测校准到 ≥4.5:1，同时输出 `--on-success..--on-info` 与 `--gradient-brand`；
+- 候选间按关键角色的最大 ΔEok 去重（<0.03 视为重复，同色输入时也会跳过无意义的主次互换配方，记入 `skipped`），不凑数；
+- 缺省 `--accent` 时从主色派生（无彩色主色固定冷蓝 250°，有彩色旋转 +145° 并约束明度/彩度），产物标 `accentDerived: true`；
+- 交互选色器（`palette_picker.py`）支持切换「双色生成」标签页实时调用 `/api/forge` 调参并导出 5 格式产物。
 
 ### 对比度不达标时
 

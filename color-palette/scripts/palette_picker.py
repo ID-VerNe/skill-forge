@@ -19,7 +19,6 @@ import socket
 import sys
 import threading
 import time
-import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -33,6 +32,7 @@ import re  # noqa: E402
 import colour_ops  # noqa: E402
 import extract_palettes as ep  # noqa: E402
 import palette_export as px  # noqa: E402
+import palette_forge as pf  # noqa: E402
 from picker_store import Store  # noqa: E402
 
 WEB = ROOT / "web"
@@ -55,6 +55,28 @@ VERBOSE = False
 
 class BadRequest(ValueError):
     """Malformed /api/select payload."""
+
+
+def _validate_tweaks(raw: Any) -> dict[str, float]:
+    tweaks = {} if raw is None else raw
+    if not isinstance(tweaks, dict) or not all(
+            k in ("lightness", "hue") and not isinstance(v, bool)
+            and isinstance(v, (int, float)) and math.isfinite(v)
+            for k, v in tweaks.items()):
+        raise BadRequest("tweaks only accept finite numbers for lightness and hue")
+    if abs(tweaks.get("lightness", 0)) > colour_ops.MAX_L_DELTA:
+        raise BadRequest(f"lightness must be within +/-{colour_ops.MAX_L_DELTA}")
+    if abs(tweaks.get("hue", 0)) > colour_ops.MAX_H_DELTA:
+        raise BadRequest(f"hue must be within +/-{colour_ops.MAX_H_DELTA}")
+    return tweaks
+
+
+def _validate_hex_opt(value: Any, label: str) -> str | None:
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+        raise BadRequest(f"{label} must be #RRGGBB")
+    return value.upper()
 
 
 def normalize_body(body: dict, palette: dict, cli_args: dict) -> dict:
@@ -81,22 +103,9 @@ def normalize_body(body: dict, palette: dict, cli_args: dict) -> dict:
 
     # S5: tweaks are exactly the two exposed sliders. Anything else
     # (role keys, chroma, NaN) is rejected rather than silently ignored.
-    tweaks = body.get("tweaks")
-    tweaks = {} if tweaks is None else tweaks
-    if not isinstance(tweaks, dict) or not all(
-            k in ("lightness", "hue") and not isinstance(v, bool)
-            and isinstance(v, (int, float)) and math.isfinite(v)
-            for k, v in tweaks.items()):
-        raise BadRequest("tweaks only accept finite numbers for lightness and hue")
-    if abs(tweaks.get("lightness", 0)) > colour_ops.MAX_L_DELTA:
-        raise BadRequest(f"lightness must be within +/-{colour_ops.MAX_L_DELTA}")
-    if abs(tweaks.get("hue", 0)) > colour_ops.MAX_H_DELTA:
-        raise BadRequest(f"hue must be within +/-{colour_ops.MAX_H_DELTA}")
+    tweaks = _validate_tweaks(body.get("tweaks"))
 
-    brand = body.get("brandHex", cli_args.get("brand"))
-    if brand is not None and (
-            not isinstance(brand, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", brand)):
-        raise BadRequest("brandHex must be #RRGGBB")
+    brand = _validate_hex_opt(body.get("brandHex", cli_args.get("brand")), "brandHex")
 
     slot_sources = body.get("slotSources") or {}
     if not isinstance(slot_sources, dict) or not all(
@@ -212,6 +221,170 @@ def make_selection(palette: dict, mode: str, name: str, use: str,
         "createdAt": __import__("datetime").datetime.now(
             __import__("datetime").timezone.utc).astimezone().isoformat(timespec="seconds"),
     }
+
+
+def _forge_stops(cand: dict) -> list[dict[str, str]]:
+    light = cand["tokens"]["light"]
+    return [
+        {"step": "bg", "hex": light["bg"]},
+        {"step": "surface-2", "hex": light["surface-2"]},
+        {"step": "primary", "hex": light["primary"]},
+        {"step": "accent", "hex": light["accent"]},
+        {"step": "support", "hex": light["support"]},
+    ]
+
+
+def _apply_forge_tweaks(primary: str, accent: str | None,
+                        tweaks: dict[str, float]) -> tuple[str, str | None, list[float], bool]:
+    if not tweaks or (not tweaks.get("lightness") and not tweaks.get("hue")):
+        return primary, accent, [], False
+    inputs = [primary] + ([accent] if accent else [])
+    shifted, clamped = colour_ops.apply_tweaks(
+        inputs, tweaks.get("lightness", 0), tweaks.get("hue", 0))
+    deltas = [round(colour_ops.delta_e_ok(orig, new), 2)
+              for orig, new in zip(inputs, shifted)]
+    return shifted[0], (shifted[1] if accent else None), deltas, clamped
+
+
+def forge_candidates_payload(primary: str | None, accent: str | None,
+                             brand_policy: str = pf.DEFAULT_BRAND_POLICY,
+                             tweaks: dict[str, float] | None = None,
+                             count: int = 8) -> dict[str, Any]:
+    raw_primary = primary or pf.DEFAULT_PRIMARY
+    eff_primary, eff_accent, deltas, clamped = _apply_forge_tweaks(
+        raw_primary, accent, tweaks or {})
+    payload = pf.generate(eff_primary, eff_accent, count,
+                          brand_policy=brand_policy)
+    for cand in payload["candidates"]:
+        cand["stops"] = _forge_stops(cand)
+        cand["preferredMode"] = "light"
+    payload["deltaE"] = deltas
+    payload["deltaEMethod"] = "oklab-euclidean"
+    payload["gamutClamped"] = clamped
+    return payload
+
+
+def make_forge_selection(body: dict, cli_args: dict,
+                         palettes: list[dict] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+    palette_id = str(body.get("paletteId", ""))
+    key = palette_id.removeprefix("forge-")
+    recipe = next((r for r in pf.RECIPES if r[0] == key), None)
+    if recipe is None:
+        raise BadRequest(f"unknown forge recipe: {palette_id}")
+
+    forge_cfg = body.get("forge") or {}
+    if not isinstance(forge_cfg, dict):
+        raise BadRequest("forge must be an object")
+
+    raw_primary = _validate_hex_opt(
+        body.get("brandHex") or forge_cfg.get("primary") or cli_args.get("brand"),
+        "primary") or pf.DEFAULT_PRIMARY
+    raw_accent = _validate_hex_opt(forge_cfg.get("accent"), "accent")
+    brand_policy = forge_cfg.get("brandPolicy") or pf.DEFAULT_BRAND_POLICY
+    if brand_policy not in pf.BRAND_POLICIES:
+        raise BadRequest(f"invalid brandPolicy: {brand_policy!r}")
+
+    mode = body.get("mode", cli_args.get("mode", "auto"))
+    if mode == "auto":
+        mode = "light"
+    if mode not in ("light", "dark", "pair"):
+        raise BadRequest("invalid mode")
+
+    name = body.get("name") or cli_args.get("name") or "untitled"
+    if not isinstance(name, str) or not name.strip() or len(name) > 80:
+        raise BadRequest("name must be 1-80 characters")
+
+    tweaks = _validate_tweaks(body.get("tweaks"))
+    allowed_roles = set(pf.ROLES)
+    locks = body.get("locks") or []
+    if not isinstance(locks, list) or not all(
+            isinstance(x, str) and x in allowed_roles for x in locks):
+        raise BadRequest("locks must be a list of role names")
+
+    slot_sources = body.get("slotSources") or {}
+    if not isinstance(slot_sources, dict) or not all(
+            role in allowed_roles and isinstance(src, str)
+            for role, src in slot_sources.items()):
+        raise BadRequest("slotSources must map role names to palette ids")
+
+    standard = px.normalize_standard(body.get("standard"))
+    override = bool(body.get("override", False))
+
+    eff_primary, eff_accent, deltas, clamped = _apply_forge_tweaks(
+        raw_primary, raw_accent, tweaks)
+    accent_derived = eff_accent is None
+    if accent_derived:
+        eff_accent = pf.derive_accent(eff_primary)
+
+    cand = pf.build_candidate(eff_primary, eff_accent, recipe,
+                              brand_policy=brand_policy)
+    cand["id"] = palette_id
+    cand["slug"] = palette_id
+
+    modes = ["light", "dark"] if mode == "pair" else [mode]
+    tokens = {m: cand["tokens"][m] for m in modes}
+    status = {m: cand["status"][m] for m in modes}
+    status_on = {m: cand["statusOn"][m] for m in modes}
+    if slot_sources:
+        lookup = {p["id"]: p for p in (palettes or [])}
+        recipes_by_key = {r[0]: r for r in pf.RECIPES}
+        for src_id in slot_sources.values():
+            if src_id in lookup:
+                continue
+            if src_id.startswith("forge-"):
+                src_key = src_id.removeprefix("forge-")
+                src_recipe = recipes_by_key.get(src_key)
+                if src_recipe is not None:
+                    src_cand = pf.build_candidate(eff_primary, eff_accent, src_recipe,
+                                                  brand_policy=brand_policy)
+                    lookup[src_id] = {
+                        "id": src_id,
+                        "tokens": {m: {"roles": src_cand["tokens"][m]} for m in modes},
+                    }
+                    continue
+            raise BadRequest("slotSources references an unknown palette")
+        tokens = apply_slot_sources(tokens, slot_sources, lookup)
+    contrast = {m: ep.measured_contrast({"roles": r}) for m, r in tokens.items()}
+    light_roles = cand["tokens"]["light"]
+
+    selection = {
+        "schemaVersion": 1,
+        "name": name.strip(),
+        "use": cli_args.get("use", "dashboard"),
+        "palette": {"id": palette_id, "slug": palette_id, "name": cand["name"]},
+        "sourceStops": [],
+        "mode": mode,
+        "locks": locks,
+        "slotSources": slot_sources,
+        "tweaks": tweaks,
+        "brand": {"hex": raw_primary, "applied": True,
+                  "accent": eff_accent, "policy": brand_policy},
+        "deltaE": deltas,
+        "deltaEMethod": "oklab-euclidean",
+        "gamutClamped": clamped,
+        "tokens": tokens,
+        "status": status,
+        "statusOn": status_on,
+        "contrast": contrast,
+        "statusContrast": {m: cand["statusContrast"][m] for m in modes},
+        "gradient": pf.candidate_gradient(light_roles),
+        "outputs": [],
+        "createdAt": __import__("datetime").datetime.now(
+            __import__("datetime").timezone.utc).astimezone().isoformat(timespec="seconds"),
+        "generator": {
+            "primary": raw_primary,
+            "accent": eff_accent,
+            "accentDerived": accent_derived,
+            "brandPolicy": brand_policy,
+            "recipe": cand["axes"],
+        },
+    }
+    fields = {
+        "name": name.strip(), "mode": mode, "locks": locks,
+        "tweaks": tweaks, "brandHex": raw_primary, "slotSources": slot_sources,
+        "standard": standard, "override": override,
+    }
+    return selection, fields
 
 
 def write_selection(out_dir: Path, selection: dict) -> Path:
@@ -366,6 +539,16 @@ class Handler(BaseHTTPRequestHandler):
             self._json(server.state)
         elif path == "/api/history":
             self._json({"schemes": server.store.list_schemes()})
+        elif path.startswith("/api/history/"):
+            raw_id = path[len("/api/history/"):]
+            if not raw_id.isdigit():
+                self._json({"error": "invalid scheme id"}, 400)
+                return
+            scheme = server.store.get_scheme(int(raw_id))
+            if scheme is None:
+                self._json({"error": "not found"}, 404)
+                return
+            self._json({"scheme": scheme})
         elif path == "/api/health":
             self._json({"ok": True})
         else:
@@ -409,16 +592,77 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         server: PickerServer = self.server  # type: ignore
         endpoint = urlparse(self.path).path
-        if endpoint == "/api/preview":
+        if endpoint == "/api/forge":
+            self._forge(server)
+        elif endpoint == "/api/preview":
             self._preview(server)
         elif endpoint == "/api/select":
             self._select(server)
+        elif endpoint == "/api/shutdown":
+            self._json({"ok": True})
+            server.pending_shutdown = True
         else:
             self._json({"error": "not found"}, 404)
 
+    def _forge(self, _server: "PickerServer") -> None:
+        body, error = self._read_json()
+        if error:
+            self._json({"error": "invalid request body"}, error)
+            return
+        try:
+            primary = _validate_hex_opt(body.get("primary"), "primary")
+            accent = _validate_hex_opt(body.get("accent"), "accent")
+            brand_policy = body.get("brandPolicy") or pf.DEFAULT_BRAND_POLICY
+            if brand_policy not in pf.BRAND_POLICIES:
+                raise BadRequest(f"invalid brandPolicy: {brand_policy!r}")
+            tweaks = _validate_tweaks(body.get("tweaks"))
+            count = body.get("count", 8)
+            if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= len(pf.RECIPES):
+                raise BadRequest(f"count must be an integer in 1..{len(pf.RECIPES)}")
+            standard = px.normalize_standard(body.get("standard"))
+        except (BadRequest, ValueError) as exc:
+            self._json({"error": str(exc)}, 400)
+            return
+        payload = forge_candidates_payload(
+            primary, accent, brand_policy=brand_policy, tweaks=tweaks, count=count)
+        for cand in payload["candidates"]:
+            cand["gate"] = px.evaluate_gate({"tokens": cand["tokens"]}, standard)
+        self._json(payload)
+
     def _preview(self, server: "PickerServer") -> None:
-        palette, fields = self._fields(server)
+        body, error = self._read_json()
+        if error:
+            self._json({"error": "invalid request body"}, error)
+            return
+        palette_id = str(body.get("paletteId", ""))
+        if palette_id.startswith("forge-"):
+            try:
+                selection, fields = make_forge_selection(
+                    body, server.state["args"], server.state["palettes"])
+            except (BadRequest, ValueError) as exc:
+                self._json({"error": str(exc)}, 400)
+                return
+            gate = px.evaluate_gate({"tokens": selection["tokens"]}, fields["standard"])
+            self._json({"roles": selection["tokens"], "contrast": selection["contrast"],
+                        "status": selection["status"], "statusOn": selection["statusOn"],
+                        "deltaE": selection["deltaE"], "deltaEMethod": "oklab-euclidean",
+                        "gamutClamped": selection["gamutClamped"],
+                        "gate": {"ok": gate["ok"], "standard": gate["standard"],
+                                 "failures": gate["failures"]}})
+            return
+
+        palette_by_id = {p["id"]: p for p in server.state["palettes"]}
+        palette = palette_by_id.get(palette_id)
         if palette is None:
+            self._json({"error": "unknown paletteId"}, 400)
+            return
+        try:
+            fields = normalize_body(body, palette, server.state["args"])
+        except (BadRequest, ValueError) as exc:
+            self._json({"error": str(exc)}, 400)
+            return
+        if any(src not in palette_by_id for src in fields["slotSources"].values()):
+            self._json({"error": "slotSources references an unknown palette"}, 400)
             return
         try:
             tokens, contrast, delta_e, clamped = resolve(
@@ -452,13 +696,36 @@ class Handler(BaseHTTPRequestHandler):
         if server.pending_shutdown:
             self._json({"error": "picker is shutting down"}, 503)
             return
-        palette, fields = self._fields(server)
-        if palette is None:
+        body, error = self._read_json()
+        if error:
+            self._json({"error": "invalid request body"}, error)
             return
-        selection = make_selection(
-            palette, fields["mode"], fields["name"], server.state["args"]["use"],
-            fields["brandHex"], fields["tweaks"], fields["locks"],
-            fields["slotSources"], server.state["palettes"])
+        palette_id = str(body.get("paletteId", ""))
+        if palette_id.startswith("forge-"):
+            try:
+                selection, fields = make_forge_selection(
+                    body, server.state["args"], server.state["palettes"])
+            except (BadRequest, ValueError) as exc:
+                self._json({"error": str(exc)}, 400)
+                return
+        else:
+            palette_by_id = {p["id"]: p for p in server.state["palettes"]}
+            palette = palette_by_id.get(palette_id)
+            if palette is None:
+                self._json({"error": "unknown paletteId"}, 400)
+                return
+            try:
+                fields = normalize_body(body, palette, server.state["args"])
+            except (BadRequest, ValueError) as exc:
+                self._json({"error": str(exc)}, 400)
+                return
+            if any(src not in palette_by_id for src in fields["slotSources"].values()):
+                self._json({"error": "slotSources references an unknown palette"}, 400)
+                return
+            selection = make_selection(
+                palette, fields["mode"], fields["name"], server.state["args"]["use"],
+                fields["brandHex"], fields["tweaks"], fields["locks"],
+                fields["slotSources"], server.state["palettes"])
         gate = px.evaluate_gate(selection, fields["standard"])
         if not gate["ok"] and not fields["override"]:
             self._json({"error": "contrast gate failed", "gate": gate}, 409)
@@ -488,7 +755,7 @@ class Handler(BaseHTTPRequestHandler):
                 outputs = px.write_exports(server.out_dir, selection, gate)
                 path = server.out_dir / "selection.json"
                 scheme_id = server.store.save(
-                    name=selection["name"], palette_id=palette["id"],
+                    name=selection["name"], palette_id=selection["palette"]["id"],
                     mode=fields["mode"],
                     tweaks=selection["tweaks"], brand_hex=selection["brand"]["hex"]
                     if selection["brand"] else None,
@@ -547,6 +814,11 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--mode", default="auto", choices=["auto", "pair", "light", "dark"],
                     help="auto 用卡片 preferredMode；pair 同时出亮暗")
     ap.add_argument("--brand", help="品牌色 HEX，如 #0055FF")
+    ap.add_argument("--primary", help="双色生成主色 HEX，如 #25CDBD（自动切到双色生成页签）")
+    ap.add_argument("--accent", help="双色生成强调色 HEX，如 #FF6600")
+    ap.add_argument("--brand-policy", dest="brand_policy",
+                    default=pf.DEFAULT_BRAND_POLICY, choices=list(pf.BRAND_POLICIES),
+                    help="双色生成策略：adaptive（默认）或 strict")
     ap.add_argument("--palette", help="配色 slug；--no-ui 时必填")
     ap.add_argument("--name", default="untitled", help="方案名")
     ap.add_argument("--out", default="./color-tokens", help="产物目录")
@@ -568,6 +840,10 @@ def main(argv: list[str] | None = None) -> int:
     VERBOSE = args.verbose
     if args.brand and not args.brand.startswith("#"):
         raise SystemExit("--brand must be a HEX colour like #0055FF")
+    if args.primary and not re.fullmatch(r"#[0-9a-fA-F]{6}", args.primary):
+        raise SystemExit("--primary must be a HEX colour like #25CDBD")
+    if args.accent and not re.fullmatch(r"#[0-9a-fA-F]{6}", args.accent):
+        raise SystemExit("--accent must be a HEX colour like #FF6600")
     palettes = load_palettes()
     store = Store(args.db)
     # Skipping the close is safe -- SQLite has already committed and the process
@@ -583,14 +859,17 @@ def main(argv: list[str] | None = None) -> int:
         state = {
             "palettes": palettes,
             "args": {"use": args.use, "mode": args.mode, "name": args.name,
-                     "brand": args.brand, "out": args.out},
+                     "brand": args.brand, "out": args.out,
+                     "primary": args.primary.upper() if args.primary else None,
+                     "accent": args.accent.upper() if args.accent else None,
+                     "brandPolicy": args.brand_policy},
             "history": store.list_schemes(),
         }
         server = PickerServer(("127.0.0.1", port), Handler, state, store, Path(args.out))
         url = f"http://127.0.0.1:{port}/"
         print(f"picker ready: {url}", flush=True)
         try:
-            webbrowser.open(url)
+            px.open_browser(url)
         except Exception:
             print(f"browser unavailable, open manually: {url}", flush=True)
 

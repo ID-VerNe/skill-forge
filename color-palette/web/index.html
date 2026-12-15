@@ -35,16 +35,48 @@
 <main class="layout">
   <aside class="pane filters" id="filters">
     <div class="pane-title">① 筛选 <span id="visible-count"></span></div>
-    <input id="search" type="search" placeholder="搜索名称 / 标签 / 备注">
-    <div class="filter-group">
-      <div class="filter-label">色相族</div>
-      <div class="chips" id="hue-chips"></div>
+    <div class="source-tabs" role="tablist" aria-label="配色来源">
+      <button type="button" class="source-tab on" data-source="library" role="tab" aria-selected="true">50 组精选库</button>
+      <button type="button" class="source-tab" data-source="forge" role="tab" aria-selected="false">双色生成</button>
     </div>
-    <div class="filter-group">
-      <div class="filter-label">基调</div>
-      <div class="chips" id="tone-chips"></div>
+    <div id="library-panel">
+      <input id="search" type="search" placeholder="搜索名称 / 标签 / 备注">
+      <div class="filter-group">
+        <div class="filter-label">色相族</div>
+        <div class="chips" id="hue-chips"></div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">基调</div>
+        <div class="chips" id="tone-chips"></div>
+      </div>
+      <div class="card-list" id="card-list"></div>
     </div>
-    <div class="card-list" id="card-list"></div>
+    <div id="forge-panel" class="forge-panel" hidden>
+      <div class="forge-row">
+        <label for="forge-primary">主色 primary</label>
+        <div class="forge-inputs">
+          <input type="color" id="forge-primary" value="#0055FF">
+          <input type="text" id="forge-primary-hex" value="#0055FF" maxlength="7" aria-label="主色 HEX">
+        </div>
+      </div>
+      <div class="forge-row">
+        <label for="forge-accent">强调色 accent</label>
+        <div class="forge-inputs">
+          <input type="color" id="forge-accent" value="#FF6B35" disabled>
+          <input type="text" id="forge-accent-hex" value="#FF6B35" maxlength="7" aria-label="强调色 HEX" disabled>
+        </div>
+        <label class="forge-check"><input type="checkbox" id="forge-accent-auto" checked> 自动派生强调色</label>
+      </div>
+      <div class="forge-row">
+        <label for="forge-policy">品牌策略</label>
+        <select id="forge-policy">
+          <option value="adaptive">双模式自适应微调（推荐）</option>
+          <option value="strict">严格锁定品牌原色</option>
+        </select>
+      </div>
+      <button type="button" id="forge-run" class="primary forge-run">生成候选</button>
+      <div class="card-list" id="forge-card-list"></div>
+    </div>
   </aside>
 
   <section class="pane candidates" id="candidates">

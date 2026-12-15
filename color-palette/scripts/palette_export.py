@@ -18,7 +18,9 @@ primitives appear as provenance comments only (per agreed decision).
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
+import webbrowser
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +30,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import extract_palettes as ep  # noqa: E402
 
 SEMANTIC_ROLES = list(ep.ROLE_ORDER)
+FORGE_EXTRA_ROLES = [
+    "brand-primary", "primary-ink", "primary-deep",
+    "brand-accent", "accent-ink",
+    "brand-logo", "logo", "logo-bg",
+    "support", "support-ink", "support-deep",
+]
 STATUS_ROLES = ["success", "warning", "danger", "info"]
 MODES = ("light", "dark")
 
@@ -38,6 +46,25 @@ OUTPUT_FILES = (
     "theme.css",
     "tailwind.config.js",
 )
+
+
+def open_browser(url: str) -> None:
+    """Open URL in the user's browser detached from this process tree."""
+    if sys.platform == "win32":
+        flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(
+            subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        try:
+            subprocess.Popen(
+                ["explorer.exe", url],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=flags,
+            )
+            return
+        except OSError:
+            pass
+    webbrowser.open(url)
 
 
 # ---------------------------------------------------------------- gate
@@ -88,6 +115,10 @@ def evaluate_gate(selection: dict, standard: Any = "AAA") -> dict:
             continue
         # measured_contrast expects a {"roles": {...}} payload.
         actual = ep.measured_contrast({"roles": roles})
+        if roles.get("primary-ink"):
+            ink_on_bg = round(ep.contrast(
+                ep.hex_to_rgb01(roles["primary-ink"]), ep.hex_to_rgb01(roles["bg"])), 2)
+            actual = {**actual, "primaryOnBg": max(actual.get("primaryOnBg", 0.0), ink_on_bg)}
         measurements[mode] = actual
         for metric, minimum in thresholds.items():
             value = actual.get(metric)
@@ -122,6 +153,26 @@ def _status_colours() -> dict[str, str]:
     }
 
 
+def _ordered_roles(roles: dict[str, Any]) -> list[str]:
+    base = [r for r in SEMANTIC_ROLES if r in roles]
+    extra = [r for r in FORGE_EXTRA_ROLES if r in roles and r not in SEMANTIC_ROLES]
+    return base + extra
+
+
+def _status_for_mode(selection: dict, mode: str) -> dict[str, str]:
+    status = selection.get("status")
+    if isinstance(status, dict) and isinstance(status.get(mode), dict):
+        return dict(status[mode])
+    return _status_colours()
+
+
+def _status_on_for_mode(selection: dict, mode: str) -> dict[str, str]:
+    status_on = selection.get("statusOn")
+    if isinstance(status_on, dict) and isinstance(status_on.get(mode), dict):
+        return dict(status_on[mode])
+    return {}
+
+
 def render_tokens_css(selection: dict) -> str:
     p = selection.get("palette") or {}
     slug = p.get("slug", "palette")
@@ -144,10 +195,12 @@ def render_tokens_css(selection: dict) -> str:
         lines += [
             f'[data-palette="{slug}"][data-mode="{mode}"] {{',
         ]
-        for role in SEMANTIC_ROLES:
+        for role in _ordered_roles(roles):
             lines.append(f"  --{role}: {roles[role]};")
-        for role, colour in _status_colours().items():
+        for role, colour in _status_for_mode(selection, mode).items():
             lines.append(f"  --{role}: {colour};")
+        for role, colour in _status_on_for_mode(selection, mode).items():
+            lines.append(f"  --on-{role}: {colour};")
         grad = selection.get("gradient") or {}
         if grad.get("from"):
             lines.append(
@@ -170,13 +223,20 @@ def render_tokens_json(selection: dict) -> str:
         if not roles:
             continue
         group: dict[str, Any] = {}
-        for role in SEMANTIC_ROLES:
+        for role in _ordered_roles(roles):
             group[role] = {"$type": "color", "$value": roles[role]}
         groups[mode] = group
-    status = {r: {"$type": "color", "$value": c}
-              for r, c in _status_colours().items()}
+    raw_status = selection.get("status")
+    if isinstance(raw_status, dict) and any(isinstance(raw_status.get(m), dict) for m in MODES):
+        status: dict[str, Any] = {
+            m: {r: {"$type": "color", "$value": c} for r, c in raw_status[m].items()}
+            for m in MODES if isinstance(raw_status.get(m), dict)
+        }
+    else:
+        status = {r: {"$type": "color", "$value": c}
+                  for r, c in _status_colours().items()}
     grad = selection.get("gradient") or {}
-    doc = {
+    doc: dict[str, Any] = {
         "$description": f"semantic + status tokens for {selection.get('name', '?')}",
         **groups,
         "status": status,
@@ -187,6 +247,12 @@ def render_tokens_json(selection: dict) -> str:
             }},
         } if grad.get("from") else {},
     }
+    raw_status_on = selection.get("statusOn")
+    if isinstance(raw_status_on, dict) and any(isinstance(raw_status_on.get(m), dict) for m in MODES):
+        doc["statusOn"] = {
+            m: {r: {"$type": "color", "$value": c} for r, c in raw_status_on[m].items()}
+            for m in MODES if isinstance(raw_status_on.get(m), dict)
+        }
     return json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
 
 
@@ -195,19 +261,28 @@ def render_theme_css(selection: dict) -> str:
     tokens = selection.get("tokens") or {}
     light = tokens.get("light") or {}
     dark = tokens.get("dark") or {}
-    status = _status_colours()
+    status = _status_for_mode(selection, "light")
+    status_on = _status_on_for_mode(selection, "light")
     lines = [_css_comment(selection), "@theme {"]
-    for role in SEMANTIC_ROLES:
+    for role in _ordered_roles(light):
         if light.get(role):
             lines.append(f"  --color-{role}: {light[role]};")
     for role, colour in status.items():
         lines.append(f"  --color-{role}: {colour};")
+    for role, colour in status_on.items():
+        lines.append(f"  --color-on-{role}: {colour};")
     lines += ["}", ""]
     if dark:
         lines += ['[data-mode="dark"] {']
-        for role in SEMANTIC_ROLES:
+        for role in _ordered_roles(dark):
             if dark.get(role):
                 lines.append(f"  --color-{role}: {dark[role]};")
+        raw_status = selection.get("status")
+        if isinstance(raw_status, dict) and isinstance(raw_status.get("dark"), dict):
+            for role, colour in raw_status["dark"].items():
+                lines.append(f"  --color-{role}: {colour};")
+        for role, colour in _status_on_for_mode(selection, "dark").items():
+            lines.append(f"  --color-on-{role}: {colour};")
         lines += ["}", ""]
     return "\n".join(lines).rstrip() + "\n"
 
@@ -216,8 +291,8 @@ def render_tailwind_config(selection: dict) -> str:
     """Tailwind v3 theme.extend.colors fragment (plain JS object)."""
     tokens = selection.get("tokens") or {}
     light = tokens.get("light") or {}
-    status = _status_colours()
-    colours = {r: light[r] for r in SEMANTIC_ROLES if light.get(r)}
+    status = _status_for_mode(selection, "light")
+    colours = {r: light[r] for r in _ordered_roles(light) if light.get(r)}
     colours.update(status)
     # json and JS object literals coincide for string:string maps.
     body = json.dumps(colours, ensure_ascii=False, indent=2)

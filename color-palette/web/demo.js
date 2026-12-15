@@ -11,9 +11,31 @@
   const toastEl = document.getElementById('toast');
   let mode = 'light';
   let selected = 0;
+  let logoStyle = 'badge';
+  let supportMode = 'formula';
+  window.__forgeLogoState = { logoStyle: logoStyle, supportMode: supportMode };
+
+  function effectiveTokens(cand) {
+    const base = Object.assign({}, cand.tokens[mode]);
+    if (DATA.logo) {
+      base.logo = DATA.logo;
+      if (logoStyle === 'deep') {
+        base['logo-bg'] = mode === 'light' ? base['primary-deep'] : base.surface;
+      } else if (logoStyle === 'raw') {
+        base['logo-bg'] = 'transparent';
+      } else {
+        base['logo-bg'] = mode === 'light' ? base['logo-bg'] : 'transparent';
+      }
+      if (supportMode === 'three') {
+        base.support = DATA.logo;
+        base['support-deep'] = base['logo-bg'] !== 'transparent' ? base['logo-bg'] : base.fg;
+      }
+    }
+    return base;
+  }
 
   function variables(cand) {
-    const out = Object.assign({}, cand.tokens[mode], cand.status[mode]);
+    const out = Object.assign({}, effectiveTokens(cand), cand.status[mode]);
     Object.keys(cand.statusOn[mode]).forEach(function (key) {
       out['on-' + key] = cand.statusOn[mode][key];
     });
@@ -115,11 +137,12 @@
     detailTitle.textContent = cand.id + ' · ' + cand.name + ' · ' +
       (mode === 'light' ? '亮色' : '暗色');
     detailSub.textContent = cand.blurb;
-    const roles = Object.keys(cand.tokens[mode]);
+    const eff = effectiveTokens(cand);
+    const roles = Object.keys(eff);
     const status = cand.status[mode];
     tokensBox.innerHTML = roles.map(function (role) {
-      return '<span><i style="background:' + cand.tokens[mode][role] + '"></i>' +
-        role + ' ' + cand.tokens[mode][role] + '</span>';
+      return '<span><i style="background:' + eff[role] + '"></i>' +
+        role + ' ' + eff[role] + '</span>';
     }).join('') + Object.keys(status).map(function (role) {
       return '<span><i style="background:' + status[role] + '"></i>' +
         role + ' ' + status[role] + '</span>';
@@ -131,12 +154,15 @@
       applyVars(grid.querySelector('.app[data-i="' + i + '"]'), cand);
       const fg = grid.querySelector('.fg-value[data-i="' + i + '"]');
       if (fg) fg.textContent = 'fg/bg ' + cand.contrast[mode].fgOnBg.toFixed(1) + ':1';
+      const eff = effectiveTokens(cand);
       grid.querySelectorAll('.rail-sw[data-i="' + i + '"]').forEach(function (el) {
-        const hex = cand.tokens[mode][el.dataset.role];
+        const hex = eff[el.dataset.role];
         el.style.background = hex;
         el.title = el.dataset.role + ' ' + hex;
       });
     });
+    const warnEl = document.getElementById('logo-warn');
+    if (warnEl) warnEl.hidden = !(logoStyle === 'raw' && mode === 'light');
     themeBtn.textContent = mode === 'light' ? '切换暗色' : '切换亮色';
     themeBtn.setAttribute('aria-pressed', String(mode === 'dark'));
     renderDetail();
@@ -150,6 +176,7 @@
   }
 
   async function copyText(text) {
+    let copied = true;
     try {
       await navigator.clipboard.writeText(text);
     } catch (err) {
@@ -160,21 +187,77 @@
       area.style.opacity = '0';
       document.body.appendChild(area);
       area.select();
-      document.execCommand('copy');
+      copied = document.execCommand('copy');
       area.remove();
     }
-    toast('已复制到剪贴板');
+    toast(copied ? '已复制到剪贴板' : '复制失败，请手动复制');
   }
 
   function download(name, text) {
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(blob);
+    link.href = url;
     link.download = name;
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(link.href);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  const logoStyleBox = document.getElementById('logo-style');
+  if (logoStyleBox) {
+    logoStyleBox.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-logo]');
+      if (!btn) return;
+      logoStyle = btn.dataset.logo;
+      window.__forgeLogoState.logoStyle = logoStyle;
+      logoStyleBox.querySelectorAll('.seg-btn').forEach(function (el) {
+        el.classList.toggle('on', el === btn);
+      });
+      applyMode();
+    });
+  }
+  const supModeBox = document.getElementById('support-mode');
+  if (supModeBox) {
+    supModeBox.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-sup]');
+      if (!btn) return;
+      supportMode = btn.dataset.sup;
+      window.__forgeLogoState.supportMode = supportMode;
+      supModeBox.querySelectorAll('.seg-btn').forEach(function (el) {
+        el.classList.toggle('on', el === btn);
+      });
+      applyMode();
+    });
+  }
+
+  const accentMoodBox = document.getElementById('accent-mood');
+  if (accentMoodBox && DATA.accentPresets) {
+    window.__forgeAccentMood = DATA.accentMood || 'vivid';
+    accentMoodBox.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-mood]');
+      if (!btn) return;
+      const nextMood = btn.dataset.mood;
+      const preset = DATA.accentPresets[nextMood];
+      if (!preset) return;
+      window.__forgeAccentMood = nextMood;
+      accentMoodBox.querySelectorAll('.seg-btn').forEach(function (el) {
+        el.classList.toggle('on', el === btn);
+      });
+      DATA.accent = preset.accent;
+      DATA.candidates = preset.candidates;
+      if (selected >= DATA.candidates.length) selected = 0;
+      const sw = document.getElementById('header-accent-sw');
+      if (sw) {
+        const dot = sw.querySelector('i');
+        const label = sw.querySelector('span');
+        if (dot) dot.style.background = preset.accent;
+        if (label) label.textContent = '强调 ' + preset.accent;
+      }
+      renderGrid();
+      applyMode();
+    });
   }
 
   themeBtn.addEventListener('click', function () {
@@ -188,6 +271,10 @@
     const cand = DATA.candidates[selected];
     download('selection-' + cand.id + '.json', cand.selectionJson);
   });
+
+  if (DATA.interactive && typeof window.__initForgeConfirm === 'function') {
+    window.__initForgeConfirm(function () { return DATA.candidates[selected]; }, toast);
+  }
 
   renderGrid();
   applyMode();
