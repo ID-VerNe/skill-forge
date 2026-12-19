@@ -12,6 +12,7 @@
 |---|---|---|---|
 | **手动** | `手动修` / `改` / `手动`，或直接说「把 0:01:16 改成 XXX」 | 人给指令 → fixes.json → dry-run → accept → verify，一气呵成不停门 | `references/manual-flow.md`（M0→M6） |
 | **对轴** | `对轴` / `打轴` / `对齐` / `测轴`，或给了片源明说要看时间 | `align_audit` 测偏差 → `align_patch` 改时间字段，不碰文本 | `references/align-flow.md`（A0→A5 骨架）+ `build-timeline.md` + `align-audit.md` |
+| **对轴 · 局部精修** | **显式**说 `局部对轴` / `json3 对轴` | json3 event 级筛疑 → 只切疑点 region + 空档跑 Qwen3-ASR+ForcedAligner → 局部 DP 匹配 → 只改时间 → 确认后补缺句；与 A0→A5 并存 | `references/local-align-flow.md`（J0→J6） |
 | **自动审校** | `精校` / `自动` / `审计`，或都没命中（默认） | 按轮次疗程逐轮审计修复，每轮一个 batch_id、快照可整轮回滚 | `references/auto-flow.md`（一轮 0→11）+ `rounds-spec.md`（多轮编排） |
 
 ### 模式是一个轴，监管是另一个轴
@@ -64,6 +65,7 @@ ass 与 srt 可以是目录或单文件。多文件默认同名配对（去扩�
 - **特效标签自动还原**：replace/swap 时自动提取并保留原行 `{\be3}`、`{\an8}` 等前导标签。
 - **文本对 ≠ 时间对**：`verify_fixes` 与 `cross_check` 都不读时间字段，两者全绿时整集仍可能偏轴 2.9 秒。给了片源就必须跑 `align_audit.py`，判据是分时段 delta 中位极差，且**不能拿片源内嵌字幕流代替音频**。详见 `references/align-audit.md`。
 - **时间轴在翻译前建立，不在交付前抢救**：先用 `extract_subs.py` 抽流、`align_audit --compare` 判轴——多数片源里本来就有同轴的那一条。详见 `references/build-timeline.md`。
+- **局部对轴（显式「局部对轴 / json3 对轴」才启用）**：json3 只筛疑不定时；`--auto` 只自动写极保守的 `high` 时间修正；缺句默认只报告并附草稿译文 `proposed_zh`，用户确认后走独立 `fill-gaps` 批次；只有用户明确要求「无人值守全自动审校 / 无监管自动审校」时才允许 `--auto-fill-gaps` 自动补句。详见 `references/local-align-flow.md`。
 - **判断归 agent，脚本只定位**：这是顶层原则，适用于全部 8 类。`scan_seed.py` 出的锚点只说明「这里出现了某种形态」，不说明「这里是问题」；`scan_inclusive.py` 返回 0 条候选只说明「词表没命中」，不说明「干净」。全文通读与最终判定由并行 subagent 做——一个 subagent 负责一个切片，在自己那一整片内把所有类别一起过。分工与切分规则见 `references/subagent-delegation.md`。
 - **第 8 类白名单是默认值不是禁区**：`母头/公头/处女座/夫妻肺片/大陆架/台湾地区` 默认判「不是问题」；agent 通读后若认为该改，只能写 L3 给理由，不得自行造替换词绕过白名单。C 子域（政治与主权）一律只 flag 不落盘，具体时政条目不入词表——只做发现与标注，不做立场判定。
 - **判「不是问题」也要写下来**：`false_positive` 记录是清单迭代的唯一来源；不写，清单就只增不减，最终退化成噪声。
@@ -90,7 +92,9 @@ ass 与 srt 可以是目录或单文件。多文件默认同名配对（去扩�
 | `regression_check.py` | 跨轮次台账 / 连续改动 / 批次沉住度（只读 log） | 三模式 |
 | `extract_subs.py` | 列 / 抽片源内嵌字幕流（判轴的前置） | 对轴 |
 | `align_audit.py` | 对音频测时间偏差（whisper/qwen 双引擎） | 对轴 |
-| `align_patch.py` | 按偏移改时间轴（线性 / 曲线 / 重定时），写 log、`--revert` | 对轴 |
+| `align_patch.py` | 按偏移改时间轴（线性 / 曲线 / 重定时），写 log、`--revert`（也支持撤销局部改时/补行批次） | 对轴 |
+| `local_align.py` | 局部对轴 J0→J6：`audit` / `slice` / `propose` / `apply` / `fill-gaps` / `verify` | 对轴·局部精修（显式触发） |
+| `qwen_asr_slice.py` | 局部切片 Qwen3-ASR + ForcedAligner worker（独立 Qwen/CUDA 环境，路径全参数化） | 对轴·局部精修 |
 | `timeline_gate.py` | 读凭据判时间轴能否开工（不跑模型） | 对轴 + 自动审校阶段 0 |
 | `precheck_timeline.py` | L0 结构哨兵：秒级时间轴体检（不加载模型） | 前置 |
 | `lib/` | time_fmt / ass_srt_pair / log / tags / paths / align_core | — |
@@ -143,6 +147,7 @@ python scripts/round_orchestrator.py --run <stamp> --rollback-to r03 --yes  # �
 - Python 3（系统 python）
 - `pysubs2`（skill 启动时自动 `pip install pysubs2`）
 - 对齐审计另需（只在跑 `align_audit.py` 时）：`faster-whisper` + large-v3 模型；或 `qwen_asr` + `Qwen3-ForcedAligner-0.6B` + `soundfile`/`torch`。视频抽音轨需 `ffmpeg`。缺这些不影响文本精校。
+- 局部对轴（J0→J6）另需：一个带 CUDA + `qwen_asr` + `soundfile` 的独立 Python 解释器，以及本地 Qwen3-ASR 与 Qwen3-ForcedAligner 模型目录；通过 `--qwen-python` / `--asr-model` / `--aligner-model`（或 `QWEN_PYTHON` / `QWEN_ASR_MODEL` / `QWEN_ALIGNER_MODEL`）传入，不写死路径。无 CUDA 默认硬失败（仅显式 `--allow-cpu` 放行）。
 
 ## 测试
 

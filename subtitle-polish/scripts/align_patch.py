@@ -296,16 +296,44 @@ def _after_write(path, st, spec, work_dir, batch_id, fit=None, action="retime_cu
           % (os.path.basename(path), batch_id, st.get("max_shift", 0.0)))
 
 
+_REVERTIBLE_ACTIONS = ("retime_curve", "retime_local", "insert_local_cue")
+
+
+def _last_revertible_entry(work_dir, file):
+    """最近一条尚未被撤销的文件级时间轴动作（曲线 / 局部改时 / 局部补行）。"""
+    reverted = set()
+    for e in plog.read_log(work_dir):
+        if e.get("action") in ("revert_curve", "revert_local") and e.get("reverted_batch"):
+            reverted.add((e.get("reverted_batch"),
+                          str(e.get("reverted_action") or "retime_curve"),
+                          plog._norm_file(e.get("file", ""))))
+    hit = None
+    target = plog._norm_file(file)
+    for e in plog.read_log(work_dir):
+        act = e.get("action")
+        if act not in _REVERTIBLE_ACTIONS:
+            continue
+        if plog._norm_file(e.get("file", "")) != target:
+            continue
+        if (e.get("batch_id"), act, target) in reverted:
+            continue
+        hit = e
+    return hit
+
+
 def run_revert(args):
-    """撤销最近一次 retime_curve：从备份还原，并记一条 revert_curve。"""
+    """撤销最近一次文件级时间轴改动（retime_curve / retime_local / insert_local_cue）。
+
+    从备份还原，并记一条 revert_curve（带 reverted_action/reverted_batch 以免二次重复撤销）。
+    """
     work_dir = os.path.abspath(args.work_dir)
     batch_id = plog.make_batch_id()
     targets = args.sub or []
     done = 0
     for path in targets:
-        e = plog.last_curve_entry(work_dir, path)
+        e = _last_revertible_entry(work_dir, path)
         if not e:
-            print("[skip] %s：log 里没有 retime_curve 记录" % os.path.basename(path))
+            print("[skip] %s：log 里没有可撤销的时间轴改动记录" % os.path.basename(path))
             continue
         bak = e.get("backup") or ""
         if not os.path.exists(bak):
@@ -316,11 +344,13 @@ def run_revert(args):
             "batch_id": batch_id, "action": "revert_curve", "file": path,
             "srt_id": 0, "track": "*", "old_text": "", "new_text": "",
             "reverted_batch": e.get("batch_id"), "backup": bak,
+            "reverted_action": e.get("action"),
             "category": "时间轴", "reason": "align_patch --revert",
         })
         cred.touch_patch(path, 0.0, 0)
-        print("[revert] %s  <- %s（撤销 batch %s）"
-              % (os.path.basename(path), os.path.basename(bak), e.get("batch_id")))
+        print("[revert] %s  <- %s（撤销 %s batch %s）"
+              % (os.path.basename(path), os.path.basename(bak),
+                 e.get("action"), e.get("batch_id")))
         done += 1
     if not done:
         print("没有可撤销的记录。")
@@ -341,7 +371,7 @@ def main():
                     help="备份后缀：<file>.<tag>.bak（默认 retime / align）")
     ap.add_argument("--write", action="store_true", help="真正写盘（默认 dry-run）")
     ap.add_argument("--revert", action="store_true",
-                    help="撤销最近一次时间轴改动（从 log 里找 retime_curve 的备份）")
+                    help="撤销最近一次文件级时间轴改动（retime_curve / retime_local / insert_local_cue 的备份）")
     ap.add_argument("--work-dir", default=".subtitle-polish",
                     help="log.jsonl / backups.jsonl 所在目录")
     ap.add_argument("--batch-id", default=None, help="指定 batch_id（默认按时间生成）")

@@ -1,7 +1,7 @@
 ---
 name: subtitle-polish
-version: 1.14.0
-description: 字幕精校,支持手动/对轴/自动审校三种模式。用户说"精校字幕"、"字幕审计"、"修字幕"时触发。手动模式:用户直接给修改指令,主 agent 翻译成 fixes.json 后 dry-run→accept→verify 一气呵成。对轴模式:拿片源对齐时间轴(align_audit/align_patch/align_audit --compare)。自动审校模式:输入 ASS 双语成品 + SRT 源(无独立 SRT 源时自动从 ASS 英文轨派生),按 10(默认)或 11 轮疗程逐轮审计修复,每轮一个 batch_id、快照可整轮回滚;加 --auto 走无监管自动跑完并出总账。**审计判断一律由并行 subagent 通读全文后自己做,脚本(scan_seed/scan_inclusive)只出定位线索、不当判据**;修复由脚本执行(dry-run/accept/rollback)。也支持 /subtitle-polish 命令。
+version: 1.15.0
+description: 字幕精校,支持手动/对轴/自动审校三种模式。用户说"精校字幕"、"字幕审计"、"修字幕"时触发。手动模式:用户直接给修改指令,主 agent 翻译成 fixes.json 后 dry-run→accept→verify 一气呵成。对轴模式:拿片源对齐时间轴(align_audit/align_patch/align_audit --compare);显式说"局部对轴/json3 对轴"时走并存的局部精修子流程 J0→J6(local_align:json3 筛疑→局部切片 Qwen3-ASR+ForcedAligner→逐条改时间→确认后补缺句)。自动审校模式:输入 ASS 双语成品 + SRT 源(无独立 SRT 源时自动从 ASS 英文轨派生),按 10(默认)或 11 轮疗程逐轮审计修复,每轮一个 batch_id、快照可整轮回滚;加 --auto 走无监管自动跑完并出总账。**审计判断一律由并行 subagent 通读全文后自己做,脚本(scan_seed/scan_inclusive)只出定位线索、不当判据**;修复由脚本执行(dry-run/accept/rollback)。也支持 /subtitle-polish 命令。
 ---
 
 # subtitle-polish 字幕精校 Skill
@@ -10,6 +10,7 @@ description: 字幕精校,支持手动/对轴/自动审校三种模式。用户�
 
 - **手动模式**:用户直接口述要改什么(如"把 0:01:16 的中文改成 XXX"),主 agent 翻译成 fixes.json 后 dry-run→accept→verify 一气呵成。流程 M0→M6,见 `references/manual-flow.md`。
 - **对轴模式**:用户给片源,要建/修时间轴,或判「这条字幕跟音频对不对得上」。不走文本审计。流程 A0→A5,见 `references/align-flow.md`(骨架,先读)+ `references/build-timeline.md`(判轴优先)+ `references/align-audit.md`(判据与手段)。
+  - **局部精修子流程（json3 导引 J0→J6）**:与 A0→A5 **并存**，用于整集大致对、但逐条有局部错位/缺句/时间戳混乱的情况。**只在用户显式说「局部对轴 / json3 对轴」时启用**；普通「对轴/打轴/对齐/测轴」仍走 A0→A5。见 `references/local-align-flow.md`。
 - **自动审校模式**:输入 ASS 双语成品 + SRT 源,按轮次疗程逐轮审计修复。一轮内部的阶段 0→11 见 `references/auto-flow.md`;**多轮之间怎么排、怎么记账、怎么回滚**见 `references/rounds-spec.md`。
 
 **模式是一个轴,监管是另一个轴。** 「跑几轮」和「每道门停不停」互相独立:
@@ -45,6 +46,7 @@ description: 字幕精校,支持手动/对轴/自动审校三种模式。用户�
 - `精校` / `自动` / `审计` → **自动审校模式**(如"精校:C:\xxx 其对应的srt是 C:\yyy")
 - `手动修` / `改` / `手动` → **手动模式**(如"手动修:C:\xxx.ass 其对应的srt是 C:\xxx.srt")
 - `对轴` / `打轴` / `对齐` / `测轴` → **对轴模式**(如"对轴:C:\xxx.ass 片源是 C:\xxx.mkv")
+- `局部对轴` / `json3 对轴` → **对轴模式 · 局部精修子流程（J0→J6）**（必须显式出现这两个词之一；需要配套 `.en.json3`，片源或 16k wav 二选一）
 
 ass 与 srt 可以是目录或单文件:
 - 多文件:默认同名配对(去扩展名 stem 相等),`--strip-suffix` 去指定后缀
@@ -61,7 +63,8 @@ ass 与 srt 可以是目录或单文件:
    | 用户措辞长什么样 | 走哪 | 理由 |
    |---|---|---|
    | **点名了要改成什么**(如"把 0:01:16 改成 XXX"、"第 12 行译错了"、"处女航改成首航") | **手动模式**,即使同时出现 `精校`/`审计` 字样 | 人已经把判据给出来了,再跑审计轮只会把这条指令淹没在几十条建议里 |
-   | 含 `对轴`/`打轴`/`对齐`/`测轴`,或给了片源且明说要看时间轴 | 对轴模式 | — |
+   | 含 `局部对轴` / `json3 对轴`（显式短语） | **对轴模式 · 局部精修（J0→J6）** | 与 A0→A5 并存；只认显式触发，普通「对轴」不走这里 |
+   | 含 `对轴`/`打轴`/`对齐`/`测轴`,或给了片源且明说要看时间轴 | 对轴模式（A0→A5） | — |
    | 含 `手动修`/`改`/`手动` | 手动模式 | — |
    | 含 `精校`/`自动`/`审计` | 自动审校模式 | — |
    | 都没命中 | 自动审校模式(默认) | — |
@@ -70,14 +73,16 @@ ass 与 srt 可以是目录或单文件:
 3. **校验**:自动审校模式与手动模式若无 srt 路径 → 先看 ASS 有没有 `英文` 轨:有则自动派生
    SRT(`extract_slice.py` 默认行为,派生物在 `.subtitle-polish/derived/`);没有才停下,告知
    "ASS 无英文轨且无 SRT 源,无法派生"。用户可用 `--no-derive-srt` 显式关闭自动派生,
-   此时仍需手给 srt。手动模式下若无具体修改指令 → 停下,告知"手动模式需要你告诉我要改什么"。对轴模式若无片源 → 停下,告知"对轴必须有片源"。
+   此时仍需手给 srt。手动模式下若无具体修改指令 → 停下,告知"手动模式需要你告诉我要改什么"。对轴模式若无片源 → 停下,告知"对轴必须有片源";局部精修子流程若无配套 `.en.json3` → 停下,告知"局部对轴必须有 json3"（片源可换成 16k wav，但至少要有一个音频来源；若只有 json3+字幕也要明确说明 J3 无法跑）。
 4. **按模式读对应 reference 再动手**,不要凭记忆执行:
    - 手动 → `references/manual-flow.md`(M0→M6)
    - 对轴 → `references/align-flow.md`(A0→A5 骨架) + `references/build-timeline.md`(判轴优先) + `references/align-audit.md`(判据/引擎/修复手段)
+     - 其中**显式「局部对轴 / json3 对轴」** → 读 `references/local-align-flow.md`(J0→J6) 并按它执行；仍保留 `align-flow.md` 的凭据/回滚纪律
    - 自动审校 → `references/auto-flow.md`(一轮 0→11)+ `references/rounds-spec.md`(多轮编排)
 5. **门的处置按监管轴分叉**:
    - **逐步(默认)**:自动审校模式每轮在门 1(audit 报告后)与门 2(dry-run 后)**停下等用户**;手动模式 M4 dry-run 自检通过后 accept+verify 连跑不停。
-   - **无监管(`--auto`)**:自动审校模式 R1→R11 一次跑完,中途不停,最后出 `final-report.md` 交人逐条否决。仅自动审校模式支持。
+   - **无监管(`--auto`)**:自动审校模式 R1→R11 一次跑完,中途不停,最后出 `final-report.md` 交人逐条否决。自动审校支持；对轴局部精修仅在用户显式要求「无人值守全自动审校 / 无监管自动审校」时按下方规则有限启用。
+   - **对轴局部精修的监管门**:默认逐步——J4 报告 + 草稿译文，J5a 先 dry-run 预览，确认后改时间（`--auto --write` 只写 high，低置信只能用 `--ids` 或核对过的 `--all`），缺句默认只报告，用户逐条确认（`--ids`）或整批确认（`--all`）后才 `fill-gaps`。**只有用户明确要求「无人值守全自动审校 / 无监管自动审校」时**，才允许启用独立第二开关 `fill-gaps --auto-fill-gaps --write`（跳过缺草稿译文项，结构硬校验不跳过）；未收到显式措辞时不得自行开启自动补句，也不得放宽 high 阈值。
 
 ### 自动审校模式的三个开关
 
@@ -202,6 +207,7 @@ python <skill>/scripts/regression_check.py --ledger --conflicts --no-reason
 │   ├── rounds-spec.md          # 自动审校:多轮编排/六道闸/定格/快照/最终报告
 │   ├── manual-flow.md          # 手动流程 M0→M6（含括注/ASR/兜底节）
 │   ├── align-flow.md           # 对轴流程 A0→A5（骨架，先读这个）
+│   ├── local-align-flow.md     # 对轴 · 局部精修子流程 J0→J6（json3 导引，显式触发）
 │   ├── pipeline-spec.md        # 数据流/fixes.json schema/log/回滚规范
 │   ├── batch-ordering.md       # 脚本批次顺序与 verify 失败处理
 │   ├── category-taxonomy.md    # 8 类分类法
@@ -220,6 +226,7 @@ python <skill>/scripts/regression_check.py --ledger --conflicts --no-reason
                                 #   / verify_fixes / cross_check / regression_check
                                 #   / precheck_punct / pre_audit
                                 #   / extract_subs / align_audit / align_patch
+                                #   / local_align + qwen_asr_slice(局部对轴 J0→J6)
                                 #   / timeline_gate / precheck_timeline
                                 #   / scan_seed(出锚点) / scan_inclusive(词表判定)
                                 #   / structure_check(结构前置门禁) / show_ids(对照表)
@@ -248,7 +255,9 @@ python <skill>/scripts/regression_check.py --ledger --conflicts --no-reason
 | `extract_subs.py` | 列/抽片源内嵌字幕流(判轴的前置) | 对轴 |
 | `align_audit.py` | 对音频测时间偏差(whisper/qwen 双引擎);qwen 分块按显存规划并跑两档,跨档不一致报 AMBIGUOUS;离群点带 `isolation`/`outlier_kind` 判别提示;`--asr-words-b` 做**双对齐器时间戳互证**(同一份英文文本分别喂 whisperX 对齐器与 qwen 强制对齐器,比时间戳而非文本;四态 corroborated/spread_only/divergent/single_source;divergent 可升格 AMBIGUOUS 阻止静默 PASS,spread_only 保持 PASS 并附 worst_rows;不依赖独立转录) | 对轴 |
 | `align_whisperx.py` | 在**本机 whisperX 环境**里对同一份英文文本 + 同一段音频做强制对齐,产出词级时间戳 json(双对齐器互证的 whisper 一侧;与仓库解释器进程隔离) | 对轴 |
-| `align_patch.py` | 按偏移量改时间轴(线性/曲线/重定时);写 log、`--revert` 撤销 | 对轴 |
+| `align_patch.py` | 按偏移量改时间轴(线性/曲线/重定时);写 log、`--revert` 撤销（也支持撤销 `retime_local`/`insert_local_cue`） | 对轴 |
+| `local_align.py` | 局部对轴 J0→J6 主入口：`audit`(json3 event 筛疑+region+切片规划) / `slice`(调 Qwen worker) / `propose`(局部 DP 匹配 + fixes/gaps/review) / `apply`(只改时间,默认 dry-run) / `fill-gaps`(确认后独立补行) / `verify`(结构+凭据) | 对轴·局部精修 |
+| `qwen_asr_slice.py` | 局部切片 Qwen3-ASR + Qwen3-ForcedAligner worker（在带 CUDA 的独立解释器跑；模型路径/解释器全参数化，无 CUDA 默认硬失败） | 对轴·局部精修 |
 | `timeline_gate.py` | 读凭据判时间轴能否用于开工(不跑模型) | 对轴 + 自动审校阶段 0 |
 | `precheck_timeline.py` | L0 结构哨兵:秒级时间轴体检(不加载模型) | 前置 |
 
@@ -272,7 +281,8 @@ python <skill>/scripts/regression_check.py --ledger --conflicts --no-reason
 - **第 8 类 C 子域只标注**:政治与主权表述(大陆/台湾/西藏/时政)一律 `action: flag`,不进 `fixes.json`。具体时政条目不入词表——本 skill 只做发现与标注,不做立场判定。
 - **第 8 类白名单是默认值,不是禁区**:`母头/公头/处女座/夫妻肺片/大陆架/台湾地区` 等词在 L4 白名单里,默认判「不是问题」。agent 通读后若认为确实该改,只能写 L3 并给理由,**不得自行生成替换词绕过白名单**;要改白名单本身得改 `references/inclusive-language.md` 并由 `tests/test_subtitle_polish_inclusive.py` 交叉校验。
 - **判断归 agent,脚本只定位**(适用于全部 8 类):`scan_seed.py` 出的锚点只表示「这里出现了某种形态」,不表示「这里是问题」;`scan_inclusive.py` 返回 0 条候选也不代表干净,只代表词表没命中。**任何一类都不许拿脚本命中当结论**。全文通读与最终判定由并行 subagent 做,分工与切分规则见 `references/subagent-delegation.md`。
-- **不 Edit ASS**:所有修改走脚本。**例外**:相邻 srt 块时间差 < 0.5s 时脚本 `_find_dialogue` 取最近也分不开(dry-run 会报"撞车预警"),允许破例 Edit ASS 兜底,但必须用 `apply_fixes.py --manual-log` 子命令补记 log.jsonl,不能手写 JSON。详见 `references/manual-flow.md` 兜底节。
+- **不 Edit ASS**:所有修改走脚本。**例外**:相邻 srt 块时间差 < 0.5s 时脚本 `_find_dialogue` 取最近也分不开(dry-run 会报"撞车预警"),允许破例 Edit ASS 兜底,但必须用 `apply_fixes.py --manual-log` 子命令补记 log.jsonl,不能手写 JSON。详见 `references/manual-flow.md` 兜底节。局部对轴同样只调 `local_align.py`，不直接 Edit ASS/SRT。
+- **局部对轴（J0→J6）四条硬纪律**:① json3 只用 event 级 `tStartMs/tDurationMs` 筛疑，词级 `tOffsetMs` 是线性插值不能当时间依据；最终时间只来自局部切片 Qwen3-ASR+ForcedAligner 词级结果。② 局部切片只跑疑点 region+空档，不全量跑；主环境不 import 模型库，模型/解释器路径全部参数化（`--qwen-python`/`--asr-model`/`--aligner-model` 或环境变量），无 CUDA 默认硬失败（仅显式 `--allow-cpu` 放行）。③ `--auto` 只写保守 `confidence=high`（覆盖率/精确率≥0.95、首尾精确、位移≤0.5s、时长比 0.7–1.4），绝不为了多自动改而放宽；低置信/冲突（`conflict`）/未匹配必须留给人工。④ 缺句默认只报告并附助手草稿译文 `proposed_zh`，用户确认后走独立 `fill-gaps` 批次（逐条 `--ids` 或整批 `--all`，须在所有改时批次之后）；**只有用户明确说「无人值守全自动审校 / 无监管自动审校」时**才允许 `fill-gaps --auto-fill-gaps --write`（独立第二开关，跳过缺草稿项，不跳过结构校验）。详见 `references/local-align-flow.md`。
 - **srt 是权威英文源**(除拼写错误,srt 与 ass 同源,拼写靠子 agent 判断)。**ASR 听写错误**(如 `big closet`→`big chested`)算英文源本身错,默认只改中文轨,英文轨改不改是另一次决定,SRT 源始终不动。详见 `references/manual-flow.md` ASR 节。若英文轨是 whisper/ASR 转录(无独立人工 SRT;派生 SRT 场景 `--init` 时加 `--asr-transcribed` 标记),**第 6 类默认开启**并并入 R1–R3/R10;若用 `--no-with-spelling` 显式关闭,报告的「本次未覆盖」会提示 ASR 听写错误风险。专名拼写(含 ASR 听错的专名)归第 5 类/R8,不在第 6 类。
 - **派生 SRT 与 ASS 英文轨同源**:无独立 SRT 源时,`extract_slice.py` 从 ASS 英文轨派生的 `.srt` **就是权威英文源**,只是换了容器。因此第 6 类(原文拼写)不能拿「SRT 与 ASS 英文不一致」当证据——两者逐字相同;whisper 转录本身听错的内容算源错,默认只改中文轨,不重写英文。派生不改 ASS、不进成品目录,可用 `--no-derive-srt` 关闭。
 - **异常标记**:提取脚本自动标 ASS_HAS_SRT_NONE 等,这些本身是审计线索。`MULTI_SAME_LANG` 在配对算法去重后,只有真同时间戳重复行才标(不再因 ±0.5s 容差误配产生)。
